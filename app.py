@@ -4,6 +4,7 @@ from time import perf_counter
 import streamlit as st
 from dotenv import load_dotenv
 
+from agentic_rag import STOP_REASONS, answer_document_agentic
 from conversation import Conversation, Turn
 from grounding import AnswerResult
 from rag_core import answer_document, retrieve_document
@@ -73,6 +74,10 @@ with st.sidebar:
                     help="关键词适合原文中的具体词语；语义检索更适合换一种说法的问题。")
     if mode == "语义检索":
         st.caption("首次启用需要加载中文模型，可能比后续提问更慢。")
+    flow_mode = st.radio("问答流程", ["固定检索", "Agentic RAG"],
+        help="固定检索取一轮候选原文直接回答；Agentic RAG 先判断证据覆盖，可在当前文档最多补检两次再回答。")
+    if flow_mode == "Agentic RAG":
+        st.caption("每次证据覆盖判断都会调用所选服务并计入调用记录。")
     st.divider()
     st.caption("问答与调用元数据仅保存在当前会话。调用记录不含文档正文、问题、回答或密钥，刷新可能丢失。")
     with st.expander("会话管理"):
@@ -190,7 +195,7 @@ if not configured:
     st.warning("尚未配置回答服务。可以先查看文档；已有问答仍可导出。")
 
 scope = (conversation.document_key, service.fingerprint if service else None,
-         include_history, mode, review_conditions, expand_evidence,
+         include_history, mode, flow_mode, review_conditions, expand_evidence,
          tuple((t.question, t.result.answer, t.result.status) for t in conversation.turns))
 flow = st.session_state.get("preview_flow")
 if flow and (flow.scope != scope or blocked or not approved or not configured or pending or too_large or not preview_enabled):
@@ -199,7 +204,7 @@ if flow and (flow.scope != scope or blocked or not approved or not configured or
     st.info("发送范围或设置已变化，待发送请求已取消；已完成的请求无法撤回。")
 resume = False
 if flow and flow.pending:
-    labels = {"rewrite": "理解追问", "answer": "生成回答", "review": "核对条件"}
+    labels = {"rewrite": "理解追问", "evidence": "判断证据覆盖", "answer": "生成回答", "review": "核对条件"}
     with st.container(border=True):
         st.subheader("本次发送预览 · " + labels.get(flow.pending["phase"], "模型调用"))
         st.text(f"接收方：{service.provider} · 模型：{service.model}")
@@ -236,10 +241,14 @@ if question or resume:
                 retriever = st.session_state.vector_retriever
             sender = lambda prompt, phase, chunks: model_session.call(service, conversation.document_key, prompt, phase, chunks)
             caller = (lambda prompt, phase, chunks: flow.call(prompt, phase, chunks, sender)) if flow else sender
-            result = answer_document(conversation.document, question, retriever,
-                                     history=conversation.turns if include_history else (), on_progress=st.write,
-                                     model_call=caller, source_limit=6 if expand_evidence else 3,
-                                     review_conditions=review_conditions)
+            answer_options = dict(history=conversation.turns if include_history else (),
+                                  on_progress=st.write, model_call=caller,
+                                  source_limit=6 if expand_evidence else 3,
+                                  review_conditions=review_conditions)
+            if flow_mode == "Agentic RAG":
+                result = answer_document_agentic(conversation.document, question, retriever, **answer_options)
+            else:
+                result = answer_document(conversation.document, question, retriever, **answer_options)
         except PreviewRequired:
             paused = True
         except Exception as exc:
@@ -255,7 +264,7 @@ if question or resume:
     if paused:
         st.rerun()
     conversation.turns.append(Turn(question, result, mode, flow.active_seconds if flow else perf_counter() - start,
-        service.name, service.model, tuple(r["call_id"] for r in model_session.records[record_start:]), include_history))
+        service.name, service.model, tuple(r["call_id"] for r in model_session.records[record_start:]), include_history, flow_mode))
     st.session_state.pop("preview_flow", None)
     st.rerun()
 
@@ -281,7 +290,20 @@ for number, turn in enumerate(conversation.turns, 1):
         if result.retrieval_query and result.retrieval_query != turn.question:
             st.caption("本轮理解的问题：" + result.retrieval_query)
         duration = f" · {turn.elapsed_seconds:.1f} 秒" if turn.elapsed_seconds is not None else ""
-        st.caption(f"第 {number} 轮 · {turn.mode}{duration}")
+        st.caption(f"第 {number} 轮 · {turn.mode} · {turn.flow}{duration}")
+        if result.agentic_trace:
+            trace = result.agentic_trace
+            with st.expander("检索过程 · Agentic RAG"):
+                for i, event in enumerate(trace.get("events", []), 1):
+                    kind = "补检" if event.get("supplement") else "首轮"
+                    st.text(f"{i}. {kind}「{event.get('query', '')}」命中 {event.get('hits', 0)} 处，新增 {event.get('added', 0)} 处")
+                for judgment in trace.get("judgments", []):
+                    note = "覆盖" if judgment.get("covered") else "未覆盖"
+                    missing = judgment.get("missing") or ""
+                    st.text(f"证据判断：{note}" + (f"（缺：{missing}）" if missing else ""))
+                reason = trace.get("stop_reason", "")
+                st.caption(f"补检 {trace.get('supplements_used', 0)} 次 · 停止原因：{STOP_REASONS.get(reason, reason) or '—'}")
+                st.caption("证据覆盖是模型判断，仍需结合原文核查。")
         if turn.service_name:
             st.caption(f"服务：{turn.service_name} · 模型：{turn.model} · 历史问答：{'允许发送' if turn.history_allowed else '不发送'}")
             with st.expander("本轮调用编号"):

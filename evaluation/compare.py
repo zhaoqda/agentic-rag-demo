@@ -25,13 +25,20 @@ def compare_reports(left, right):
             raise ValueError('两份报告的证据范围或条件核对设置不同，不能直接对照。')
         if [r['id'] for r in left['cases']] != [r['id'] for r in right['cases']]:
             raise ValueError('两份报告题目或顺序不同，不能直接对照。')
-        if left['service']['config_fingerprint'] == right['service']['config_fingerprint']:
-            raise ValueError('这两份报告来自同一服务配置，不能当作双模型对照。')
+        same_service = left['service']['config_fingerprint'] == right['service']['config_fingerprint']
+        same_flow = bool(left.get('agentic')) == bool(right.get('agentic'))
+        if same_service and same_flow:
+            raise ValueError('这两份报告来自同一服务配置与问答流程，不能当作对照。')
+        if not same_service and not same_flow:
+            raise ValueError('两份报告的服务与问答流程都不同，不能直接对照。')
         count = left['case_count']
         def cell(value):
             return str(value).replace('|', '\\|').replace('\n', ' ').replace('\r', ' ')
-        labels = [cell(r['service']['id'] + ' / ' + r['service']['model']) for r in (left, right)]
-        lines = ['# 双模型单次对照', '', '仅比较已有报告，不发起模型调用。单次结果不能判定稳定性能，也不等于产品准确率。',
+        def label(report):
+            flow = 'Agentic RAG' if report.get('agentic') else '固定检索'
+            return cell(report['service']['id'] + ' / ' + report['service']['model'] + ' / ' + flow)
+        labels = [label(r) for r in (left, right)]
+        lines = ['# 问答流程单次对照' if same_service else '# 双模型单次对照', '', '仅比较已有报告，不发起模型调用。单次结果不能判定稳定性能，也不等于产品准确率。',
                  f"数据集 SHA-256：{left['dataset_sha256']}", f"代码 SHA-256：{left['implementation_sha256']}",
                  f"检索方式：{left['mode']}；每组题数：{count}", '',
                  f'| 指标 | {labels[0]} | {labels[1]} |', '| --- | --- | --- |']

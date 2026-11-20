@@ -19,7 +19,7 @@ def summarize(reports):
     for r in reports:
         if not r.get('live_answers') or not r.get('cases'):
             raise ValueError('重复汇总只接受在线题目报告。')
-        if any(r.get(k) != first.get(k) for k in ('dataset_sha256', 'implementation_sha256', 'mode', 'source_limit', 'review_conditions')) or [c['id'] for c in r['cases']] != ids:
+        if any(r.get(k) != first.get(k) for k in ('dataset_sha256', 'implementation_sha256', 'mode', 'source_limit', 'review_conditions', 'agentic')) or [c['id'] for c in r['cases']] != ids:
             raise ValueError('数据、代码、题目或发送设置不同，不能汇总。')
     groups = {}
     for r in reports:

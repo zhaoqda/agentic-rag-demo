@@ -90,6 +90,11 @@ def answer_document(document: Document, query: str, retriever=None, history=(), 
         return AnswerResult("未检索到匹配的原文。请换用文档中的关键词提问；这不代表文档一定没有答案。",
                             "no_match", retrieval_query=retrieval_query, reason_code="no_match",
                             next_step="换用原文关键词，或在仅检索原文中确认相关规则；无匹配不代表文档没有答案。")
+    return generate_answer(sources, retrieval_query, report, model_call, review_conditions)
+
+
+def generate_answer(sources, retrieval_query, report, model_call, review_conditions) -> AnswerResult:
+    """Build the cited-answer request for a fixed candidate pool, then validate it."""
     context = "\n\n---\n\n".join(
         f"[来源{i}] {source.label}\n{source.text}"
         for i, source in enumerate(sources, 1))

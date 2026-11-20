@@ -19,6 +19,7 @@ class AnswerResult:
     review_status: str = "not_requested"
     review_notes: tuple[str, ...] = ()
     reviewed_answer: str = ""
+    agentic_trace: dict | None = None
 
 
 def parse_object(raw):
