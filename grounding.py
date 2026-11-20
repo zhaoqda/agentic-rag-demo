@@ -8,6 +8,15 @@ from documents import SourceChunk
 
 
 @dataclass(frozen=True)
+class RetrievalStep:
+    query: str
+    hits: int
+    new_hits: int
+    candidates: int
+    decision: str
+
+
+@dataclass(frozen=True)
 class AnswerResult:
     answer: str
     status: str
@@ -19,6 +28,8 @@ class AnswerResult:
     review_status: str = "not_requested"
     review_notes: tuple[str, ...] = ()
     reviewed_answer: str = ""
+    retrieval_steps: tuple[RetrievalStep, ...] = ()
+    retrieved_sources: tuple[SourceChunk, ...] = ()
 
 
 def parse_object(raw):

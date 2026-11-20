@@ -166,12 +166,16 @@ if conversation.document and not pending and not too_large and conversation.docu
 
 with st.sidebar:
     st.subheader("回答与发送选项")
+    agentic = st.radio("问答流程", ("固定检索", "Agentic RAG"),
+        help="Agentic RAG 会判断证据覆盖，必要时在当前文档内最多补检两次。") == "Agentic RAG"
+    if agentic:
+        st.caption("证据判断会把问题和候选原文发给已确认的服务，每轮最多增加 3 次模型调用。")
     expand_evidence = st.checkbox("补充长文证据（最多 6 处）", value=True,
         help="原模式取前三片段；补充模式最多六处，会增加发送文字量，仍不保证覆盖全部证据。")
     review_conditions = st.checkbox("回答后核对关键条件", value=False,
         help="已回答问题增加一次同服务模型核对，增加费用和耗时；核对模型仍可能漏判或误报。")
     preview_enabled = st.checkbox("每次发送前查看内容", value=False,
-        help="在追问改写、回答生成、条件核对前分别查看完整发送文本。取消后无法撤回已完成的请求。")
+        help="在追问改写、证据判断、回答生成和条件核对前分别查看完整发送文本。取消后无法撤回已完成的请求。")
     if review_conditions:
         st.caption("核对会发送本轮候选原文、问题与生成的回答；发现问题时先显示原文，不自动修补答案。")
 
@@ -190,7 +194,7 @@ if not configured:
     st.warning("尚未配置回答服务。可以先查看文档；已有问答仍可导出。")
 
 scope = (conversation.document_key, service.fingerprint if service else None,
-         include_history, mode, review_conditions, expand_evidence,
+         include_history, mode, review_conditions, expand_evidence, agentic,
          tuple((t.question, t.result.answer, t.result.status) for t in conversation.turns))
 flow = st.session_state.get("preview_flow")
 if flow and (flow.scope != scope or blocked or not approved or not configured or pending or too_large or not preview_enabled):
@@ -199,7 +203,8 @@ if flow and (flow.scope != scope or blocked or not approved or not configured or
     st.info("发送范围或设置已变化，待发送请求已取消；已完成的请求无法撤回。")
 resume = False
 if flow and flow.pending:
-    labels = {"rewrite": "理解追问", "answer": "生成回答", "review": "核对条件"}
+    labels = {"rewrite": "理解追问", "assess_evidence": "判断证据覆盖",
+              "answer": "生成回答", "review": "核对条件"}
     with st.container(border=True):
         st.subheader("本次发送预览 · " + labels.get(flow.pending["phase"], "模型调用"))
         st.text(f"接收方：{service.provider} · 模型：{service.model}")
@@ -239,7 +244,7 @@ if question or resume:
             result = answer_document(conversation.document, question, retriever,
                                      history=conversation.turns if include_history else (), on_progress=st.write,
                                      model_call=caller, source_limit=6 if expand_evidence else 3,
-                                     review_conditions=review_conditions)
+                                     review_conditions=review_conditions, agentic=agentic)
         except PreviewRequired:
             paused = True
         except Exception as exc:
@@ -254,7 +259,8 @@ if question or resume:
         flow.active_seconds += perf_counter() - start
     if paused:
         st.rerun()
-    conversation.turns.append(Turn(question, result, mode, flow.active_seconds if flow else perf_counter() - start,
+    turn_mode = f"{mode} · Agentic RAG" if agentic else mode
+    conversation.turns.append(Turn(question, result, turn_mode, flow.active_seconds if flow else perf_counter() - start,
         service.name, service.model, tuple(r["call_id"] for r in model_session.records[record_start:]), include_history))
     st.session_state.pop("preview_flow", None)
     st.rerun()
@@ -282,6 +288,15 @@ for number, turn in enumerate(conversation.turns, 1):
             st.caption("本轮理解的问题：" + result.retrieval_query)
         duration = f" · {turn.elapsed_seconds:.1f} 秒" if turn.elapsed_seconds is not None else ""
         st.caption(f"第 {number} 轮 · {turn.mode}{duration}")
+        if result.retrieval_steps:
+            decisions = {"answer": "进入回答核验", "search": "继续补检", "stop": "停止并提示资料不足",
+                         "budget_exhausted": "达到补检上限", "repeated_query": "补检词重复",
+                         "invalid_plan": "证据判断格式异常"}
+            with st.expander("检索过程"):
+                for index, step in enumerate(result.retrieval_steps, 1):
+                    st.text(f"{index}. {step.query}\n"
+                            f"命中 {step.hits} 处，新增 {step.new_hits} 处，"
+                            f"候选 {step.candidates} 处 · {decisions[step.decision]}")
         if turn.service_name:
             st.caption(f"服务：{turn.service_name} · 模型：{turn.model} · 历史问答：{'允许发送' if turn.history_allowed else '不发送'}")
             with st.expander("本轮调用编号"):

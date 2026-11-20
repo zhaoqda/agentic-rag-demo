@@ -2,6 +2,7 @@
 
 import argparse
 from collections import Counter
+from dataclasses import asdict
 from datetime import datetime, timezone
 import json
 import hashlib
@@ -78,10 +79,15 @@ def load_dataset(path):
 
 
 def evaluate(mode="keyword", answers=False, limit=None, notify=None,
-             service_id=None, allow_model_send=False, dataset_path=None, source_limit=3, review_conditions=False):
+             service_id=None, allow_model_send=False, dataset_path=None, source_limit=3, review_conditions=False,
+             *, agentic=False):
     if source_limit not in (3, 6):
         raise ValueError("候选原文数量只能为 3 或 6。")
     answer_options = {} if source_limit == 3 and not review_conditions else {"source_limit": source_limit, "review_conditions": review_conditions}
+    if agentic:
+        if not answers:
+            raise ValueError("--agentic 需要 --answers 评估模型驱动的证据判断。")
+        answer_options["agentic"] = True
     if mode not in {"keyword", "semantic"}:
         raise ValueError("检索方式必须为 keyword 或 semantic。")
     if limit is not None and (type(limit) is not int or limit <= 0):
@@ -139,10 +145,14 @@ def evaluate(mode="keyword", answers=False, limit=None, notify=None,
                 except Exception:
                     result = AnswerResult("服务或评测前置问题失败", "error")
                 calls = session.records[record_start:]
+                final_evidence = normalized("\n".join(source.text for source in result.retrieved_sources))
                 row.update(reviewed_answer=result.reviewed_answer, reason_code=result.reason_code, review_status=result.review_status, review_notes=list(result.review_notes), call_ids=[r["call_id"] for r in calls],
                            call_count=len(calls),
                            citation_check="passed" if result.status == "answered" or result.review_status in {"passed", "flagged", "invalid"} else
-                               "failed" if result.status == "unverified" else "not_applicable",
+                               "failed" if result.status == "unverified" and result.reason_code != "invalid_evidence_plan" else "not_applicable",
+                           retrieval_steps=[asdict(step) for step in result.retrieval_steps],
+                           final_all_evidence=all(normalized(s) in final_evidence for s in evidence)
+                               if evidence and result.status != "error" else None,
                            cited_source_count=len(result.sources),
                            status=result.status, answer=result.answer,
                            resolved_question=result.retrieval_query,
@@ -161,16 +171,20 @@ def evaluate(mode="keyword", answers=False, limit=None, notify=None,
                   (ROOT / name).read_bytes() for name in
                   ("rag_core.py", "documents.py", "retrieval.py", "vector_retrieval.py", "grounding.py", "model_services.py", "answer_checks.py", "evaluation/run.py"))).hexdigest(),
               "description": dataset["description"], "case_count": len(rows),
-              "source_limit": source_limit, "review_conditions": review_conditions,
+              "source_limit": source_limit, "review_conditions": review_conditions, "agentic": agentic,
               "retrieval": {"all_evidence_hits": sum(r["retrieval_all_evidence"] for r in retrieval_cases),
                             "answerable_cases": len(retrieval_cases)}, "cases": rows}
     if answers:
         times = [r["answer_seconds"] for r in rows]
+        final_cases = [r for r in rows if r["final_all_evidence"] is not None]
         report["service"] = {"id": service.id, "provider": service.provider,
                              "model": service.model, "endpoint": service.base_url,
                              "config_fingerprint": service.fingerprint}
         report["calls"] = session.records
         report["summary"] = {
+            "final_evidence_hits": sum(r["final_all_evidence"] for r in final_cases),
+            "final_evidence_cases": len(final_cases),
+            "evidence_error_cases": sum(r["reason_code"] == "invalid_evidence_plan" for r in rows),
             "criterion_passed": sum(r["criterion_pass"] for r in rows),
             "citation_checks_passed": sum(r["citation_check"] == "passed" for r in rows),
             "citation_checks_failed": sum(r["citation_check"] == "failed" for r in rows),
@@ -196,12 +210,13 @@ def render_report(report):
     def cell(value):
         return str(value).replace("|", "\\|").replace("\n", " ").replace("\r", " ")
     retrieval = report["retrieval"]
+    workflow = "Agentic RAG" if report.get("agentic") else "固定检索"
     lines = ["# 文档问答开发评测报告", "", f"时间（UTC）：{report['timestamp']}",
-             f"检索方式：{report['mode']}；题数：{report['case_count']}；最多原文：{report.get('source_limit', 3)}；条件核对：{report.get('review_conditions', False)}",
+             f"问答流程：{workflow}；检索方式：{report['mode']}；题数：{report['case_count']}；最多原文：{report.get('source_limit', 3)}；条件核对：{report.get('review_conditions', False)}",
              f"数据集 SHA-256：{report['dataset_sha256']}", "",
              cell(report["description"]),
              "事实字符串检查不等于完整语义正确性或产品准确率。",
-             f"全部指定证据进入前 {report.get('source_limit', 3)} 处：{retrieval['all_evidence_hits']}/{retrieval['answerable_cases']}", ""]
+             f"固定检索基线的全部指定证据进入前 {report.get('source_limit', 3)} 处：{retrieval['all_evidence_hits']}/{retrieval['answerable_cases']}", ""]
     if report["live_answers"]:
         service = report["service"]
         summary = report["summary"]
@@ -212,6 +227,10 @@ def render_report(report):
             f"引用检查通过：{summary['citation_checks_passed']}；未核验：{summary['citation_checks_failed']}；服务错误题：{summary['service_error_cases']}",
             f"模型调用：{summary['call_count']} 次；请求返回有效正文：{summary['successful_calls']} 次",
             f"单题总耗时中位数：{summary['median_answer_seconds']} 秒（含前置问答和改写）", ""])
+        if "final_evidence_hits" in summary:
+            lines.append(f"最终候选池覆盖全部指定证据：{summary['final_evidence_hits']}/{summary['final_evidence_cases']}（排除服务错误）")
+        if report.get("agentic"):
+            lines.append(f"证据判断格式异常：{summary['evidence_error_cases']} 题")
         for key, label in [("prompt_tokens", "输入"), ("completion_tokens", "输出"), ("total_tokens", "总计")]:
             value = summary["reported_tokens"][key]
             lines.append(f"{label} Token：{value if value is not None else '未提供'}；覆盖 {summary['token_reporting_coverage'][key]}/{summary['call_count']} 次调用")
@@ -235,6 +254,7 @@ if __name__ == "__main__":
     parser.add_argument("--mode", choices=["keyword", "semantic"], default="keyword")
     parser.add_argument("--source-limit", type=int, choices=[3, 6], default=3)
     parser.add_argument("--review-conditions", action="store_true")
+    parser.add_argument("--agentic", action="store_true", help="Assess evidence and allow up to two follow-up searches")
     parser.add_argument("--answers", action="store_true", help="Call the configured paid answer service")
     parser.add_argument("--dataset", type=Path, help="Evaluation dataset JSON path")
     parser.add_argument("--service", help="Deployment-approved service id")
@@ -249,7 +269,8 @@ if __name__ == "__main__":
     try:
         report = evaluate(args.mode, args.answers, args.limit,
                           notify=lambda row: print(row["id"], row.get("status", "retrieval only"), file=sys.stderr, flush=True),
-                          service_id=args.service, allow_model_send=args.allow_model_send, dataset_path=args.dataset, source_limit=args.source_limit, review_conditions=args.review_conditions)
+                          service_id=args.service, allow_model_send=args.allow_model_send, dataset_path=args.dataset,
+                          source_limit=args.source_limit, review_conditions=args.review_conditions, agentic=args.agentic)
     except ValueError as exc:
         parser.error(str(exc))
     content = json.dumps(report, ensure_ascii=False, indent=2)
