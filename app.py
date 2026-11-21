@@ -1,3 +1,4 @@
+import html
 from pathlib import Path
 from time import perf_counter
 
@@ -15,10 +16,18 @@ ROOT = Path(__file__).parent
 load_dotenv()
 st.set_page_config(page_title="知页 · 文档问答", page_icon="📚", layout="wide")
 st.markdown("<style>" + (ROOT / "assets/style.css").read_text() + "</style>", unsafe_allow_html=True)
-st.markdown('<div class="eyebrow">知页 / DOCUMENT ASSISTANT</div>', unsafe_allow_html=True)
-st.title("让每个回答，都有出处。")
-st.caption("试用版 · 2026-10-18｜请使用公开或有权处理的文档，重要答案需回看原文。")
-st.markdown('<div class="intro">读懂文档，接着追问。把结论和原文放在一起核对。</div>', unsafe_allow_html=True)
+st.markdown("""<div class="hero">
+  <div class="hero-eyebrow">知页 · DOCUMENT ASSISTANT</div>
+  <div class="hero-title">让每个回答，<span>都有出处。</span></div>
+  <div class="hero-sub">读懂文档，接着追问。把结论和原文放在一起核对。</div>
+  <div class="hero-chips">
+    <span class="chip">引用可核对</span>
+    <span class="chip">Agentic 补检轨迹可见</span>
+    <span class="chip">发送范围可控</span>
+  </div>
+</div>
+<div class="hero-note">试用版 · 2026-10-18｜请使用公开或有权处理的文档，重要答案需回看原文。</div>""",
+            unsafe_allow_html=True)
 
 if "conversation" not in st.session_state:
     st.session_state.conversation = Conversation()
@@ -77,7 +86,8 @@ with st.sidebar:
     flow_mode = st.radio("问答流程", ["固定检索", "Agentic RAG"],
         help="固定检索取一轮候选原文直接回答；Agentic RAG 先判断证据覆盖，可在当前文档最多补检两次再回答。")
     if flow_mode == "Agentic RAG":
-        st.caption("每次证据覆盖判断都会调用所选服务并计入调用记录。")
+        st.caption("首轮检索 → 模型判断证据覆盖 → 不足时自动补检（最多 2 次）→ 生成带引用回答。"
+                   "每次覆盖判断都调用所选服务并计入调用记录。")
     st.divider()
     st.caption("问答与调用元数据仅保存在当前会话。调用记录不含文档正文、问题、回答或密钥，刷新可能丢失。")
     with st.expander("会话管理"):
@@ -128,10 +138,19 @@ if conversation.document:
         st.warning("未提取到可检索文字。扫描版 PDF 需要先进行 OCR。")
 elif not conversation.error:
     with st.container(border=True):
-        st.subheader("从一份文档开始")
-        st.write("在侧栏上传资料，或开启「使用内置示例」。输入问题后，每轮回答都可以展开原文核对。")
-        st.caption("适合员工手册、课程材料和产品说明。扫描图片暂不支持直接识别。")
+        st.markdown("""<div class="onboard">
+  <div class="onboard-title">从一份文档开始</div>
+  <div class="onboard-steps">
+    <div class="step"><b>1 · 上传</b>侧栏上传资料，或开启「使用内置示例」</div>
+    <div class="step"><b>2 · 提问</b>直接提问，也可以接着上一轮追问</div>
+    <div class="step"><b>3 · 核对</b>展开引用原文，逐条对照结论与摘句</div>
+  </div>
+  <div class="onboard-note">适合员工手册、课程材料和产品说明。扫描图片暂不支持直接识别。</div>
+</div>""", unsafe_allow_html=True)
 
+if conversation.document and flow_mode == "Agentic RAG":
+    st.caption("当前流程：Agentic RAG — 回答前先判断证据是否覆盖问题，不足时自动改词补检（最多 2 次），"
+               "每轮轨迹在回答下方展开。侧栏可切回固定检索对照。")
 if conversation.document and not conversation.turns and use_demo:
     st.info("试着问：正式员工年假有几天？ → 那试用期员工呢？ → 公司提供免费午餐吗？")
 
@@ -289,23 +308,44 @@ for number, turn in enumerate(conversation.turns, 1):
                     st.text(note)
         if result.retrieval_query and result.retrieval_query != turn.question:
             st.caption("本轮理解的问题：" + result.retrieval_query)
-        duration = f" · {turn.elapsed_seconds:.1f} 秒" if turn.elapsed_seconds is not None else ""
-        st.caption(f"第 {number} 轮 · {turn.mode} · {turn.flow}{duration}")
+        status_chip = {"answered": ("已回答", "ok"), "insufficient": ("资料不足", "warn"),
+                       "no_match": ("未命中原文", "warn"), "unverified": ("未通过核验", "bad"),
+                       "error": ("调用异常", "bad")}.get(result.status, (result.status, "gray"))
+        chips = [f'<span class="chip {status_chip[1]}">{status_chip[0]}</span>',
+                 f'<span class="chip gray">第 {number} 轮</span>',
+                 f'<span class="chip gray">{html.escape(turn.mode)}</span>',
+                 f'<span class="chip gray">{html.escape(turn.flow)}</span>']
+        if turn.elapsed_seconds is not None:
+            chips.append(f'<span class="chip gray">{turn.elapsed_seconds:.1f} 秒</span>')
+        st.markdown('<div class="meta-row">' + "".join(chips) + "</div>", unsafe_allow_html=True)
         if result.agentic_trace:
             trace = result.agentic_trace
-            with st.expander("检索过程 · Agentic RAG"):
-                for i, event in enumerate(trace.get("events", []), 1):
+            with st.expander(f"检索过程 · Agentic RAG · 补检 {trace.get('supplements_used', 0)} 次",
+                             expanded=True):
+                steps = []
+                for event in trace.get("events", []):
                     kind = "补检" if event.get("supplement") else "首轮"
-                    st.text(f"{i}. {kind}「{event.get('query', '')}」命中 {event.get('hits', 0)} 处，新增 {event.get('added', 0)} 处")
+                    dot = "trace-dot supp" if event.get("supplement") else "trace-dot"
+                    steps.append(f'<div class="trace-step"><span class="{dot}"></span><div>'
+                                 f'<b>{kind}</b> <span class="q">「{html.escape(event.get("query", ""))}」</span>'
+                                 f'<span class="trace-meta">命中 {event.get("hits", 0)} · 新增 {event.get("added", 0)}</span>'
+                                 f"</div></div>")
                 for judgment in trace.get("judgments", []):
                     note = "覆盖" if judgment.get("covered") else "未覆盖"
                     missing = judgment.get("missing") or ""
-                    st.text(f"证据判断：{note}" + (f"（缺：{missing}）" if missing else ""))
+                    steps.append(f'<div class="trace-step"><span class="trace-dot"></span><div>'
+                                 f"<b>证据判断</b> {note}"
+                                 + (f'<span class="trace-meta">缺：{html.escape(missing)}</span>' if missing else "")
+                                 + "</div></div>")
+                st.markdown('<div class="trace-list">' + "".join(steps) + "</div>", unsafe_allow_html=True)
                 reason = trace.get("stop_reason", "")
-                st.caption(f"补检 {trace.get('supplements_used', 0)} 次 · 停止原因：{STOP_REASONS.get(reason, reason) or '—'}")
-                st.caption("证据覆盖是模型判断，仍需结合原文核查。")
+                st.markdown(f'<div class="trace-stop">补检 {trace.get("supplements_used", 0)} 次 · 停止原因：'
+                            f'{STOP_REASONS.get(reason, reason) or "—"}；证据覆盖是模型判断，仍需结合原文核查。</div>',
+                            unsafe_allow_html=True)
         if turn.service_name:
-            st.caption(f"服务：{turn.service_name} · 模型：{turn.model} · 历史问答：{'允许发送' if turn.history_allowed else '不发送'}")
+            st.markdown(f'<div class="meta-text">服务：{html.escape(turn.service_name)} · 模型：{html.escape(turn.model)}'
+                        f' · 历史问答：{"允许发送" if turn.history_allowed else "不发送"}</div>',
+                        unsafe_allow_html=True)
             with st.expander("本轮调用编号"):
                 st.text("\n".join(turn.call_ids) or "本轮未调用模型")
         if result.sources:
@@ -313,14 +353,15 @@ for number, turn in enumerate(conversation.turns, 1):
                 st.caption("编号对应本轮回答。PDF 使用文件页码；请结合原文核对结论。")
                 for i, source in enumerate(result.sources, 1):
                     with st.container(border=True):
-                        st.markdown(f"**[来源{i}]**")
-                        st.text(source.label)
+                        st.markdown(f'<div class="src-label">[来源{i}] {html.escape(source.label)}</div>',
+                                    unsafe_allow_html=True)
                         st.write(source.text)
         if result.candidates:
             with st.expander("候选原文 · 暂不足以支持回答"):
                 for source in result.candidates:
                     with st.container(border=True):
-                        st.text(source.label)
+                        st.markdown(f'<div class="src-label">{html.escape(source.label)}</div>',
+                                    unsafe_allow_html=True)
                         st.write(source.text)
 
 if conversation.turns:
