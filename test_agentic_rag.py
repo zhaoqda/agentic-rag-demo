@@ -69,7 +69,7 @@ class AgenticRagTests(unittest.TestCase):
                          ["evidence", "evidence", "evidence", "answer"])
         trace = result.agentic_trace
         self.assertEqual(trace["supplements_used"], 2)
-        self.assertEqual(len(trace["events"]), 3)
+        self.assertEqual(len(trace["events"]), 4)
         self.assertEqual(trace["stop_reason"], "budget_exhausted")
         self.assertEqual(result.status, "insufficient")
 
@@ -86,6 +86,24 @@ class AgenticRagTests(unittest.TestCase):
                 self.assertEqual(result.agentic_trace["stop_reason"], expected)
                 self.assertEqual(result.agentic_trace["supplements_used"], 0)
                 self.assertEqual(result.status, "insufficient")
+
+    def test_empty_supplement_falls_back_to_missing_description(self):
+        caller = Mock(side_effect=[
+            uncovered("zxqw 补检词组", missing="缺少延期归还批准条件"),
+            covered(),
+            json.dumps({"answerable": True, "claims": [
+                {"text": "延期归还须部门负责人批准，仅允许一次，最长两个工作日。",
+                 "source_id": 1, "quote": "延期归还仅允许一次"}]}),
+        ])
+        result = answer_document_agentic(DOC, QUESTION, model_call=caller)
+        trace = result.agentic_trace
+        self.assertEqual(trace["supplements_used"], 1)
+        self.assertEqual(len(trace["events"]), 3)
+        self.assertEqual(trace["events"][1]["added"], 0)
+        self.assertEqual(trace["events"][2]["query"], "缺少延期归还批准条件")
+        self.assertGreater(trace["events"][2]["added"], 0)
+        self.assertEqual(trace["stop_reason"], "sufficient")
+        self.assertEqual(result.status, "answered")
 
     def test_per_send_preview_confirms_judgment_and_answer_separately(self):
         flow = PreviewFlow(QUESTION, ("doc", "service"), 0)
