@@ -11,13 +11,21 @@ from model_services import ModelSession, load_services
 from send_preview import PreviewFlow, PreviewRequired
 
 ROOT = Path(__file__).parent
+campus_guide = globals().get("CAMPUS_GUIDE", False)
 load_dotenv()
-st.set_page_config(page_title="知页 · 文档问答", page_icon="📚", layout="wide")
+st.set_page_config(page_title="西丽小灵通" if campus_guide else "知页 · 文档问答", page_icon="📚", layout="wide")
 st.markdown("<style>" + (ROOT / "assets/style.css").read_text() + "</style>", unsafe_allow_html=True)
-st.markdown('<div class="eyebrow">知页 / DOCUMENT ASSISTANT</div>', unsafe_allow_html=True)
-st.title("让每个回答，都有出处。")
-st.caption("试用版 · 2026-10-18｜请使用公开或有权处理的文档，重要答案需回看原文。")
-st.markdown('<div class="intro">读懂文档，接着追问。把结论和原文放在一起核对。</div>', unsafe_allow_html=True)
+if campus_guide:
+    from campus_guide import CAMPUS_ANSWER_GUIDANCE, CAMPUS_EVIDENCE_GUIDANCE, missing_info_note
+
+    st.title("西丽小灵通")
+    st.write("港中大（深圳）西丽住户共建的生活指南。查西丽、看龙岗，也找校外备选。")
+    st.caption("学生项目 · 首批住户的开荒笔记。请留意每条信息的来源和核对日期。")
+else:
+    st.markdown('<div class="eyebrow">知页 / DOCUMENT ASSISTANT</div>', unsafe_allow_html=True)
+    st.title("让每个回答，都有出处。")
+    st.caption("试用版 · 2026-10-18｜请使用公开或有权处理的文档，重要答案需回看原文。")
+    st.markdown('<div class="intro">读懂文档，接着追问。把结论和原文放在一起核对。</div>', unsafe_allow_html=True)
 
 if "conversation" not in st.session_state:
     st.session_state.conversation = Conversation()
@@ -66,9 +74,15 @@ with st.sidebar:
     st.caption("服务品牌不代表数据安全承诺。请依据企业批准的部署方式和数据规则使用；切换服务不会自动清除历史回答。")
     st.divider()
     st.subheader("资料库")
-    use_demo = st.toggle("使用内置示例", help="虚构员工手册，可体验直接提问、追问和资料不足提示。")
-    uploaded = st.file_uploader("选择文档", type=["pdf", "docx", "txt"], disabled=use_demo,
-                                help="支持文字版 PDF、Word 和 UTF-8 TXT，最大 20 MB。")
+    if campus_guide:
+        st.download_button("下载住户采集表", (ROOT / "campus/contributions.csv").read_bytes(),
+                           "xili-contributions.csv", "text/csv")
+        use_demo = False
+        uploaded = None
+    else:
+        use_demo = st.toggle("使用内置示例", help="虚构员工手册，可体验直接提问、追问和资料不足提示。")
+        uploaded = st.file_uploader("选择文档", type=["pdf", "docx", "txt"], disabled=use_demo,
+                                    help="支持文字版 PDF、Word 和 UTF-8 TXT，最大 20 MB。")
     mode = st.radio("检索方式", ["关键词检索", "语义检索"],
                     help="关键词适合原文中的具体词语；语义检索更适合换一种说法的问题。")
     if mode == "语义检索":
@@ -82,7 +96,14 @@ with st.sidebar:
             clear_index()
         st.caption("刷新或关闭页面可能丢失记录。清空对话后无法在页面中恢复。")
 
-if use_demo:
+if campus_guide:
+    data = (ROOT / "campus/guide.txt").read_bytes()
+    filename = "西丽生活指南.txt"
+    with st.expander("浏览生活指南"):
+        for entry in data.decode("utf-8").strip().split("\n\n"):
+            st.text(entry)
+    st.caption("可以问：西丽哪里能自习？龙岗或校外有没有备选？")
+elif use_demo:
     data = (ROOT / "examples/员工手册.txt").read_bytes()
     filename = "员工手册（虚构示例）.txt"
 else:
@@ -166,7 +187,7 @@ if conversation.document and not pending and not too_large and conversation.docu
 
 with st.sidebar:
     st.subheader("回答与发送选项")
-    agentic = st.radio("问答流程", ("固定检索", "Agentic RAG"),
+    agentic = st.radio("问答流程", ("固定检索", "Agentic RAG"), index=int(campus_guide),
         help="Agentic RAG 会判断证据覆盖，必要时在当前文档内最多补检两次。") == "Agentic RAG"
     if agentic:
         st.caption("证据判断会把问题和候选原文发给已确认的服务，每轮最多增加 3 次模型调用。")
@@ -244,7 +265,9 @@ if question or resume:
             result = answer_document(conversation.document, question, retriever,
                                      history=conversation.turns if include_history else (), on_progress=st.write,
                                      model_call=caller, source_limit=6 if expand_evidence else 3,
-                                     review_conditions=review_conditions, agentic=agentic)
+                                     review_conditions=review_conditions, agentic=agentic,
+                                     **({"answer_guidance": CAMPUS_ANSWER_GUIDANCE,
+                                         "evidence_guidance": CAMPUS_EVIDENCE_GUIDANCE} if campus_guide else {}))
         except PreviewRequired:
             paused = True
         except Exception as exc:
@@ -276,6 +299,10 @@ for number, turn in enumerate(conversation.turns, 1):
             st.error(result.answer)
         else:
             st.info(result.answer)
+        if campus_guide and result.status in {"no_match", "insufficient"}:
+            note = missing_info_note(result.retrieval_query or turn.question)
+            if note:
+                st.caption(note)
         if result.next_step:
             st.caption("下一步：" + result.next_step)
         if result.review_status == "passed":
