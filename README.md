@@ -11,6 +11,13 @@ python -m streamlit run xili_app.py
 
 住户可从应用下载[采集表](campus/contributions.csv)，先收集自习、餐饮、快递、报修和往返交通的常见问题。项目组核对适用范围、日期和可公开来源后，将可用信息录入[生活指南](campus/guide.txt)。每个条目单独成段，标明区域、来源类别和核对日期。未核对条目留在采集表，正式信息和住户体验分别标明。
 
+### Campus Help Desk Skill
+
+校园问答的工作规则集中在 [.agents/skills/campus-help-desk/SKILL.md](.agents/skills/campus-help-desk/SKILL.md)。
+西丽入口每次运行时读取该文件，将 Evidence assessment 和 Answer generation 两节分别传给Agent 的证据判断和回答生成阶段。固定检索模式也使用回答规则，便于对照。侧栏「当前 Skill」可展开查看实际加载的内容。
+
+该设计让维护者可以直接调整西丽优先、来源区分、备选方案和语气规则。检索次数、模型调用许可、逐次发送预览以及引用核验仍由应用代码控制。
+
 ## 通用文档问答基线
 
 上传 PDF、Word 或 TXT 后，可以围绕文档连续提问，并回到原文核对答案。页面提供一份虚构员工手册，不准备文件也能体验完整流程。

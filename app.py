@@ -16,11 +16,17 @@ load_dotenv()
 st.set_page_config(page_title="西丽小灵通" if campus_guide else "知页 · 文档问答", page_icon="📚", layout="wide")
 st.markdown("<style>" + (ROOT / "assets/style.css").read_text() + "</style>", unsafe_allow_html=True)
 if campus_guide:
-    from campus_guide import CAMPUS_ANSWER_GUIDANCE, CAMPUS_EVIDENCE_GUIDANCE, missing_info_note
+    from campus_guide import load_campus_skill, missing_info_note
 
+    evidence_guidance, answer_guidance = load_campus_skill()
     st.title("西丽小灵通")
     st.write("港中大（深圳）西丽住户共建的生活指南。查西丽、看龙岗，也找校外备选。")
     st.caption("学生项目 · 首批住户的开荒笔记。请留意每条信息的来源和核对日期。")
+    with st.sidebar.expander("当前 Skill · campus-help-desk"):
+        st.markdown("**证据判断**")
+        st.write(evidence_guidance)
+        st.markdown("**回答生成**")
+        st.write(answer_guidance)
 else:
     st.markdown('<div class="eyebrow">知页 / DOCUMENT ASSISTANT</div>', unsafe_allow_html=True)
     st.title("让每个回答，都有出处。")
@@ -216,6 +222,7 @@ if not configured:
 
 scope = (conversation.document_key, service.fingerprint if service else None,
          include_history, mode, review_conditions, expand_evidence, agentic,
+         (evidence_guidance, answer_guidance) if campus_guide else (),
          tuple((t.question, t.result.answer, t.result.status) for t in conversation.turns))
 flow = st.session_state.get("preview_flow")
 if flow and (flow.scope != scope or blocked or not approved or not configured or pending or too_large or not preview_enabled):
@@ -266,8 +273,8 @@ if question or resume:
                                      history=conversation.turns if include_history else (), on_progress=st.write,
                                      model_call=caller, source_limit=6 if expand_evidence else 3,
                                      review_conditions=review_conditions, agentic=agentic,
-                                     **({"answer_guidance": CAMPUS_ANSWER_GUIDANCE,
-                                         "evidence_guidance": CAMPUS_EVIDENCE_GUIDANCE} if campus_guide else {}))
+                                     **({"answer_guidance": answer_guidance,
+                                         "evidence_guidance": evidence_guidance} if campus_guide else {}))
         except PreviewRequired:
             paused = True
         except Exception as exc:
