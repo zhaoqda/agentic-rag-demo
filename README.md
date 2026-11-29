@@ -9,7 +9,9 @@ python -m streamlit run xili_app.py
 
 侧栏支持切换固定检索和 Agentic RAG。浏览内置指南无需配置模型。问答沿用下方的模型配置和发送确认流程。试问「西丽哪里能自习？龙岗或校外有没有备选？」有西丽来源时优先给出本地信息，资料不足时可以提供有出处的其他选项，并保留各地点的区域、来源和核对时间。
 
-住户可从应用下载[采集表](campus/contributions.csv)，先收集自习、餐饮、快递、报修和往返交通的常见问题。项目组核对适用范围、日期和可公开来源后，将可用信息录入[生活指南](campus/guide.txt)。每个条目单独成段，标明区域、来源类别和核对日期。未核对条目留在采集表，正式信息和住户体验分别标明。
+住户可从应用下载[采集表](campus/contributions.csv)，先收集自习、餐饮、快递、报修和往返交通的常见问题。项目组核对适用范围、日期和可公开来源后，将可用信息录入 [HTML 生活指南](campus/guide.html)。每条独立的 `article` 具有唯一的 `data-entry-id`，并标明区域、来源类别和核对日期。应用展示和检索使用同一份 HTML。未核对条目留在采集表，正式信息和住户体验分别标明。
+
+HTML 支持表格、链接和图片。使用 `figure`、`img` 和 `figcaption` 增加图片，填写有实际信息的 `alt` 和图注。随 HTML 分发的图建议用 PNG 或 JPEG 的 data URI 内嵌，公开 HTTPS 图片也可使用。这样浏览器和应用都能显示图片。检索会提取正文、alt 和图注，并保留条目编号，当前不做图像 OCR 或视觉理解。
 
 ### Campus Help Desk Skill
 
@@ -17,6 +19,23 @@ python -m streamlit run xili_app.py
 西丽入口每次运行时读取该文件，将 Evidence assessment 和 Answer generation 两节分别传给Agent 的证据判断和回答生成阶段。固定检索模式也使用回答规则，便于对照。侧栏「当前 Skill」可展开查看实际加载的内容。
 
 该设计让维护者可以直接调整西丽优先、来源区分、备选方案和语气规则。检索次数、模型调用许可、逐次发送预览以及引用核验仍由应用代码控制。
+
+### Campus Knowledge MCP
+
+Campus Help Desk Skill 描述怎么工作，Campus Knowledge MCP 为支持 MCP 的其他 Agent 提供访问校园知识库的标准接口。
+
+| 工具 | 参数 | 输出 |
+| --- | --- | --- |
+| `search_campus` | query、可选 limit（1–6） | 通过现有 BM25 检索返回匹配的条目编号和原文 |
+| `get_campus_entry` | entry_id | 返回指定条目的完整原文、来源和日期 |
+
+两种工具只读取 `campus/guide.html`，每次调用读取最新内容，空结果明确返回 no_match。它们不请求模型、不写知识库，也不访问网络搜索。外部 Agent 可先调用 search，再按编号读取完整条目做引用核查。Streamlit 本身沿用直接的本地检索和回答流程，两条入口复用同一 HTML。
+
+MCP 服务使用 [stdio JSON-RPC](https://modelcontextprotocol.io/specification/2025-11-25/basic/transports) 传输，运行于客户端本地子进程。支持初始化、工具发现和工具调用。仓库的 [MCP 配置](.mcp.json) 可供支持该配置格式的客户端在仓库根目录启动。其他 MCP 客户端可将命令配置为 `python3`，参数为 `campus_mcp.py` 的绝对路径。
+
+```bash
+python3 -m unittest test_campus_mcp -v
+```
 
 ## 通用文档问答基线
 

@@ -103,11 +103,13 @@ with st.sidebar:
         st.caption("刷新或关闭页面可能丢失记录。清空对话后无法在页面中恢复。")
 
 if campus_guide:
-    data = (ROOT / "campus/guide.txt").read_bytes()
-    filename = "西丽生活指南.txt"
+    from campus_knowledge import GUIDE_PATH
+
+    data = GUIDE_PATH.read_bytes()
+    filename = "西丽生活指南.html"
     with st.expander("浏览生活指南"):
-        for entry in data.decode("utf-8").strip().split("\n\n"):
-            st.text(entry)
+        st.html(data.decode("utf-8"))
+        st.download_button("下载 HTML 生活指南", data, "xili-guide.html", "text/html")
     st.caption("可以问：西丽哪里能自习？龙岗或校外有没有备选？")
 elif use_demo:
     data = (ROOT / "examples/员工手册.txt").read_bytes()
