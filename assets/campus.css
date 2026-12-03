@@ -32,7 +32,6 @@
 .campus-welcome h1, .campus-welcome h1 span {
   font-family: CampusTitle, "Songti SC", "Noto Serif SC", SimSun, serif;
 }
-.campus-welcome h1 .campus-dot { color: var(--campus-gold); }
 .campus-welcome p { margin-top: .45rem; color: var(--campus-muted); font-size: 1.12rem; }
 .st-key-campus-start { max-width: 520px; margin: 0 auto; text-align: center; }
 .st-key-campus-start [data-testid="stMarkdownContainer"] p { text-align: center; }

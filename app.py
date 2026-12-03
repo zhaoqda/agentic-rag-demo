@@ -60,8 +60,8 @@ if campus_guide:
     if not conversation.turns:
         st.markdown("""
 <section class="campus-welcome">
-  <h1>西丽小灵通<span class="campus-dot">。</span></h1>
-  <p>首批住户共建的校园生活问答</p>
+  <h1>西丽小灵通</h1>
+  <p>西丽虽远，答案很近</p>
 </section>
 """, unsafe_allow_html=True)
 if "model_session" not in st.session_state:
