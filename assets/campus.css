@@ -15,7 +15,12 @@
   gap: 18px; padding: 0 0 1.2rem; border-bottom: 1px solid var(--campus-line);
 }
 .campus-logo { display: block; width: min(345px, 73%); height: auto; object-fit: contain; }
-.campus-location { flex-shrink: 0; color: var(--campus-purple); font-size: .85rem; }
+.campus-location {
+  flex-shrink: 0; color: #fff; background: var(--campus-purple);
+  font-size: 1.2rem; font-weight: 700; letter-spacing: .035em;
+  padding: .45rem .9rem; border-radius: 6px;
+  border-left: 3px solid var(--campus-gold);
+}
 .campus-welcome { text-align: center; padding: clamp(2rem, 8vh, 5.5rem) 0 1.4rem; }
 .campus-welcome h1 {
   font-size: clamp(2.6rem, 6vw, 4.4rem); color: var(--campus-deep);
@@ -39,7 +44,8 @@
 [data-testid="stChatMessage"] p { line-height: 1.8; }
 [data-testid="stExpander"] { border-color: var(--campus-line); }
 @media (max-width: 640px) {
-  .campus-logo { width: min(270px, 73%); }
+  .campus-logo { width: min(270px, 64%); }
+  .campus-location { font-size: .95rem; padding: .4rem .6rem; }
   .campus-brand { gap: 8px; }
   .campus-welcome { padding: 2rem 0 1rem; }
 }
