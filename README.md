@@ -151,7 +151,7 @@ cp .env.example .env
 python -m streamlit run app.py
 ```
 
-默认可在 `.env` 中填写腾讯 MaaS 的 API 密钥和地址，模型默认 `hy3`。多服务部署时，复制 `model_services.example.json` 为部署者自己的配置文件，并将 `.env` 中 `MODEL_SERVICES_CONFIG` 指向其绝对路径。每项填写实际服务地址、模型名称、提供方和密钥环境变量名称；密钥只放在环境变量或部署平台的秘密配置中。示例中的两个地址是占位符，必须替换后才能调用。
+默认可在 `.env` 中填写腾讯 MaaS 的 API 密钥和地址，模型默认 `kimi-k3`（Kimi K3，由腾讯云 TokenHub 提供）。多服务部署时，复制 `model_services.example.json` 为部署者自己的配置文件，并将 `.env` 中 `MODEL_SERVICES_CONFIG` 指向其绝对路径。每项填写实际服务地址、模型名称、提供方和密钥环境变量名称；密钥只放在环境变量或部署平台的秘密配置中。企业自建服务的示例地址是占位符，必须替换后才能调用。
 
 页面只列出部署配置中的服务，不允许用户上传模型地址。接口需支持 `/chat/completions`、文本消息和 JSON 格式返回；这不代表支持所有主流模型协议。`thinking_disabled` 仅用于支持该参数的服务。程序拒绝 HTTP、地址内账号、查询参数、片段和重定向，也不会在服务失败时自动更换接收方。
 

@@ -3,10 +3,10 @@
     "id": "tencent",
     "name": "企业批准的腾讯 MaaS",
     "provider": "腾讯 MaaS",
-    "base_url": "https://your-tencent-endpoint.example.com/v1",
-    "model": "hy3",
+    "base_url": "https://tokenhub.tencentmaas.com/v1",
+    "model": "kimi-k3",
     "key_env": "TENCENT_API_KEY",
-    "thinking_disabled": true
+    "thinking_disabled": false
   },
   {
     "id": "deepseek",

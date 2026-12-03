@@ -199,7 +199,7 @@ class ModelServiceTests(unittest.TestCase):
 
     def test_interface_requires_confirmation_and_records_chosen_service(self):
         from streamlit.testing.v1 import AppTest
-        with patch.dict(os.environ, {"TENCENT_API_KEY": "test", "TENCENT_API_BASE_URL": "https://example.invalid/v1", "MODEL_SERVICES_CONFIG": ""}), patch("model_services.requests.post", return_value=response()) as post:
+        with patch.dict(os.environ, {"TENCENT_API_KEY": "test", "TENCENT_API_BASE_URL": "https://example.invalid/v1", "TENCENT_MODEL": "kimi-k3", "MODEL_SERVICES_CONFIG": ""}), patch("model_services.requests.post", return_value=response()) as post:
             app = AppTest.from_file(str(Path(__file__).with_name("app.py")), default_timeout=30).run()
             app.toggle[0].set_value(True).run()
             self.assertTrue(app.chat_input[0].disabled)
@@ -208,7 +208,14 @@ class ModelServiceTests(unittest.TestCase):
             app.chat_input[0].set_value("正式员工年假几天？").run()
             self.assertFalse(app.exception)
             self.assertEqual(post.call_count, 1)
-            self.assertEqual(app.session_state.conversation.turns[0].model, "hy3")
+            body = post.call_args.kwargs["json"]
+            self.assertEqual(body["model"], "kimi-k3")
+            self.assertEqual(body["reasoning_effort"], "low")
+            self.assertEqual(body["max_completion_tokens"], 8192)
+            self.assertNotIn("thinking", body)
+            self.assertNotIn("temperature", body)
+            self.assertNotIn("max_tokens", body)
+            self.assertEqual(app.session_state.conversation.turns[0].model, "kimi-k3")
             self.assertEqual(len(app.session_state.model_session.records), 1)
             next(b for b in app.button if b.label == "撤回发送许可").click().run()
             self.assertTrue(app.chat_input[0].disabled)

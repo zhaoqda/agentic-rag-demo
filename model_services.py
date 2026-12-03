@@ -13,6 +13,9 @@ from time import perf_counter
 import requests
 
 
+DEFAULT_TENCENT_MODEL = "kimi-k3"
+
+
 class _ResponseError(RuntimeError):
     """Only locally generated, non-sensitive response errors may reach the UI."""
 
@@ -88,7 +91,7 @@ def load_services():
             raise ValueError("模型服务配置无效，请联系部署者检查配置文件。") from None
     base = os.getenv("TENCENT_API_BASE_URL")
     return [ModelService("tencent", "腾讯 MaaS", "腾讯 MaaS", base,
-                         os.getenv("TENCENT_MODEL", "hy3"), "TENCENT_API_KEY", True)] if base else []
+                         os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL), "TENCENT_API_KEY", True)] if base else []
 
 
 @dataclass
@@ -140,14 +143,20 @@ class ModelSession:
         self.records.append(record)
         body = {"model": service.model, "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.3, "max_tokens": 1500}
-        if service.thinking_disabled:
+        kimi_k3 = service.model == "kimi-k3"
+        if kimi_k3:
+            # TokenHub K3 always reasons; fixed sampling parameters must be omitted.
+            body.pop("temperature")
+            body.pop("max_tokens")
+            body.update(reasoning_effort="low", max_completion_tokens=8192)
+        elif service.thinking_disabled:
             body["thinking"] = {"type": "disabled"}
         start = perf_counter()
         try:
             response = requests.post(service.base_url.rstrip("/") + "/chat/completions",
                 headers={"Authorization": "Bearer " + os.environ[service.key_env],
                          "Content-Type": "application/json"}, json=body,
-                timeout=30, allow_redirects=False)
+                timeout=90 if kimi_k3 else 30, allow_redirects=False)
             record["http_status"] = response.status_code
             error = _http_error(response.status_code)
             if error:

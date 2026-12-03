@@ -29,11 +29,11 @@ def call_llm(prompt: str) -> str:
     Browser calls use a separately approved ModelSession. CLI callers are responsible
     for authorizing their input; no fallback is performed.
     """
-    from model_services import ModelService, ModelSession
+    from model_services import DEFAULT_TENCENT_MODEL, ModelService, ModelSession
     if not API_KEY or not BASE_URL:
         raise ValueError("请配置 TENCENT_API_KEY 和 TENCENT_API_BASE_URL")
     service = ModelService("tencent", "腾讯 MaaS", "腾讯 MaaS", BASE_URL,
-                           os.getenv("TENCENT_MODEL", "hy3"), "TENCENT_API_KEY", True)
+                           os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL), "TENCENT_API_KEY", True)
     session = ModelSession()
     session.approve(service, "explicit-programmatic-call")
     return session.call(service, "explicit-programmatic-call", prompt, "programmatic")
