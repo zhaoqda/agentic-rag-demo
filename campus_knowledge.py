@@ -31,7 +31,7 @@ class _GuideParser(HTMLParser):
             return
         if tag == "article":
             entry_id = attributes.get("data-entry-id", "")
-            if self.entry_id is not None or not re.fullmatch(r"[A-Z]{2,8}-[0-9]{2,8}", entry_id):
+            if self.entry_id is not None or not re.fullmatch(r"[A-Z]{2,8}(?:-[A-Z]{2,12})?-[0-9]{2,8}", entry_id):
                 raise ValueError("校园指南条目必须有唯一的 data-entry-id。")
             self.entry_id, self.parts = entry_id, []
         if self.entry_id and tag == "img":
@@ -66,3 +66,39 @@ def parse_guide(html):
 
 def load_entries():
     return parse_guide(GUIDE_PATH.read_text(encoding="utf-8"))
+
+
+def rank_campus_texts(texts, query, limit):
+    """Rank complete campus entries, favoring their title and common question patterns."""
+    from retrieval import simple_retrieve
+
+    text_scores = dict(simple_retrieve(texts, query, k=len(texts)))
+    headers, titles = {}, {}
+    for body in texts:
+        header = body.partition("answer_steps")[0]
+        headers.setdefault(header, []).append(body)
+        titles.setdefault(body.splitlines()[0], []).append(body)
+    for header, score in simple_retrieve(list(headers), query, k=len(headers)):
+        for body in headers[header]:
+            text_scores[body] = text_scores.get(body, 0) + score * 2
+    for title, score in simple_retrieve(list(titles), query, k=len(titles)):
+        for body in titles[title]:
+            text_scores[body] = text_scores.get(body, 0) + score * 3
+    if "龙岗" in query:
+        for body in text_scores:
+            if body.startswith("【LG-"):
+                text_scores[body] *= 2
+    return sorted(text_scores.items(), key=lambda item: item[1], reverse=True)[:limit]
+
+
+def campus_source_details(text):
+    """Recover the display title and source metadata from the canonical guide entry."""
+    def field(name):
+        match = re.search(r"(?m)^" + name + r"\s*[:：]\s*(.*?)(?=\n(?:source|verified_at|confidence|caveats)\b|$)", text, re.S)
+        return " ".join(match.group(1).split()) if match else ""
+
+    source = field("source")
+    if not source:
+        match = re.search(r"来源[:：]\s*([^\n]+)", text)
+        source = match.group(1).strip() if match else ""
+    return text.splitlines()[0], source, field("verified_at")

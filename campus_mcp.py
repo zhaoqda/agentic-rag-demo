@@ -3,8 +3,7 @@
 import json
 import sys
 
-from campus_knowledge import load_entries
-from retrieval import simple_retrieve
+from campus_knowledge import load_entries, rank_campus_texts
 
 
 PROTOCOLS = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}
@@ -28,7 +27,7 @@ TOOLS = [
         "description": "Read the complete original campus guide entry by its ID for citation verification.",
         "inputSchema": {
             "type": "object",
-            "properties": {"entry_id": {"type": "string", "pattern": "^[A-Z]{2,8}-[0-9]{2,8}$"}},
+            "properties": {"entry_id": {"type": "string", "pattern": "^[A-Z]{2,8}(?:-[A-Z]{2,12})?-[0-9]{2,8}$"}},
             "required": ["entry_id"],
             "additionalProperties": False,
         },
@@ -56,7 +55,7 @@ def call_tool(name, arguments):
             return tool_result({"error": "Provide a query of 1–400 characters and a limit of 1–6."}, True)
         entries = load_entries()
         by_text = {entry.text: entry.entry_id for entry in entries}
-        matches = simple_retrieve(list(by_text), query, k=limit)
+        matches = rank_campus_texts(list(by_text), query, limit)
         return tool_result({"status": "found" if matches else "no_match",
                             "entries": [{"entry_id": by_text[text], "text": text}
                                         for text, _ in matches]})

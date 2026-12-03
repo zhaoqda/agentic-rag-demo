@@ -13,7 +13,7 @@ from time import perf_counter
 import requests
 
 
-DEFAULT_TENCENT_MODEL = "kimi-k3"
+DEFAULT_TENCENT_MODEL = "hy4-flash"
 
 
 class _ResponseError(RuntimeError):

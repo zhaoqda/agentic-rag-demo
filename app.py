@@ -1,5 +1,6 @@
 import base64
 import os
+import re
 from pathlib import Path
 from time import perf_counter
 
@@ -92,6 +93,36 @@ except ValueError as exc:
     services = []
     st.error(str(exc))
 service = None
+
+
+def render_campus_answer(result):
+    # The validated result already carries program-generated source numbers.
+    points = result.answer.split("\n\n")
+    points = [re.sub(r"\[(?:来源|Source\s*)(\d+)\]", r"**[\1]**", point.strip())
+              for point in points if point.strip()]
+    if len(points) > 1:
+        st.markdown("\n".join("- " + point.lstrip("- ") for point in points))
+    else:
+        st.markdown(points[0] if points else "")
+
+
+def render_campus_source_list(sources):
+    from campus_knowledge import campus_source_details
+
+    st.markdown(tr("**参考来源**", "**Sources**"))
+    for i, source in enumerate(sources, 1):
+        if source.url:
+            title = source.filename.removeprefix("联网搜索 · ")
+            date = next((part.removeprefix("检索日期 ") for part in source.locations
+                         if part.startswith("检索日期 ")), "")
+            # Link to the provider's verified URL separately from the model's prose.
+            st.caption(f"[{i}] {tr('外部网页', 'Web source')} · {title}" + (f" · {date}" if date else ""))
+            st.markdown(f"[{tr('查看网页', 'Open website')}](<{source.url.replace('>', '%3E').replace('<', '%3C')}>)")
+        else:
+            title, origin, date = campus_source_details(source.text)
+            st.caption(f"[{i}] {tr('校园指南', 'Campus guide')} · {title}")
+            if origin or date:
+                st.caption(origin + (f" · {tr('核对日期', 'Verified')} {date}" if date and date not in origin else ""))
 
 
 def clear_index():
@@ -256,7 +287,7 @@ with (settings_area if campus_guide else st.sidebar):
         elif web_enabled and agentic:
             st.caption(tr("每轮最多一次联网查询；答案将区分校园资料和网络摘要。", "Up to one web search per question. Answers distinguish campus sources from web excerpts."))
         web_enabled = web_enabled and agentic and search_configured
-    expand_evidence = st.checkbox(tr("补充长文证据（最多 6 处）", "Expand evidence (up to six excerpts)"), value=True, key="expand_evidence",
+    expand_evidence = st.checkbox(tr("补充长文证据（最多 6 处）", "Expand evidence (up to six excerpts)"), value=not campus_guide, key="expand_evidence",
         help=tr("原模式取前三片段；补充模式最多六处，会增加发送文字量，仍不保证覆盖全部证据。", "Use up to six excerpts instead of three."))
     review_conditions = st.checkbox(tr("回答后核对关键条件", "Review key conditions after answering"), value=False, key="review_conditions",
         help=tr("已回答问题增加一次同服务模型核对，增加费用和耗时；核对模型仍可能漏判或误报。", "An additional model review may take longer and use more tokens."))
@@ -320,7 +351,7 @@ suggestion = None
 if campus_guide and not conversation.turns and not flow:
     with st.container(key="campus-suggestions"):
         st.markdown(f'<div class="campus-suggest-label">{tr("试试这些问题", "Try asking")}</div>', unsafe_allow_html=True)
-        for column, example in zip(st.columns(3), (tr("西丽哪里能自习？", "Where can I study at Xili?"), tr("龙岗图书馆在哪里？", "Where is the Longgang library?"), tr("附近有哪些公共图书馆？", "Which public libraries are nearby?"))):
+        for column, example in zip(st.columns(3), (tr("西丽哪里能健身？", "Where can I work out at Xili?"), tr("西丽哪里能自习？", "Where can I study at Xili?"), tr("校车怎么坐？", "How do I take the campus shuttle?"))):
             with column:
                 if st.button(example, use_container_width=True, disabled=chat_disabled):
                     suggestion = example
@@ -379,7 +410,7 @@ if (question and not chat_disabled) or resume:
                                      model_call=caller, source_limit=6 if expand_evidence else 3,
                                      review_conditions=review_conditions, agentic=agentic, web_search=web_caller,
                                      **({"answer_guidance": answer_guidance,
-                                         "evidence_guidance": evidence_guidance, "answer_language": "en" if english else "zh"} if campus_guide else {}))
+                                         "evidence_guidance": evidence_guidance, "answer_language": "en" if english else "zh", "fast_answer": True} if campus_guide else {}))
         except PreviewRequired:
             paused = True
         except Exception as exc:
@@ -416,7 +447,10 @@ for number, turn in enumerate(conversation.turns, 1):
             }.get(result.status, result.answer)
             displayed_next_step = "Try a more specific question or check the source excerpts." if result.next_step else ""
         if result.status == "answered":
-            st.write(displayed_answer)
+            if campus_guide:
+                render_campus_answer(result)
+            else:
+                st.write(displayed_answer)
         elif result.status in {"error", "unverified"}:
             st.error(displayed_answer)
         else:
@@ -438,6 +472,8 @@ for number, turn in enumerate(conversation.turns, 1):
         duration = f" · {turn.elapsed_seconds:.1f} {tr('秒', 's')}" if turn.elapsed_seconds is not None else ""
         if not campus_guide:
             st.caption(f"第 {number} 轮 · {turn.mode}{duration}")
+        if campus_guide and result.sources:
+            render_campus_source_list(result.sources)
         if result.retrieval_steps:
             decisions = {"answer": tr("进入回答核验", "Generate and verify answer"),
                          "search": tr("继续补检", "Search again"), "stop": tr("停止并提示资料不足", "Insufficient evidence"),
@@ -455,7 +491,7 @@ for number, turn in enumerate(conversation.turns, 1):
             with st.expander("本轮调用编号"):
                 st.text("\n".join(turn.call_ids) or "本轮未调用模型")
         if result.sources:
-            with st.expander(tr(f"引用原文 · {len(result.sources)} 处", f"Sources · {len(result.sources)}")):
+            with st.expander(tr(f"查看原文 · {len(result.sources)} 处", f"Original excerpts · {len(result.sources)}") if campus_guide else f"引用原文 · {len(result.sources)} 处"):
                 st.caption(tr("点击网页来源或对照指南条目查看依据。", "Open the source link or check the original guide entry.") if campus_guide else "编号对应本轮回答。PDF 使用文件页码；请结合原文核对结论。")
                 for i, source in enumerate(result.sources, 1):
                     with st.container(border=True):

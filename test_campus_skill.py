@@ -54,5 +54,5 @@ class CampusSkillTests(unittest.TestCase):
                 prompts = [call.kwargs["json"]["messages"][0]["content"] for call in post.call_args_list]
                 self.assertIn("临时检索规则。", prompts[0])
                 self.assertIn("临时回答规则。", prompts[1])
-                self.assertNotIn("临时回答规则。", prompts[0])
+                self.assertIn("临时回答规则。", prompts[0])
                 self.assertNotIn("临时检索规则。", prompts[1])

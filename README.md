@@ -151,7 +151,7 @@ cp .env.example .env
 python -m streamlit run app.py
 ```
 
-默认可在 `.env` 中填写腾讯 MaaS 的 API 密钥和地址，模型默认 `kimi-k3`（Kimi K3，由腾讯云 TokenHub 提供）。多服务部署时，复制 `model_services.example.json` 为部署者自己的配置文件，并将 `.env` 中 `MODEL_SERVICES_CONFIG` 指向其绝对路径。每项填写实际服务地址、模型名称、提供方和密钥环境变量名称；密钥只放在环境变量或部署平台的秘密配置中。企业自建服务的示例地址是占位符，必须替换后才能调用。
+默认可在 `.env` 中填写腾讯 MaaS 的 API 密钥和地址，模型默认 `hy4-flash`（混元 Hy4 Flash，由腾讯云 TokenHub 提供）。多服务部署时，复制 `model_services.example.json` 为部署者自己的配置文件，并将 `.env` 中 `MODEL_SERVICES_CONFIG` 指向其绝对路径。每项填写实际服务地址、模型名称、提供方和密钥环境变量名称；密钥只放在环境变量或部署平台的秘密配置中。企业自建服务的示例地址是占位符，必须替换后才能调用。
 
 页面只列出部署配置中的服务，不允许用户上传模型地址。接口需支持 `/chat/completions`、文本消息和 JSON 格式返回；这不代表支持所有主流模型协议。`thinking_disabled` 仅用于支持该参数的服务。程序拒绝 HTTP、地址内账号、查询参数、片段和重定向，也不会在服务失败时自动更换接收方。
 
@@ -256,3 +256,5 @@ Streamlit Community Cloud 使用 `app.py`，建议 Python 3.13。单服务可在
 校园版界面素材来源：校徽及校名组合图取自[香港中文大学（深圳）官网](https://www.cuhk.edu.cn/sites/default/files/zh-hans_logo.png)，用于学生项目的校园识别。标题采用 Noto Serif SC 字体子集，按 SIL Open Font License 使用，授权见 `assets/campus-title-OFL.txt`。
 
 校园版页眉提供 EN / 中文切换，英文模式使用英文界面与回答；英文问题会生成中文检索词，复用同一校园知识库。原文引用保留来源语言，用于程序核验。切换语言保留已有聊天。
+
+校园知识库已更新至 v2.5（2026-12-02，原始结构化指南的 46 条事实条目），并保留先前 3 条背景与替代方案。检索使用完整条目，优先匹配标题及常见问法。来源展示保留条目 ID 与核实信息。
