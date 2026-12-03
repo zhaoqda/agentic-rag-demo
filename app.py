@@ -14,20 +14,27 @@ from send_preview import PreviewFlow, PreviewRequired
 ROOT = Path(__file__).parent
 campus_guide = globals().get("CAMPUS_GUIDE", False)
 load_dotenv()
-st.set_page_config(page_title="西丽小灵通" if campus_guide else "知页 · 文档问答", page_icon="📚", layout="wide")
+st.set_page_config(page_title="西丽小灵通" if campus_guide else "知页 · 文档问答", page_icon="📚", layout="wide",
+                   initial_sidebar_state="collapsed" if campus_guide else "auto")
 st.markdown("<style>" + (ROOT / "assets/style.css").read_text() + "</style>", unsafe_allow_html=True)
 if campus_guide:
     from campus_guide import load_campus_skill, missing_info_note
 
     evidence_guidance, answer_guidance = load_campus_skill()
-    st.title("西丽小灵通")
-    st.write("港中大（深圳）西丽住户共建的生活指南。查西丽、看龙岗，也找校外备选。")
-    st.caption("学生项目 · 首批住户的开荒笔记。请留意每条信息的来源和核对日期。")
+    st.markdown("<style>" + (ROOT / "assets/campus.css").read_text() + "</style>", unsafe_allow_html=True)
+    from campus_knowledge import GUIDE_PATH
+
+    data = GUIDE_PATH.read_bytes()
+    filename = "西丽生活指南.html"
+    with st.sidebar.expander("校园生活指南"):
+        st.html(data.decode("utf-8"))
+        st.download_button("下载 HTML 生活指南", data, "xili-guide.html", "text/html")
     with st.sidebar.expander("当前 Skill · campus-help-desk"):
         st.markdown("**证据判断**")
         st.write(evidence_guidance)
         st.markdown("**回答生成**")
         st.write(answer_guidance)
+    settings_area = st.sidebar.expander("高级设置")
 else:
     st.markdown('<div class="eyebrow">知页 / DOCUMENT ASSISTANT</div>', unsafe_allow_html=True)
     st.title("让每个回答，都有出处。")
@@ -37,6 +44,20 @@ else:
 if "conversation" not in st.session_state:
     st.session_state.conversation = Conversation()
 conversation = st.session_state.conversation
+if campus_guide:
+    st.markdown("""
+<header class="campus-brand">
+  <div class="campus-name">香港中文大学（深圳）<span>The Chinese University of Hong Kong, Shenzhen</span></div>
+  <span class="campus-location">西丽校区</span>
+</header>
+""", unsafe_allow_html=True)
+    if not conversation.turns:
+        st.markdown("""
+<section class="campus-welcome">
+  <h1>西丽小灵通<span class="campus-dot">。</span></h1>
+  <p>首批住户共建的校园生活问答</p>
+</section>
+""", unsafe_allow_html=True)
 if "model_session" not in st.session_state:
     st.session_state.model_session = ModelSession()
 model_session = st.session_state.model_session
@@ -66,9 +87,10 @@ def load_embedding_model():
     return LocalEmbedder()
 
 
-with st.sidebar:
+with (settings_area if campus_guide else st.sidebar):
     st.subheader("数据与模型服务")
-    st.caption("上传文件先到运行本应用的服务器。解析、关键词检索和向量化在该服务器执行；首次语义检索需下载模型。")
+    if not campus_guide:
+        st.caption("上传文件先到运行本应用的服务器。解析、关键词检索和向量化在该服务器执行；首次语义检索需下载模型。")
     if services:
         service_id = st.selectbox("回答服务", [s.id for s in services],
             format_func=lambda value: next(s.name for s in services if s.id == value))
@@ -77,8 +99,9 @@ with st.sidebar:
             model_session.revoke()
             st.session_state.selected_service_fingerprint = service.fingerprint
         st.text(f"接收方：{service.provider}\n模型：{service.model}\n地址：{service.base_url}")
-    st.caption("发送内容：问题、检索到的原文（含文件名与位置）；仅在允许历史问答时，追问改写会发送最近三轮有效问题和回答。短文档可能全部进入候选原文。")
-    st.caption("服务品牌不代表数据安全承诺。请依据企业批准的部署方式和数据规则使用；切换服务不会自动清除历史回答。")
+    if not campus_guide:
+        st.caption("发送内容：问题、检索到的原文（含文件名与位置）；仅在允许历史问答时，追问改写会发送最近三轮有效问题和回答。短文档可能全部进入候选原文。")
+        st.caption("服务品牌不代表数据安全承诺。请依据企业批准的部署方式和数据规则使用；切换服务不会自动清除历史回答。")
     st.divider()
     st.subheader("资料库")
     if campus_guide:
@@ -96,28 +119,20 @@ with st.sidebar:
         st.caption("首次启用需要加载中文模型，可能比后续提问更慢。")
     st.divider()
     st.caption("问答与调用元数据仅保存在当前会话。调用记录不含文档正文、问题、回答或密钥，刷新可能丢失。")
-    with st.expander("会话管理"):
-        clear_requested = st.checkbox("确认清空当前问答", key="clear_confirm", disabled=not conversation.turns)
-        st.button("清空对话", disabled=not (clear_requested and conversation.turns), on_click=clear_conversation)
-        if st.button("清除索引（保留对话）"):
-            clear_index()
-        st.caption("刷新或关闭页面可能丢失记录。清空对话后无法在页面中恢复。")
+with st.sidebar.expander("会话管理"):
+    clear_requested = st.checkbox("确认清空当前问答", key="clear_confirm", disabled=not conversation.turns)
+    st.button("清空对话", disabled=not (clear_requested and conversation.turns), on_click=clear_conversation)
+    if st.button("清除索引（保留对话）"):
+        clear_index()
+    st.caption("刷新或关闭页面可能丢失记录。清空对话后无法在页面中恢复。")
 
-if campus_guide:
-    from campus_knowledge import GUIDE_PATH
-
-    data = GUIDE_PATH.read_bytes()
-    filename = "西丽生活指南.html"
-    with st.expander("浏览生活指南"):
-        st.html(data.decode("utf-8"))
-        st.download_button("下载 HTML 生活指南", data, "xili-guide.html", "text/html")
-    st.caption("可以问：西丽哪里能自习？龙岗或校外有没有备选？")
-elif use_demo:
-    data = (ROOT / "examples/员工手册.txt").read_bytes()
-    filename = "员工手册（虚构示例）.txt"
-else:
-    data = uploaded.getvalue() if uploaded else None
-    filename = uploaded.name if uploaded else ""
+if not campus_guide:
+    if use_demo:
+        data = (ROOT / "examples/员工手册.txt").read_bytes()
+        filename = "员工手册（虚构示例）.txt"
+    else:
+        data = uploaded.getvalue() if uploaded else None
+        filename = uploaded.name if uploaded else ""
 
 pending = Conversation.key_for(data, filename) != conversation.document_key
 too_large = data is not None and len(data) > 20 * 1024 * 1024
@@ -141,12 +156,13 @@ elif pending:
 if conversation.error:
     st.error(conversation.error)
 if conversation.document:
-    st.text(conversation.document.filename)
-    columns = st.columns(3)
-    columns[0].metric("已读取文字", f"{len(conversation.document.text):,}")
-    columns[1].metric("问答轮次", len(conversation.turns))
-    columns[2].metric("最近用时", f"{conversation.turns[-1].elapsed_seconds:.1f} 秒"
-                      if conversation.turns and conversation.turns[-1].elapsed_seconds is not None else "—")
+    if not campus_guide:
+        st.text(conversation.document.filename)
+        columns = st.columns(3)
+        columns[0].metric("已读取文字", f"{len(conversation.document.text):,}")
+        columns[1].metric("问答轮次", len(conversation.turns))
+        columns[2].metric("最近用时", f"{conversation.turns[-1].elapsed_seconds:.1f} 秒"
+                          if conversation.turns and conversation.turns[-1].elapsed_seconds is not None else "—")
     for warning in conversation.document.warnings:
         st.warning(warning)
     if not conversation.document.passages:
@@ -163,7 +179,7 @@ if conversation.document and not conversation.turns and use_demo:
 blocked = False
 include_history = True
 if conversation.document:
-    with st.sidebar:
+    with (settings_area if campus_guide else st.sidebar):
         st.subheader("当前文档发送规则")
         blocked = st.toggle("禁止发送给模型服务", key="blocked_" + conversation.document_key,
                             value=conversation.document_key in model_session.blocked_documents,
@@ -180,7 +196,8 @@ if blocked:
     st.info("当前文档禁止模型调用。文件仍由应用服务器处理；下方可检索原文，不生成 AI 回答。此处只做关键词检索，不触发向量模型下载。禁止发送无法撤回此前已发送的内容。")
 
 if conversation.document and not pending and not too_large and conversation.document.passages:
-    with st.expander("仅检索原文 · 不调用模型", expanded=blocked):
+    lookup_area = st.sidebar if campus_guide and not blocked else st
+    with lookup_area.expander("仅检索原文 · 不调用模型", expanded=blocked):
         with st.form("original_passages"):
             local_query = st.text_input("输入文档中的关键词", max_chars=400)
             local_submit = st.form_submit_button("查找原文")
@@ -195,7 +212,7 @@ if conversation.document and not pending and not too_large and conversation.docu
             st.caption("结果按关键词匹配排序，不表示这些片段足以回答问题。")
 
 web_enabled = False
-with st.sidebar:
+with (settings_area if campus_guide else st.sidebar):
     st.subheader("回答与发送选项")
     agentic = st.radio("问答流程", ("固定检索", "Agentic RAG"), index=int(campus_guide),
         help="Agentic RAG 会判断证据覆盖，必要时在当前文档内最多补检两次。") == "Agentic RAG"
@@ -224,15 +241,24 @@ configured = bool(service and service.configured)
 approved = bool(service and model_session.allowed(service, conversation.document_key))
 if configured and conversation.document and not pending and not too_large and not blocked:
     if not approved:
-        st.warning("请确认这份文档可以发给上方所列模型服务。更换文档、服务地址或模型后需要重新确认。当前历史发送设置会一并生效，请检查侧栏。")
-        if st.button("确认接收方并允许当前文档问答", type="primary"):
-            model_session.approve(service, conversation.document_key)
+        if campus_guide:
+            with st.container(key="campus-start"):
+                st.caption("问题与相关指南资料由所选模型服务处理；必要时联网搜索公开信息。请勿输入私人信息。")
+                if st.button("开始提问", type="primary"):
+                    model_session.approve(service, conversation.document_key)
+                    st.rerun()
+        else:
+            st.warning("请确认这份文档可以发给上方所列模型服务。更换文档、服务地址或模型后需要重新确认。当前历史发送设置会一并生效，请检查侧栏。")
+            if st.button("确认接收方并允许当前文档问答", type="primary"):
+                model_session.approve(service, conversation.document_key)
+                st.rerun()
+    else:
+        revoke_area = st.sidebar if campus_guide else st
+        if revoke_area.button("撤回发送许可"):
+            model_session.revoke()
             st.rerun()
-    elif st.button("撤回发送许可"):
-        model_session.revoke()
-        st.rerun()
 if not configured:
-    st.warning("尚未配置回答服务。可以先查看文档；已有问答仍可导出。")
+    st.info("暂未连接问答服务，可从侧栏浏览校园指南。" if campus_guide else "尚未配置回答服务。可以先查看文档；已有问答仍可导出。")
 
 scope = (conversation.document_key, service.fingerprint if service else None,
          include_history, mode, review_conditions, expand_evidence, agentic, web_enabled,
@@ -264,8 +290,18 @@ if flow and flow.pending:
             st.session_state.pop("preview_flow", None)
             st.rerun()
 
-question = st.chat_input("问一个问题，也可以接着上一轮追问…", max_chars=400,
-                         disabled=bool(flow or pending or too_large or blocked or not configured or not approved or not conversation.document or not conversation.document.passages))
+chat_disabled = bool(flow or pending or too_large or blocked or not configured or not approved
+                     or not conversation.document or not conversation.document.passages)
+suggestion = None
+if campus_guide and not conversation.turns and not flow:
+    with st.container(key="campus-suggestions"):
+        st.markdown('<div class="campus-suggest-label">试试这些问题</div>', unsafe_allow_html=True)
+        for column, example in zip(st.columns(3), ("西丽哪里能自习？", "龙岗图书馆在哪里？", "附近有哪些公共图书馆？")):
+            with column:
+                if st.button(example, use_container_width=True, disabled=chat_disabled):
+                    suggestion = example
+question = st.chat_input("问问校园生活，或接着追问…" if campus_guide else "问一个问题，也可以接着上一轮追问…",
+                         max_chars=400, disabled=chat_disabled) or suggestion
 if question or resume:
     question = flow.question if resume else question.strip()
     if preview_enabled and not flow:
@@ -276,7 +312,7 @@ if question or resume:
     paused = False
     if flow:
         flow.begin()
-    with st.status("正在处理问题…", expanded=True) as progress:
+    with st.status("正在查找资料…" if campus_guide else "正在处理问题…", expanded=not campus_guide) as progress:
         try:
             retriever = None
             if mode == "语义检索":
@@ -345,24 +381,25 @@ for number, turn in enumerate(conversation.turns, 1):
         if result.retrieval_query and result.retrieval_query != turn.question:
             st.caption("本轮理解的问题：" + result.retrieval_query)
         duration = f" · {turn.elapsed_seconds:.1f} 秒" if turn.elapsed_seconds is not None else ""
-        st.caption(f"第 {number} 轮 · {turn.mode}{duration}")
+        if not campus_guide:
+            st.caption(f"第 {number} 轮 · {turn.mode}{duration}")
         if result.retrieval_steps:
             decisions = {"answer": "进入回答核验", "search": "继续补检", "stop": "停止并提示资料不足",
                          "budget_exhausted": "达到补检上限", "repeated_query": "补检词重复",
                          "invalid_plan": "证据判断格式异常", "web_search": "转为联网补检",
                          "web_unavailable": "联网服务暂时不可用"}
-            with st.expander("检索过程"):
+            with st.expander("检索过程" + (duration if campus_guide else "")):
                 for index, step in enumerate(result.retrieval_steps, 1):
                     st.text(f"{index}. {'联网搜索' if step.channel == 'web' else '内置知识库'} · {step.query}\n"
                             f"命中 {step.hits} 处，新增 {step.new_hits} 处，"
                             f"候选 {step.candidates} 处 · {decisions[step.decision]}")
-        if turn.service_name:
+        if turn.service_name and not campus_guide:
             st.caption(f"服务：{turn.service_name} · 模型：{turn.model} · 历史问答：{'允许发送' if turn.history_allowed else '不发送'}")
             with st.expander("本轮调用编号"):
                 st.text("\n".join(turn.call_ids) or "本轮未调用模型")
         if result.sources:
             with st.expander(f"引用原文 · {len(result.sources)} 处"):
-                st.caption("编号对应本轮回答。PDF 使用文件页码；请结合原文核对结论。")
+                st.caption("点击网页来源或对照指南条目查看依据。" if campus_guide else "编号对应本轮回答。PDF 使用文件页码；请结合原文核对结论。")
                 for i, source in enumerate(result.sources, 1):
                     with st.container(border=True):
                         st.markdown(f"**[来源{i}]**")
