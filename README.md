@@ -1,3 +1,15 @@
+# 西丽小灵通 · Campus Help Desk with Agentic RAG
+
+> **本仓库的课程项目最新版本在 [`xili-campus` 分支](https://github.com/zhaoqda/agentic-rag-demo/tree/xili-campus)。**
+
+- [在线体验西丽小灵通](https://xili-xiaolingtong.streamlit.app/)
+- [完整 README：技术架构、功能迭代、AI 协作全链路与演示方法](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/README.md)
+- [西丽生活指南 v2.6：官方资料与住户经验合并版](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/campus/xili-survival-guide-v2.6.md)
+
+当前校园版本使用内置知识库、Agent 自主判断与补检、Tavily 联网搜索、Skill、MCP 和中英文界面。下方保留 `main` 分支早期通用文档问答原型的说明，两条分支不会混合。
+
+---
+
 # 知页 · AI 知识库助手
 
 上传 PDF、Word 或 TXT 后，可以围绕文档连续提问，并回到原文核对答案。页面提供一份虚构员工手册，不准备文件也能体验完整流程。
