@@ -43,7 +43,10 @@ class CampusSkillTests(unittest.TestCase):
             ]) as post:
                 app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
                 self.assertFalse(app.exception)
-                next(b for b in app.button if b.label == "开始提问").click().run()
+                self.assertFalse(app.chat_input[0].disabled)
+                self.assertFalse(any(b.label == "开始提问" for b in app.button))
+                self.assertIsNone(app.session_state.model_session.consent_scope)
+                post.assert_not_called()
                 app.chat_input[0].set_value("龙岗图书馆在哪里？").run()
                 self.assertFalse(app.exception)
                 self.assertEqual([r["phase"] for r in app.session_state.model_session.records],

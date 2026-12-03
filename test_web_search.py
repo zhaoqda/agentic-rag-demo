@@ -91,7 +91,7 @@ class WebSearchTests(unittest.TestCase):
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
             self.assertTrue(next(c for c in app.checkbox if c.label == "允许 Agent 联网补检").value)
             next(c for c in app.checkbox if c.label == "每次发送前查看内容").check().run()
-            next(b for b in app.button if b.label == "开始提问").click().run()
+            self.assertFalse(app.chat_input[0].disabled)
             app.chat_input[0].set_value(QUERY).run()
             self.assertFalse(app.exception)
             for phase in ("assess_evidence", "web_search", "assess_evidence", "answer"):

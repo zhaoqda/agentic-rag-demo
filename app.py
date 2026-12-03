@@ -247,13 +247,7 @@ configured = bool(service and service.configured)
 approved = bool(service and model_session.allowed(service, conversation.document_key))
 if configured and conversation.document and not pending and not too_large and not blocked:
     if not approved:
-        if campus_guide:
-            with st.container(key="campus-start"):
-                st.caption("问题与相关指南资料由所选模型服务处理；必要时联网搜索公开信息。请勿输入私人信息。")
-                if st.button("开始提问", type="primary"):
-                    model_session.approve(service, conversation.document_key)
-                    st.rerun()
-        else:
+        if not campus_guide:
             st.warning("请确认这份文档可以发给上方所列模型服务。更换文档、服务地址或模型后需要重新确认。当前历史发送设置会一并生效，请检查侧栏。")
             if st.button("确认接收方并允许当前文档问答", type="primary"):
                 model_session.approve(service, conversation.document_key)
@@ -296,7 +290,8 @@ if flow and flow.pending:
             st.session_state.pop("preview_flow", None)
             st.rerun()
 
-chat_disabled = bool(flow or pending or too_large or blocked or not configured or not approved
+chat_disabled = bool(flow or pending or too_large or blocked or not configured
+                     or (not approved and not campus_guide)
                      or not conversation.document or not conversation.document.passages)
 suggestion = None
 if campus_guide and not conversation.turns and not flow:
@@ -306,10 +301,23 @@ if campus_guide and not conversation.turns and not flow:
             with column:
                 if st.button(example, use_container_width=True, disabled=chat_disabled):
                     suggestion = example
-question = st.chat_input("问问校园生活，或接着追问…" if campus_guide else "问一个问题，也可以接着上一轮追问…",
-                         max_chars=400, disabled=chat_disabled) or suggestion
-if question or resume:
+if campus_guide:
+    with st.bottom:
+        question = st.chat_input("问问校园生活，或接着追问…", max_chars=400, disabled=chat_disabled)
+        if configured:
+            notice = f"发送即同意 {service.provider}（{service.model}）处理问题及相关指南资料"
+            if include_history:
+                notice += "、最近对话"
+            if web_enabled:
+                notice += "，必要时使用 Tavily 联网搜索"
+            st.caption(notice + "。请勿输入私人信息。")
+    question = question or suggestion
+else:
+    question = st.chat_input("问一个问题，也可以接着上一轮追问…", max_chars=400, disabled=chat_disabled)
+if (question and not chat_disabled) or resume:
     question = flow.question if resume else question.strip()
+    if campus_guide and not approved and question:
+        model_session.approve(service, conversation.document_key)
     if preview_enabled and not flow:
         flow = PreviewFlow(question, scope, len(model_session.records))
         st.session_state.preview_flow = flow

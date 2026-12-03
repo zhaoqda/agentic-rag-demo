@@ -33,10 +33,6 @@
   font-family: CampusTitle, "Songti SC", "Noto Serif SC", SimSun, serif;
 }
 .campus-welcome p { margin-top: .45rem; color: var(--campus-muted); font-size: 1.12rem; }
-.st-key-campus-start { max-width: 520px; margin: 0 auto; text-align: center; }
-.st-key-campus-start [data-testid="stMarkdownContainer"] p { text-align: center; }
-.st-key-campus-start [data-testid="stButton"] button { margin: 0 auto; display: block; }
-.st-key-campus-start [data-testid="stButton"] button { background: var(--campus-purple); border-color: var(--campus-purple); color: #fff; min-width: 9rem; }
 .st-key-campus-suggestions { margin: 1.15rem 0; }
 .campus-suggest-label { color: var(--campus-muted); font-size: .85rem; text-align: center; }
 .st-key-campus-suggestions button { background: #faf8fc; border: 1px solid var(--campus-line); color: var(--campus-deep); min-height: 3.1rem; border-radius: 12px; }
@@ -55,3 +51,6 @@
 
 [data-testid="stAppDeployButton"], [data-testid="stDeployButton"], #MainMenu { display: none; }
 [data-testid="stBottom"], [data-testid="stBottomBlockContainer"] { background: #fff; }
+[data-testid="stBottom"] [data-testid="stCaptionContainer"] p {
+  text-align: center; font-size: .72rem; color: var(--campus-muted); line-height: 1.4;
+}
