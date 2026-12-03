@@ -54,7 +54,7 @@ if campus_guide:
     st.markdown(f"""
 <header class="campus-brand">
   <img class="campus-logo" src="data:image/png;base64,{school_logo}" alt="香港中文大学（深圳）校徽及中英文校名">
-  <span class="campus-location">西丽校区</span>
+  <div class="campus-location"><strong>西丽校区</strong><span>XILI CAMPUS</span></div>
 </header>
 """, unsafe_allow_html=True)
     if not conversation.turns:
