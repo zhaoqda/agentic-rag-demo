@@ -20,7 +20,7 @@
 
 | 功能 | 当前实现 |
 | --- | --- |
-| 内置校园知识库 | v2.5 的 46 条结构化事实条目，加上三条历史背景与校外/龙岗参考，共 49 条 |
+| 内置校园知识库 | v2.6 的 57 条结构化事实条目（原有 46 条 + 新增 11 条），加上三条历史背景与校外/龙岗参考，共 60 条 |
 | 自主证据判断 | 默认 Agentic RAG；支持固定检索作为课堂对照 |
 | 内部检索 | BM25 按完整条目检索，同时提高标题和常见问法匹配权重；可切换本地语义检索 |
 | 外部检索 | Tavily Search API；配置密钥后默认开启，由 Agent 判断何时需要 |
@@ -38,7 +38,7 @@
 flowchart TD
     U["学生提问（中文 / English）"] --> P["处理追问与语言转换"]
     P --> L["检索内置校园知识库"]
-    KB["校园指南 HTML · 49 条"] --> L
+    KB["校园指南 HTML · 60 条"] --> L
     L --> A{"Agent 判断证据覆盖"}
     S["campus-help-desk Skill"] -.-> A
     A -->|"本地证据不全"| Q["生成新的内部检索词"]
@@ -86,7 +86,7 @@ flowchart TD
     D --> G["只读 MCP 查询"]
 ```
 
-每条事实以独立的 HTML `article` 存储，通过唯一的 `data-entry-id` 定位。v2.5 中的主要字段：
+每条事实以独立的 HTML `article` 存储，通过唯一的 `data-entry-id` 定位。v2.6 中的主要字段：
 
 | 字段 | 意义 |
 | --- | --- |
@@ -105,6 +105,8 @@ flowchart TD
 ### 4.2 为什么采用完整条目检索
 
 早期原型用于上传 PDF、Word 和 TXT，按段落或句子分块并保留位置。校园知识库已经有独立的问答条目，因此当前校园版将整个 article 作为一个证据单元，通过标题、`question_patterns` 和正文的 BM25 加权排序。这样，楼栋、时间、来源与适用限制能够在同一个条目内检索、引用。固定检索与 Agentic RAG 使用相同的检索入口，区别在于后者会基于证据决定是否继续检索。
+
+维护用 Markdown 原稿：[西丽校区生存指南 v2.6](campus/xili-survival-guide-v2.6.md)。2026-12-03 依据校区官方信息汇总（含可读图片）更新 17 条、新增 11 条，保留其余旧条目及稳定 ID；官方与住户记录冲突时分列说明，日期是文档核对日期而非实时验证。
 
 新增资料时，由小组先填写 [采集表](campus/contributions.csv)，核对来源与日期后再更新 [guide.html](campus/guide.html)。不确定的事实标注为待核实。外部搜索结果是当次候选证据，不会自动写入知识库。
 
@@ -203,6 +205,7 @@ flowchart TD
 | 12/3：UI 与部署 | 反馈界面杂乱、缺少港中深元素；希望有可共享的链接 | 首屏移除统计和复杂选项，折叠侧栏，加入校徽、紫金主题与宋体标题；根据反馈优化西丽校区标识及标语；部署至 Streamlit Cloud | [68fae5c](https://github.com/zhaoqda/agentic-rag-demo/commit/68fae5c)、[02a4103](https://github.com/zhaoqda/agentic-rag-demo/commit/02a4103)、[918f3ee](https://github.com/zhaoqda/agentic-rag-demo/commit/918f3ee)、[deb9b06](https://github.com/zhaoqda/agentic-rag-demo/commit/deb9b06) |
 | 12/3：交互改进 | 希望删除「开始提问」，打开就能打字；国际同学也要使用 | 将首次发送确认合并至对话输入，加入 EN / 中文，英文问题转换为中文检索词、原文引用保留；线上实测英文问答 | [7256f0b](https://github.com/zhaoqda/agentic-rag-demo/commit/7256f0b)、[c9789fd](https://github.com/zhaoqda/agentic-rag-demo/commit/c9789fd) |
 | 12/3：真实反馈驱动修复 | 队友问「哪里能健身」，系统误判内置资料不足、回答约 72.6 秒且外部来源混乱 | 定位线上仍是三条示例数据，导入小组整理的 46 条 v2.5 知识；按完整条目加权检索；切换 Hy4 Flash、合并证据充分时的判断和回答调用，并重做编号来源。线上同题复测 6.2 秒 | [46e1489](https://github.com/zhaoqda/agentic-rag-demo/commit/46e1489) |
+| 12/3：官方知识库合并 | 小组提供旧版结构化 KB 与校区官方 Word 信息汇总 | AI 逐项比对正文和可读图片，保留住户经验、修订冲突，新增 11 条、更新 17 条；维护 Markdown 与运行时 HTML 同步，验证检索与 MCP | 本次知识库更新 |
 
 ### 6.2 代表性人机协作案例：从 72.6 秒到 6.2 秒
 
