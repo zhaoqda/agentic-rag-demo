@@ -89,7 +89,7 @@ class WebSearchTests(unittest.TestCase):
             ]
         ):
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
-            next(c for c in app.checkbox if c.label == "允许 Agent 联网补检").check().run()
+            self.assertTrue(next(c for c in app.checkbox if c.label == "允许 Agent 联网补检").value)
             next(c for c in app.checkbox if c.label == "每次发送前查看内容").check().run()
             next(b for b in app.button if b.label == "确认接收方并允许当前文档问答").click().run()
             app.chat_input[0].set_value(QUERY).run()

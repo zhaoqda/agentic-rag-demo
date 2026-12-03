@@ -203,7 +203,7 @@ with st.sidebar:
         st.caption("证据判断会把问题和候选原文发给已确认的服务。内置补检最多两次；联网启用时可另增加一次搜索及证据判断。")
     if campus_guide:
         search_configured = bool(os.getenv("TAVILY_API_KEY", "").strip())
-        web_enabled = st.checkbox("允许 Agent 联网补检", value=False,
+        web_enabled = st.checkbox("允许 Agent 联网补检", value=search_configured,
                                   disabled=not (agentic and search_configured),
                                   help="内置证据不足时，允许将公开搜索词发送至 Tavily。请勿在搜索问题中填写私人信息。")
         if not search_configured:
