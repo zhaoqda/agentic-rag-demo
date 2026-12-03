@@ -254,3 +254,5 @@ Streamlit Community Cloud 使用 `app.py`，建议 Python 3.13。单服务可在
 仅适用于校园指南的公开信息，勿将私人身份信息或内部资料用于搜索。
 
 校园版界面素材来源：校徽及校名组合图取自[香港中文大学（深圳）官网](https://www.cuhk.edu.cn/sites/default/files/zh-hans_logo.png)，用于学生项目的校园识别。标题采用 Noto Serif SC 字体子集，按 SIL Open Font License 使用，授权见 `assets/campus-title-OFL.txt`。
+
+校园版页眉提供 EN / 中文切换，英文模式使用英文界面与回答；英文问题会生成中文检索词，复用同一校园知识库。原文引用保留来源语言，用于程序核验。切换语言保留已有聊天。
