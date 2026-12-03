@@ -14,16 +14,15 @@
   display: flex; justify-content: space-between; align-items: center;
   gap: 18px; padding: 0 0 1.2rem; border-bottom: 1px solid var(--campus-line);
 }
-.campus-name {
-  border-left: 3px solid var(--campus-gold); padding-left: 12px;
-  font-size: 1rem; font-weight: 700; color: var(--campus-purple); line-height: 1.5;
-}
-.campus-name span { display: block; font-size: .69rem; color: var(--campus-muted); font-weight: 400; }
+.campus-logo { display: block; width: min(345px, 73%); height: auto; object-fit: contain; }
 .campus-location { flex-shrink: 0; color: var(--campus-purple); font-size: .85rem; }
 .campus-welcome { text-align: center; padding: clamp(2rem, 8vh, 5.5rem) 0 1.4rem; }
 .campus-welcome h1 {
   font-size: clamp(2.6rem, 6vw, 4.4rem); color: var(--campus-deep);
-  letter-spacing: -.055em; font-weight: 800; line-height: 1.2;
+  letter-spacing: .035em; font-weight: 700; line-height: 1.25;
+}
+.campus-welcome h1, .campus-welcome h1 span {
+  font-family: CampusTitle, "Songti SC", "Noto Serif SC", SimSun, serif;
 }
 .campus-welcome h1 .campus-dot { color: var(--campus-gold); }
 .campus-welcome p { margin-top: .45rem; color: var(--campus-muted); font-size: 1.12rem; }
@@ -40,7 +39,7 @@
 [data-testid="stChatMessage"] p { line-height: 1.8; }
 [data-testid="stExpander"] { border-color: var(--campus-line); }
 @media (max-width: 640px) {
-  .campus-name span { font-size: .62rem; }
+  .campus-logo { width: min(270px, 73%); }
   .campus-brand { gap: 8px; }
   .campus-welcome { padding: 2rem 0 1rem; }
 }

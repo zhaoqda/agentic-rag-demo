@@ -1,3 +1,4 @@
+import base64
 import os
 from pathlib import Path
 from time import perf_counter
@@ -21,7 +22,11 @@ if campus_guide:
     from campus_guide import load_campus_skill, missing_info_note
 
     evidence_guidance, answer_guidance = load_campus_skill()
-    st.markdown("<style>" + (ROOT / "assets/campus.css").read_text() + "</style>", unsafe_allow_html=True)
+    title_font = base64.b64encode((ROOT / "assets/campus-title.ttf").read_bytes()).decode("ascii")
+    campus_css = (ROOT / "assets/campus.css").read_text()
+    font_face = ("@font-face { font-family: CampusTitle; font-style: normal; font-weight: 700;"
+                 f"src: url(data:font/ttf;base64,{title_font}) format('truetype'); font-display: swap; }}")
+    st.markdown("<style>" + font_face + campus_css + "</style>", unsafe_allow_html=True)
     from campus_knowledge import GUIDE_PATH
 
     data = GUIDE_PATH.read_bytes()
@@ -45,9 +50,10 @@ if "conversation" not in st.session_state:
     st.session_state.conversation = Conversation()
 conversation = st.session_state.conversation
 if campus_guide:
-    st.markdown("""
+    school_logo = base64.b64encode((ROOT / "assets/cuhksz-logo.png").read_bytes()).decode("ascii")
+    st.markdown(f"""
 <header class="campus-brand">
-  <div class="campus-name">香港中文大学（深圳）<span>The Chinese University of Hong Kong, Shenzhen</span></div>
+  <img class="campus-logo" src="data:image/png;base64,{school_logo}" alt="香港中文大学（深圳）校徽及中英文校名">
   <span class="campus-location">西丽校区</span>
 </header>
 """, unsafe_allow_html=True)
