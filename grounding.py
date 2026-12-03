@@ -14,6 +14,7 @@ class RetrievalStep:
     new_hits: int
     candidates: int
     decision: str
+    channel: str = "local"
 
 
 @dataclass(frozen=True)

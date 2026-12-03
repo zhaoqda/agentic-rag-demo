@@ -51,6 +51,9 @@ class Conversation:
             lines.extend([f"## 第 {number} 轮", "", f"问题：{turn.question}", "",
                           f"检索方式：{turn.mode}；状态：{turn.result.status}", "",
                           turn.result.answer, ""])
+            for step in turn.result.retrieval_steps:
+                channel = "联网" if step.channel == "web" else "内置知识库"
+                lines.append(f"- {channel}检索：{step.query}；新增 {step.new_hits} 处；决定 {step.decision}")
             if turn.result.reason_code:
                 lines.extend([f"原因分类：{turn.result.reason_code}", f"下一步：{turn.result.next_step}", ""])
             if turn.result.review_status != "not_requested":

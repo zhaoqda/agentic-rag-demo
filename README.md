@@ -242,3 +242,13 @@ GitHub Actions 会在推送和 Pull Request 时安装依赖、运行全部测试
 Streamlit Community Cloud 使用 `app.py`，建议 Python 3.13。单服务可在 Settings → Secrets 设置根级的 `TENCENT_API_KEY`、`TENCENT_API_BASE_URL` 和 `TENCENT_MODEL`；多服务可把批准清单 JSON 数组写成 `MODEL_SERVICES_JSON` 字符串，并分别设置清单引用的密钥变量。内联配置优先于 `MODEL_SERVICES_CONFIG` 本机路径，配置无效时停止加载，不回退到其他服务。清单格式见 `model_services.example.json`，示例地址必须替换。
 
 不要提交真实密钥、`.env`、`model_services.json` 或 `.streamlit/secrets.toml`。首次语义检索会下载本地向量模型，启动慢时可先体验 BM25。会话隔离不等于企业权限管理，公开访问前应设置服务商预算与告警；本项目尚未提供账号或服务级费用上限。
+
+### 校园版联网补检（可选）
+
+1. 在部署环境配置 `TAVILY_API_KEY`（[搜索接口文档](https://docs.tavily.com/documentation/api-reference/endpoint/search)），启动 `python -m streamlit run xili_app.py`。
+2. 选择 Agentic RAG，在侧栏勾选「允许 Agent 联网补检」，并完成原有模型授权。启用后，只有 Agent 判断需要公开信息时才会发起搜索。
+3. 系统先查内置指南，随后按证据判断在知识库补检（最多两次）或联网补检（最多一次）。联网查询只发送模型生成的公开关键词。启用逐次发送预览时，联网查询也需要确认，且已执行查询会在本轮回放时复用。
+4. 网页结果以带 URL 和检索日期的摘要进入候选证据池，继续使用证据评估、引用核验和来源展示。网页摘要属于外部信息，校区内部规定优先使用核实过的内置资料。
+5. 未配置搜索密钥、关闭联网授权时仍可使用本地 Agentic RAG；联网失败时显示资料不足与重试提示。
+
+仅适用于校园指南的公开信息，勿将私人身份信息或内部资料用于搜索。

@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 from time import perf_counter
 
@@ -193,12 +194,23 @@ if conversation.document and not pending and not too_large and conversation.docu
                     st.write(source.text)
             st.caption("结果按关键词匹配排序，不表示这些片段足以回答问题。")
 
+web_enabled = False
 with st.sidebar:
     st.subheader("回答与发送选项")
     agentic = st.radio("问答流程", ("固定检索", "Agentic RAG"), index=int(campus_guide),
         help="Agentic RAG 会判断证据覆盖，必要时在当前文档内最多补检两次。") == "Agentic RAG"
     if agentic:
-        st.caption("证据判断会把问题和候选原文发给已确认的服务，每轮最多增加 3 次模型调用。")
+        st.caption("证据判断会把问题和候选原文发给已确认的服务。内置补检最多两次；联网启用时可另增加一次搜索及证据判断。")
+    if campus_guide:
+        search_configured = bool(os.getenv("TAVILY_API_KEY", "").strip())
+        web_enabled = st.checkbox("允许 Agent 联网补检", value=False,
+                                  disabled=not (agentic and search_configured),
+                                  help="内置证据不足时，允许将公开搜索词发送至 Tavily。请勿在搜索问题中填写私人信息。")
+        if not search_configured:
+            st.caption("联网补检未配置。添加 TAVILY_API_KEY 后可启用。")
+        elif web_enabled and agentic:
+            st.caption("每轮最多一次联网查询；答案将区分校园资料和网络摘要。")
+        web_enabled = web_enabled and agentic and search_configured
     expand_evidence = st.checkbox("补充长文证据（最多 6 处）", value=True,
         help="原模式取前三片段；补充模式最多六处，会增加发送文字量，仍不保证覆盖全部证据。")
     review_conditions = st.checkbox("回答后核对关键条件", value=False,
@@ -223,7 +235,7 @@ if not configured:
     st.warning("尚未配置回答服务。可以先查看文档；已有问答仍可导出。")
 
 scope = (conversation.document_key, service.fingerprint if service else None,
-         include_history, mode, review_conditions, expand_evidence, agentic,
+         include_history, mode, review_conditions, expand_evidence, agentic, web_enabled,
          (evidence_guidance, answer_guidance) if campus_guide else (),
          tuple((t.question, t.result.answer, t.result.status) for t in conversation.turns))
 flow = st.session_state.get("preview_flow")
@@ -234,11 +246,15 @@ if flow and (flow.scope != scope or blocked or not approved or not configured or
 resume = False
 if flow and flow.pending:
     labels = {"rewrite": "理解追问", "assess_evidence": "判断证据覆盖",
-              "answer": "生成回答", "review": "核对条件"}
+              "answer": "生成回答", "review": "核对条件", "web_search": "联网补检"}
     with st.container(border=True):
         st.subheader("本次发送预览 · " + labels.get(flow.pending["phase"], "模型调用"))
-        st.text(f"接收方：{service.provider} · 模型：{service.model}")
-        st.caption("以下是本次实际发送的完整文本，含任务说明与资料。不会发送密钥到正文。短资料可能全部包含在内。")
+        if flow.pending["phase"] == "web_search":
+            st.text("接收方：Tavily 公开网页搜索")
+            st.caption("此次仅发送以下搜索词，请确认不含私人信息。")
+        else:
+            st.text(f"接收方：{service.provider} · 模型：{service.model}")
+            st.caption("以下是本次实际发送的完整文本，含任务说明与资料。不会发送密钥到正文。短资料可能全部包含在内。")
         st.text(flow.pending["prompt"])
         c1, c2 = st.columns(2)
         if c1.button("确认发送本次内容", type="primary"):
@@ -271,10 +287,16 @@ if question or resume:
                 retriever = st.session_state.vector_retriever
             sender = lambda prompt, phase, chunks: model_session.call(service, conversation.document_key, prompt, phase, chunks)
             caller = (lambda prompt, phase, chunks: flow.call(prompt, phase, chunks, sender)) if flow else sender
+            web_caller = None
+            if web_enabled:
+                from web_search import search_web
+                web_caller = (lambda query: flow.call(
+                    query, "web_search", (), lambda text, phase, chunks: search_web(text)
+                )) if flow else search_web
             result = answer_document(conversation.document, question, retriever,
                                      history=conversation.turns if include_history else (), on_progress=st.write,
                                      model_call=caller, source_limit=6 if expand_evidence else 3,
-                                     review_conditions=review_conditions, agentic=agentic,
+                                     review_conditions=review_conditions, agentic=agentic, web_search=web_caller,
                                      **({"answer_guidance": answer_guidance,
                                          "evidence_guidance": evidence_guidance} if campus_guide else {}))
         except PreviewRequired:
@@ -327,10 +349,11 @@ for number, turn in enumerate(conversation.turns, 1):
         if result.retrieval_steps:
             decisions = {"answer": "进入回答核验", "search": "继续补检", "stop": "停止并提示资料不足",
                          "budget_exhausted": "达到补检上限", "repeated_query": "补检词重复",
-                         "invalid_plan": "证据判断格式异常"}
+                         "invalid_plan": "证据判断格式异常", "web_search": "转为联网补检",
+                         "web_unavailable": "联网服务暂时不可用"}
             with st.expander("检索过程"):
                 for index, step in enumerate(result.retrieval_steps, 1):
-                    st.text(f"{index}. {step.query}\n"
+                    st.text(f"{index}. {'联网搜索' if step.channel == 'web' else '内置知识库'} · {step.query}\n"
                             f"命中 {step.hits} 处，新增 {step.new_hits} 处，"
                             f"候选 {step.candidates} 处 · {decisions[step.decision]}")
         if turn.service_name:
@@ -345,12 +368,16 @@ for number, turn in enumerate(conversation.turns, 1):
                         st.markdown(f"**[来源{i}]**")
                         st.text(source.label)
                         st.write(source.text)
+                        if source.url:
+                            st.link_button("查看网页来源", source.url)
         if result.candidates:
             with st.expander("候选原文 · 暂不足以支持回答"):
                 for source in result.candidates:
                     with st.container(border=True):
                         st.text(source.label)
                         st.write(source.text)
+                        if source.url:
+                            st.link_button("查看网页来源", source.url)
 
 if conversation.turns:
     with st.sidebar:

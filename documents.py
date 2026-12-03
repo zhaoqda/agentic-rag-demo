@@ -19,6 +19,7 @@ class SourceChunk:
     filename: str
     pages: tuple[int, ...] = ()
     locations: tuple[str, ...] = ()
+    url: str = ""
 
     @property
     def label(self):
