@@ -52,9 +52,12 @@ if campus_guide:
 
     data = GUIDE_PATH.read_bytes()
     filename = "西丽生活指南.html"
-    with st.sidebar.expander(tr("校园生活指南", "Campus guide (original Chinese)")):
-        st.html(data.decode("utf-8"))
-        st.download_button(tr("下载 HTML 生活指南", "Download the guide"), data, "xili-guide.html", "text/html")
+    guide_panel = st.sidebar.expander(tr("校园生活指南", "Campus guide (original Chinese)"),
+                                     key="campus_guide_panel", on_change="rerun")
+    if guide_panel.open:
+        with guide_panel:
+            st.html(data.decode("utf-8"))
+            st.download_button(tr("下载 HTML 生活指南", "Download the guide"), data, "xili-guide.html", "text/html")
     with st.sidebar.expander(tr("当前 Skill · campus-help-desk", "Skill · campus-help-desk")):
         st.markdown(tr("**证据判断**", "**Evidence assessment**"))
         st.write(evidence_guidance)
