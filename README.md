@@ -8,6 +8,10 @@
 
 [在线体验](https://xili-xiaolingtong.streamlit.app/) · [校园知识库](campus/guide.html) · [开发提交记录](https://github.com/zhaoqda/agentic-rag-demo/commits/xili-campus/) · [课程项目说明](docs/course-project.md)
 
+**手机体验** · 在手机浏览器打开[西丽小灵通](https://xili-xiaolingtong.streamlit.app/)，或扫描二维码。
+
+<a href="https://xili-xiaolingtong.streamlit.app/"><img src="assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
+
 ## 1. 项目背景与目标
 
 我们是西丽校区首批住户的一部分。入住初期，报修、食堂、校车、健身房、打印、快递等信息散落在学校通知、物业文件、群聊和住户经验中。后来入住的同学也可能重复遇到相同的问题。我们希望把已经核实的信息沉淀为一个可以长期维护的知识库，让大家直接用自然语言查询。
