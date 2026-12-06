@@ -172,16 +172,22 @@ def load_embedding_model():
     return LocalEmbedder()
 
 
+if campus_guide:
+    editions = {
+        "deepseek-v4.1-flash": (tr("日常版", "Everyday"), "DeepSeek Flash"),
+        "kimi-k3.1-pro": (tr("深思版", "Deep Think"), "Kimi Pro"),
+    }
+    by_model = {item.model: item for item in services}
+    services = [by_model[model] for model in editions if model in by_model]
+
 if campus_guide and services:
     options = {s.id: s for s in services}
     active_id = st.session_state.get("campus_answer_service")
     service = options.get(active_id, services[0])
 
     def model_label(service_id):
-        item = options[service_id]
-        if item.model == "hy4-flash":
-            return tr("混元 Flash", "Hunyuan Flash")
-        return item.model if item.id == "tencent" else item.name
+        return " · ".join(editions[options[service_id].model])
+
 
 with (settings_area if campus_guide else st.sidebar):
     st.subheader(tr("数据与模型服务", "Model service"))
@@ -400,7 +406,7 @@ if campus_guide:
     with st.bottom:
         with st.container(key="campus-composer", horizontal=True, vertical_alignment="center", gap=None):
             if service:
-                with st.popover(model_label(service.id), key="campus-mode-menu", icon=":material/tune:",
+                with st.popover(editions[service.model][0], key="campus-mode-menu",
                                 help=tr("切换搜索与回答模型", "Switch search and answer model")):
                     st.radio(tr("搜索与回答模型", "Search and answer model"),
                              list(options), format_func=model_label, key="campus_answer_service")

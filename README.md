@@ -284,7 +284,7 @@ TENCENT_MODEL=hy4-flash
 TAVILY_API_KEY=YOUR_TAVILY_KEY
 ```
 
-校园输入框左侧的模型切换按钮（手机显示调节图标）用于选择本轮及后续提问的模型。默认使用 `TENCENT_MODEL`。使用上面的 TokenHub 地址时，还可选择 **DeepSeek Flash**（`deepseek-v4.1-flash`）和 **Kimi Pro**（`kimi-k3.1-pro`），三者共用部署者的腾讯云密钥，账户需有相应模型的调用权限。所选模型负责追问改写、判断证据是否足够、提出补检词和生成带引用的回答；网页结果由 Tavily 提供。切换模型保留聊天记录，仅在发送问题时发起请求。自定义 `MODEL_SERVICES_JSON` 或 `MODEL_SERVICES_CONFIG` 时，菜单遵循部署者配置的服务列表。
+校园输入框内、发送箭头左边可以切换版本。**日常版**使用 DeepSeek Flash（`deepseek-v4.1-flash`），是默认选项；**深思版**使用 Kimi Pro（`kimi-k3.1-pro`）。两个版本共用部署者的腾讯云密钥，账户需有相应模型的调用权限。所选模型负责追问改写、判断证据是否足够、提出补检词和生成带引用的回答；网页结果由 Tavily 提供。切换模型保留聊天记录，仅在发送问题时发起请求。自定义 `MODEL_SERVICES_JSON` 或 `MODEL_SERVICES_CONFIG` 时，菜单仅显示服务列表中已配置的对应版本。
 
 未配置模型时仍可浏览校园指南和本地关键词检索；未配置 Tavily 时只做内部检索。模型和搜索服务使用各自的密钥，二者通过程序独立调用。其他兼容模型服务的配置可参考 [model_services.example.json](model_services.example.json) 与 [DeepSeek 接入说明](docs/deepseek-setup.md)。
 

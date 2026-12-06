@@ -53,7 +53,8 @@ class CampusLanguageTests(unittest.TestCase):
         with patch.dict(os.environ, settings), patch("model_services.requests.post", return_value=response()) as post:
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
             menu = app.radio(key="campus_answer_service")
-            self.assertEqual(menu.value, "tencent")
+            self.assertEqual(menu.value, "deepseek-v4.1-flash")
+            self.assertEqual(menu.options, ["日常版 · DeepSeek Flash", "深思版 · Kimi Pro"])
             for i, model in enumerate(("deepseek-v4.1-flash", "kimi-k3.1-pro")):
                 post.reset_mock()
                 app.radio(key="campus_answer_service").set_value(model).run()

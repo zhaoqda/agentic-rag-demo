@@ -92,18 +92,15 @@ def load_services(*, campus=False):
     base = os.getenv("TENCENT_API_BASE_URL")
     if not base:
         return []
-    default_model = os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL)
-    services = [ModelService("tencent", "腾讯 MaaS", "腾讯 MaaS", base,
-                             default_model, "TENCENT_API_KEY", True)]
-    if campus and urlsplit(base).hostname == "tokenhub.tencentmaas.com":
-        for model, name, fast in (
-            ("deepseek-v4.1-flash", "DeepSeek Flash", True),
-            ("kimi-k3.1-pro", "Kimi Pro", False),
-        ):
-            if model != default_model:
-                services.append(ModelService(model, name, "腾讯 MaaS", base,
-                                             model, "TENCENT_API_KEY", fast))
-    return services
+    if campus:
+        return [
+            ModelService("deepseek-v4.1-flash", "DeepSeek Flash", "腾讯 MaaS", base,
+                         "deepseek-v4.1-flash", "TENCENT_API_KEY", True),
+            ModelService("kimi-k3.1-pro", "Kimi Pro", "腾讯 MaaS", base,
+                         "kimi-k3.1-pro", "TENCENT_API_KEY"),
+        ]
+    return [ModelService("tencent", "腾讯 MaaS", "腾讯 MaaS", base,
+                         os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL), "TENCENT_API_KEY", True)]
 
 
 @dataclass
