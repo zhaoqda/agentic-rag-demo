@@ -1,3 +1,5 @@
+<a href="https://xili-xiaolingtong.streamlit.app/"><img src="assets/xili-radio.svg" width="88" height="88" alt="打开西丽小灵通"></a>
+
 # 西丽小灵通 · Xili Help Desk
 
 **Campus Help Desk with Agentic RAG** — 香港中文大学（深圳）西丽校区学生共建的校园生活问答助手。
