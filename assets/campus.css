@@ -4,6 +4,7 @@
   --campus-gold: #bf963a;
   --campus-muted: #746a7a;
   --campus-line: #e9e2ed;
+  --campus-chat-width: 46rem;
 }
 [data-testid="stAppViewContainer"] { background: #fff; }
 /* The chat scrolls on first render. Keep Streamlit's toolbar outside that scrollport. */
@@ -17,8 +18,11 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
 /* Keep the welcome screen at the top when the bottom composer mounts. */
 [data-testid="stAppScrollToBottomContainer"]:has(.campus-welcome) > [data-testid="stMainBlockContainer"] {
   flex: 1 1 auto;
+  padding-inline: clamp(1rem, calc((100% - var(--campus-chat-width)) / 2), 5rem);
   min-height: 0;
   overflow-y: auto;
+  /* Keep the welcome scroller from shifting its centered content away from the composer. */
+  scrollbar-width: none;
 }
 [data-testid="stLayoutWrapper"]:has(> .st-key-campus-header) {
   position: sticky;
@@ -60,6 +64,11 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
 .campus-welcome p { letter-spacing: .04em; margin-top: .45rem; color: var(--campus-muted); font-size: clamp(1.08rem, 2vw, 1.35rem); }
 .campus-welcome-en p { letter-spacing: .005em; }
 .st-key-campus-suggestions button p { font-size: 1.06rem; font-weight: 500; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-campus-suggestions) {
+  width: 100%;
+  max-width: var(--campus-chat-width);
+  margin-inline: auto;
+}
 .st-key-campus-suggestions { margin: 1.15rem 0; }
 .campus-suggest-label { color: var(--campus-muted); font-size: .85rem; text-align: center; }
 .st-key-campus-suggestions button { background: #faf8fc; border: 1px solid var(--campus-line); color: var(--campus-deep); min-height: 3.6rem; border-radius: 12px; }
@@ -69,12 +78,12 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
 [data-testid="stBottomBlockContainer"] {
   box-sizing: border-box;
   width: 100%;
-  max-width: 48rem;
+  max-width: calc(var(--campus-chat-width) + 2rem);
   margin-inline: auto;
   padding: .65rem 1rem max(.65rem, env(safe-area-inset-bottom));
 }
 .st-key-campus-composer {
-  --edition-width: 6.25rem;
+  --edition-width: 5.85rem;
   position: relative;
   box-sizing: border-box;
   flex-wrap: nowrap;
@@ -102,10 +111,18 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
   width: var(--edition-width);
   padding: .35rem .35rem;
   border: 0;
-  border-radius: 1rem;
-  background: #f4eff7;
-  color: var(--campus-purple);
+  border-radius: .5rem;
+  background: transparent;
+  color: #5d5068;
   white-space: nowrap;
+}
+.st-key-campus-composer .st-key-campus-mode-menu button p { font-size: .875rem; font-weight: 500; }
+.st-key-campus-composer .st-key-campus-mode-menu button:focus-visible {
+  outline: 2px solid var(--campus-purple);
+  outline-offset: -2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-key-campus-composer .st-key-campus-mode-menu button:hover { background: #f8f6fa; color: var(--campus-purple); }
 }
 .st-key-campus-composer > :has([data-testid="stChatInput"]) {
   flex: 1 1 0;
