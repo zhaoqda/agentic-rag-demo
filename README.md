@@ -4,13 +4,20 @@
 
 > **本仓库的课程项目最新版本在 [`xili-campus` 分支](https://github.com/zhaoqda/agentic-rag-demo/tree/xili-campus)。**
 
-- [在线体验西丽小灵通](https://xili-xiaolingtong.streamlit.app/)
-- [完整 README：技术架构、功能迭代、AI 协作全链路与演示方法](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/README.md)
-- [西丽生活指南 v2.6：官方资料与住户经验合并版](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/campus/xili-survival-guide-v2.6.md)
+## 使用入口
 
-**手机体验** · 用 iPhone 的 Safari 打开[主屏幕安装页](https://zhaoqda.github.io/agentic-rag-demo/)，或扫下方二维码，再点「分享 → 添加到主屏幕」。
+| 想做什么 | 打开链接 |
+| --- | --- |
+| 在电脑或手机浏览器提问 | [打开西丽小灵通网页版](https://xili-xiaolingtong.streamlit.app/) |
+| 从手机入口直接进入对话 | [直接进入校园问答](https://zhaoqda.github.io/agentic-rag-demo/?open=1) |
+| 把小灵通添加到 iPhone 主屏幕 | [用 Safari 打开安装页](https://zhaoqda.github.io/agentic-rag-demo/) |
+
+也可以用 iPhone 扫下方二维码，在 Safari 中选择「分享 → 添加到主屏幕」。
 
 <a href="https://zhaoqda.github.io/agentic-rag-demo/"><img src="https://raw.githubusercontent.com/zhaoqda/agentic-rag-demo/xili-campus/assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
+
+- [完整 README：技术架构、功能迭代、AI 协作全链路与演示方法](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/README.md)
+- [西丽生活指南 v2.6：官方资料与住户经验合并版](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/campus/xili-survival-guide-v2.6.md)
 
 当前校园版本使用内置知识库、Agent 自主判断与补检、Tavily 联网搜索、Skill、MCP 和中英文界面。下方保留 `main` 分支早期通用文档问答原型的说明，两条分支不会混合。
 
