@@ -1,6 +1,7 @@
 import base64
 import os
 import re
+from html import escape
 from pathlib import Path
 from time import perf_counter
 
@@ -34,6 +35,12 @@ if campus_guide:
     from campus_guide import load_campus_skill, missing_info_note
 
     evidence_guidance, answer_guidance = load_campus_skill()
+    answer_guidance += (
+        "\n第一条 claim 直接回答所问，保留理解它所必需的限定。其余 claim 只补充新信息。"
+        "有多个方面时，每条补充用符合问题的短标签开头，例如“费用：”“开放时间：”或“备用地点：”。"
+        "并列地点可用地点名作标签。使用回答语言，英文例如 Hours: 或 Cost: 。"
+        "标签与正文用纯文本，不加 Markdown 标题、编号或列表符号。"
+    )
     title_font = base64.b64encode((ROOT / "assets/campus-title.ttf").read_bytes()).decode("ascii")
     radio = base64.b64encode((ROOT / "assets/xili-radio.svg").read_bytes()).decode("ascii")
     radio_url = f"data:image/svg+xml;base64,{radio}"
@@ -99,33 +106,49 @@ service = None
 
 
 def render_campus_answer(result):
-    # The validated result already carries program-generated source numbers.
-    points = result.answer.split("\n\n")
-    points = [re.sub(r"\[(?:来源|Source\s*)(\d+)\]", r"**[\1]**", point.strip())
-              for point in points if point.strip()]
-    if len(points) > 1:
-        st.markdown("\n".join("- " + point.lstrip("- ") for point in points))
-    else:
-        st.markdown(points[0] if points else "")
+    # Only program-generated citation suffixes define claim boundaries.
+    parts = re.split(r"(?<=\])\n\n", result.answer.strip())
+    rows = []
+    for i, part in enumerate(parts):
+        citation = re.search(r"\s*\[(?:来源|Source\s*)(\d+)\]$", part)
+        body = part[:citation.start()] if citation else part
+        tag = ""
+        if i:
+            label = re.match(r"^([^：:\n]{1,28})(?:：\s*|: +)(.+)$", body, re.S)
+            if label:
+                tag = f'<strong class="campus-detail-label">{escape(label[1])}</strong>'
+                body = label[2]
+        text = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", escape(body))
+        ref = f' <sup class="campus-cite">[{citation[1]}]</sup>' if citation else ""
+        if i == 0:
+            rows.append(f'<p class="campus-answer-lead">{text}{ref}</p>')
+        else:
+            rows.append(f'<li>{tag}{text}{ref}</li>')
+    lead, *details = rows
+    detail_list = '<ul class="campus-answer-details">' + "".join(details) + "</ul>" if details else ""
+    st.html(f'<div class="campus-answer">{lead}{detail_list}</div>')
 
 
 def render_campus_source_list(sources):
     from campus_knowledge import campus_source_details
 
-    st.markdown(tr("**参考来源**", "**Sources**"))
-    for i, source in enumerate(sources, 1):
-        if source.url:
-            title = source.filename.removeprefix("联网搜索 · ")
-            date = next((part.removeprefix("检索日期 ") for part in source.locations
-                         if part.startswith("检索日期 ")), "")
-            # Link to the provider's verified URL separately from the model's prose.
-            st.caption(f"[{i}] {tr('外部网页', 'Web source')} · {title}" + (f" · {date}" if date else ""))
-            st.markdown(f"[{tr('查看网页', 'Open website')}](<{source.url.replace('>', '%3E').replace('<', '%3C')}>)")
-        else:
-            title, origin, date = campus_source_details(source.text)
-            st.caption(f"[{i}] {tr('校园指南', 'Campus guide')} · {title}")
-            if origin or date:
-                st.caption(origin + (f" · {tr('核对日期', 'Verified')} {date}" if date and date not in origin else ""))
+    with st.expander(tr(f"参考来源 · {len(sources)}", f"Sources · {len(sources)}")):
+        for i, source in enumerate(sources, 1):
+            if i > 1:
+                st.divider()
+            if source.url:
+                title = source.filename.removeprefix("联网搜索 · ")
+                st.text(f"[{i}] {title}")
+                st.caption(" · ".join((tr("外部网页", "Web source"), *source.locations)))
+                st.link_button(tr("查看网页", "Open website"), source.url)
+            else:
+                title, origin, date = campus_source_details(source.text)
+                st.text(f"[{i}] {title}")
+                metadata = [tr("校园指南", "Campus guide"), origin]
+                if date and date not in origin:
+                    metadata.append(f"{tr('核对日期', 'Verified')} {date}")
+                st.caption(" · ".join(item for item in metadata if item))
+            st.text(source.text)
 
 
 def clear_index():
@@ -493,8 +516,8 @@ for number, turn in enumerate(conversation.turns, 1):
             st.caption(f"服务：{turn.service_name} · 模型：{turn.model} · 历史问答：{'允许发送' if turn.history_allowed else '不发送'}")
             with st.expander("本轮调用编号"):
                 st.text("\n".join(turn.call_ids) or "本轮未调用模型")
-        if result.sources:
-            with st.expander(tr(f"查看原文 · {len(result.sources)} 处", f"Original excerpts · {len(result.sources)}") if campus_guide else f"引用原文 · {len(result.sources)} 处"):
+        if result.sources and not campus_guide:
+            with st.expander(f"引用原文 · {len(result.sources)} 处"):
                 st.caption(tr("点击网页来源或对照指南条目查看依据。", "Open the source link or check the original guide entry.") if campus_guide else "编号对应本轮回答。PDF 使用文件页码；请结合原文核对结论。")
                 for i, source in enumerate(result.sources, 1):
                     with st.container(border=True):
