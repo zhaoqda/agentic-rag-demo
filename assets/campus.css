@@ -14,8 +14,21 @@
   --campus-line: #e9e2ed;
 }
 [data-testid="stAppViewContainer"] { background: #fff; }
-[data-testid="stHeader"] { background: rgba(255,255,255,.96); }
-[data-testid="stMainBlockContainer"] { max-width: 1120px; padding-top: 3rem; }
+/* The chat scrolls on first render. Keep Streamlit's toolbar outside that scrollport. */
+div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomContainer"]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+[data-testid="stHeader"] { position: relative; flex: none; background: #fff; }
+[data-testid="stAppScrollToBottomContainer"] { flex: 1 1 0; min-height: 0; }
+[data-testid="stLayoutWrapper"]:has(> .st-key-campus-header) {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #fff;
+}
+[data-testid="stMainBlockContainer"] { max-width: 1120px; padding-top: .65rem; }
 [data-testid="stSidebar"] { background: #faf8fc; border-right-color: var(--campus-line); }
 [data-testid="stSidebar"] h3 { font-size: .95rem; color: var(--campus-deep); }
 .st-key-campus-header { border-bottom: 1px solid var(--campus-line); padding-bottom: 1.2rem; }
@@ -61,7 +74,7 @@
   .campus-location strong { font-size: 1.16rem; }
   .campus-location span { font-size: .58rem; letter-spacing: .08em; }
 
-  [data-testid="stMainBlockContainer"] { padding: 3rem 1rem 1rem; }
+  [data-testid="stMainBlockContainer"] { padding: .5rem 1rem 1rem; }
   .st-key-campus-header { padding-bottom: .7rem; }
   .st-key-campus-header button { min-height: 44px; }
   .campus-welcome { padding: .7rem 0 0; }
