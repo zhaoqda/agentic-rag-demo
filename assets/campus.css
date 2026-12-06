@@ -195,3 +195,19 @@ body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
 @media (prefers-reduced-motion: reduce) {
   [data-testid="stMain"] [data-testid="stExpanderIconSpinner"] { animation: none; }
 }
+
+/* Answer typography follows the verified claims in their original order. */
+.campus-answer { max-width: 72ch; color: var(--campus-deep); overflow-wrap: anywhere; }
+[data-testid="stChatMessage"] .campus-answer-lead {
+  margin: 0;
+  padding-inline-start: .8rem;
+  border-inline-start: 3px solid var(--campus-gold);
+  font-size: clamp(1.1rem, 1rem + .35vw, 1.35rem);
+  line-height: 1.55;
+  font-weight: 650;
+}
+.campus-answer-details { margin: .95rem 0 .25rem; padding-inline-start: 1.2rem; }
+.campus-answer-details li { margin: .55rem 0; padding-inline-start: .15rem; line-height: 1.65; }
+.campus-answer-details li::marker { color: #a78cb6; }
+.campus-detail-label { display: block; color: var(--campus-purple); font-weight: 650; }
+.campus-cite { color: var(--campus-purple); font-size: .72em; font-weight: 600; white-space: nowrap; }
