@@ -8,9 +8,9 @@
 
 [在线体验](https://xili-xiaolingtong.streamlit.app/) · [校园知识库](campus/guide.html) · [开发提交记录](https://github.com/zhaoqda/agentic-rag-demo/commits/xili-campus/) · [课程项目说明](docs/course-project.md)
 
-**手机体验** · 在手机浏览器打开[西丽小灵通](https://xili-xiaolingtong.streamlit.app/)，或扫描二维码。
+**手机体验** · 用 iPhone 的 Safari 打开[主屏幕安装页](https://zhaoqda.github.io/agentic-rag-demo/)，或扫下方二维码，再点「分享 → 添加到主屏幕」。
 
-<a href="https://xili-xiaolingtong.streamlit.app/"><img src="assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
+<a href="https://zhaoqda.github.io/agentic-rag-demo/"><img src="assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
 
 ## 1. 项目背景与目标
 
