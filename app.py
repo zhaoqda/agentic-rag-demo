@@ -35,10 +35,12 @@ if campus_guide:
 
     evidence_guidance, answer_guidance = load_campus_skill()
     title_font = base64.b64encode((ROOT / "assets/campus-title.ttf").read_bytes()).decode("ascii")
+    radio = base64.b64encode((ROOT / "assets/xili-radio.svg").read_bytes()).decode("ascii")
+    radio_url = f"data:image/svg+xml;base64,{radio}"
     campus_css = (ROOT / "assets/campus.css").read_text()
     font_face = ("@font-face { font-family: CampusTitle; font-style: normal; font-weight: 700;"
                  f"src: url(data:font/ttf;base64,{title_font}) format('truetype'); font-display: swap; }}")
-    st.markdown("<style>" + font_face + campus_css + "</style>", unsafe_allow_html=True)
+    st.markdown("<style>" + font_face + f':root {{ --campus-radio: url("{radio_url}"); }}' + campus_css + "</style>", unsafe_allow_html=True)
     from campus_knowledge import GUIDE_PATH
 
     data = GUIDE_PATH.read_bytes()
@@ -80,6 +82,7 @@ if campus_guide:
         slogan = tr("西丽虽远，答案很近", "Life at Xili, one question away.")
         st.markdown(f"""
 <section class="campus-welcome {'campus-welcome-en' if english else ''}">
+  <img class="campus-radio" src="{radio_url}" alt="" width="100" height="100">
   <h1>{title}</h1>
   <p>{slogan}</p>
 </section>
