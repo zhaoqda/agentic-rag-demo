@@ -58,3 +58,53 @@
 [data-testid="stBottom"] [data-testid="stCaptionContainer"] p {
   text-align: center; font-size: .72rem; color: var(--campus-muted); line-height: 1.4;
 }
+
+/* Leave the guide and chat history still while the welcome screen settles. */
+@keyframes campus-arrive {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes campus-search {
+  from { transform: translateX(-105%); }
+  to { transform: translateX(335%); }
+}
+
+.st-key-campus-suggestions button:enabled:focus-visible,
+[data-testid="stChatInput"]:focus-within {
+  border-color: var(--campus-purple);
+}
+@media (hover: hover) and (pointer: fine) {
+  .st-key-campus-suggestions button:enabled:hover {
+    background: #f3edf7;
+    border-color: #c7afd7;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .campus-welcome h1 { animation: campus-arrive 260ms ease-out backwards; }
+  .campus-welcome p { animation: campus-arrive 260ms 55ms ease-out backwards; }
+  .st-key-campus-suggestions button,
+  [data-testid="stChatInput"] { transition: border-color 150ms, background-color 150ms, transform 150ms; }
+  @media (hover: hover) and (pointer: fine) {
+    .st-key-campus-suggestions button:enabled:hover { transform: translateY(-2px); }
+    .st-key-campus-suggestions button:enabled:active { transform: translateY(0); }
+  }
+
+  /* Streamlit swaps the spinner for a check or error icon when work ends. */
+  [data-testid="stMain"] summary:has([data-testid="stExpanderIconSpinner"]) {
+    position: relative;
+    overflow: hidden;
+  }
+  [data-testid="stMain"] summary:has([data-testid="stExpanderIconSpinner"])::after {
+    content: "";
+    position: absolute;
+    inset: auto auto 0 0;
+    width: 30%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--campus-purple), var(--campus-gold), transparent);
+    animation: campus-search 1.8s ease-in-out infinite;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-testid="stMain"] [data-testid="stExpanderIconSpinner"] { animation: none; }
+}
