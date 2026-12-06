@@ -377,7 +377,7 @@ suggestion = None
 if campus_guide and not conversation.turns and not flow:
     with st.container(key="campus-suggestions"):
         st.markdown(f'<div class="campus-suggest-label">{tr("试试这些问题", "Try asking")}</div>', unsafe_allow_html=True)
-        for column, example in zip(st.columns(3), (tr("西丽校区及附近的健身房有哪些？", "What gyms are on and near Xili campus?"), tr("西丽哪里能自习？", "Where can I study at Xili?"), tr("校车怎么坐？", "How do I take the campus shuttle?"))):
+        for column, example in zip(st.columns(3), (tr("西丽哪里能健身？", "Where can I work out at Xili?"), tr("西丽哪里能自习？", "Where can I study at Xili?"), tr("校车怎么坐？", "How do I take the campus shuttle?"))):
             with column:
                 if st.button(example, use_container_width=True, disabled=chat_disabled):
                     suggestion = example
