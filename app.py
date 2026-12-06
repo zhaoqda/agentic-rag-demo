@@ -175,23 +175,13 @@ def load_embedding_model():
 if campus_guide and services:
     options = {s.id: s for s in services}
     active_id = st.session_state.get("campus_answer_service")
-    active = options.get(active_id, services[0])
+    service = options.get(active_id, services[0])
 
     def model_label(service_id):
         item = options[service_id]
         if item.model == "hy4-flash":
             return tr("混元 Flash", "Hunyuan Flash")
         return item.model if item.id == "tencent" else item.name
-
-    with st.bottom:
-        with st.popover(tr("能力", "Mode") + " · " + model_label(active.id),
-                        icon=":material/tune:"):
-            selected = st.radio(tr("搜索与回答模型", "Search and answer model"),
-                                list(options), format_func=model_label, key="campus_answer_service")
-            st.caption(tr("先查校园指南，资料不足时可联网补查。",
-                          "Searches the campus guide first, with web lookup when needed."))
-            service = options[selected]
-
 
 with (settings_area if campus_guide else st.sidebar):
     st.subheader(tr("数据与模型服务", "Model service"))
@@ -408,7 +398,15 @@ if campus_guide and not conversation.turns and not flow:
                     suggestion = example
 if campus_guide:
     with st.bottom:
-        question = st.chat_input(tr("问问校园生活，或接着追问…", "Ask about campus life, or ask a follow-up…"), max_chars=400, disabled=chat_disabled)
+        with st.container(key="campus-composer", horizontal=True, vertical_alignment="center", gap=None):
+            if service:
+                with st.popover(model_label(service.id), key="campus-mode-menu", icon=":material/tune:",
+                                help=tr("切换搜索与回答模型", "Switch search and answer model")):
+                    st.radio(tr("搜索与回答模型", "Search and answer model"),
+                             list(options), format_func=model_label, key="campus_answer_service")
+                    st.caption(tr("先查校园指南，资料不足时可联网补查。",
+                                  "Searches the campus guide first, with web lookup when needed."))
+            question = st.chat_input(tr("问问西丽校园生活…", "Ask about campus life…"), max_chars=400, disabled=chat_disabled)
         if configured:
             if english:
                 notice = f"By sending, you agree to {service.model} processing your question and relevant guide excerpts"
