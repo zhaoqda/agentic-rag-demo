@@ -8,9 +8,9 @@
 - [完整 README：技术架构、功能迭代、AI 协作全链路与演示方法](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/README.md)
 - [西丽生活指南 v2.6：官方资料与住户经验合并版](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/campus/xili-survival-guide-v2.6.md)
 
-**手机体验** · 在手机浏览器打开[西丽小灵通](https://xili-xiaolingtong.streamlit.app/)，或扫描二维码。
+**手机体验** · 用 iPhone 的 Safari 打开[主屏幕安装页](https://zhaoqda.github.io/agentic-rag-demo/)，或扫下方二维码，再点「分享 → 添加到主屏幕」。
 
-<a href="https://xili-xiaolingtong.streamlit.app/"><img src="https://raw.githubusercontent.com/zhaoqda/agentic-rag-demo/xili-campus/assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
+<a href="https://zhaoqda.github.io/agentic-rag-demo/"><img src="https://raw.githubusercontent.com/zhaoqda/agentic-rag-demo/xili-campus/assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
 
 当前校园版本使用内置知识库、Agent 自主判断与补检、Tavily 联网搜索、Skill、MCP 和中英文界面。下方保留 `main` 分支早期通用文档问答原型的说明，两条分支不会混合。
 
