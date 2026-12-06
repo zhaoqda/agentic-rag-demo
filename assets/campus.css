@@ -65,8 +65,8 @@
   to { opacity: 1; transform: translateY(0); }
 }
 @keyframes campus-search {
-  from { transform: translateX(-105%); }
-  to { transform: translateX(335%); }
+  from { background-position: -45% 100%; }
+  to { background-position: 145% 100%; }
 }
 
 .st-key-campus-suggestions button:enabled:focus-visible,
@@ -90,19 +90,11 @@
   }
 
   /* Streamlit swaps the spinner for a check or error icon when work ends. */
-  [data-testid="stMain"] summary:has([data-testid="stExpanderIconSpinner"]) {
-    position: relative;
-    overflow: hidden;
-  }
-  [data-testid="stMain"] summary:has([data-testid="stExpanderIconSpinner"])::after {
-    content: "";
-    position: absolute;
-    inset: auto auto 0 0;
-    width: 30%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--campus-purple), var(--campus-gold), transparent);
+  summary:has([data-testid="stExpanderIconSpinner"]) {
+    background-image: linear-gradient(90deg, transparent, var(--campus-purple), var(--campus-gold), transparent);
+    background-size: 30% 2px;
+    background-repeat: no-repeat;
     animation: campus-search 1.8s ease-in-out infinite;
-    pointer-events: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
