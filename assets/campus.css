@@ -1,18 +1,3 @@
-/* Wordmark subsets; licenses in assets/wordmark-OFL.txt. */
-@font-face {
-  font-family: "Ma Shan Zheng";
-  src: url(data:font/woff2;base64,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) format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Bricolage Grotesque";
-  src: url(data:font/woff2;base64,d09GMgABAAAAAAXUABAAAAAACywAAAV6AAEAQgAAAAAAAAAAAAAAAAAAAAAAAAAAGhwbgnIccgZgP1NUQVQ6AHQRCAqGRIU4ATYCJAM4Cx4ABCAFhUIHIAwHG2gJUVRyviD54oAn4zUYBkqiJuqBgdVaLxrZ0U5UiGkxUBDOfwCf8RgP/3/v5z7n3vum1EKlgbSKsz6P2IAPZ3kAgxUjluUJSDT/5+30/btKk7aQlwZiyYv4U02elnZayLEea57///u27ykbxRLIpkE/R9mIadgKJCBKe4N5WLo5GQS8dmr7nIX29IXU/wDssI8uTTNJt2ws2K5gilHISt2kY6l4Ka1Tw0QwGHrqDY/4ASPwQPig/PgKw6sDXj78iwuMAlIKTRgwIgSG7aIQK09oGLquC7gIXSr0/4cQF7pahBYEQpUGpWGvkFkNaLZpKGiYIE0qmiHDikTBCEJFSBQVTRgS0mcN+OLWkEGER5X2me3QtsLbQMvZJyjt3xP72u4fcqJoTwyAkf43sw0/MQUkvho9PR5o3mhnBpG1cTZXdKoPoRhQNdQUnL711A1eTBL1XwFo80k3A2uZGG6ho31S1tmHJYng0O0YXktLeWsbBjOdFKtW1Pqfi53ykxAAz5QOcQKqDPQcdK3WtNrDxZ/1sgsl4NCmWm///wnUd1UAATnIT8CmTiEMKpiFcIB4lGsbCHg/4zQixDOVxghJKSAmHgASBbNIgVkN3oBZPUjVJhefcbSMvLJaE8zwc6fpVi0Z1q5FqyYNIdT6DtzdPf1xsAre+g/EFsAiMAtAKlyWWi4kR/CBAabiiVyqTFJMEgL6HAhDxffvYyS9RUPYZygKbN5QY5xiRkycNXA1h2GcAE2FoVD3DBQSCsNgSGwRbUsx8r6Z7UtUQAwWr9FNr8GikxuwSaHi5eF2LJC4ubhBIkx1M8Py9fa0OGq5sa81ABfU6aRkIAxqmzqDEECVgYwYCkDdEi1GXAGLaFoOtlKdAAQXr6/RLP9zCyMdABCto6OLgUX0GS0dTEweouJjjBw6MpobxFNrsjiMTEDz2BJLOyAGDw1nqdNNqUXRRUsYuUzZXQXEQm76gJ6jlmKMl5mA/5ytmFZtemVGoaddRZKnTK6pp4umL7/KyxqiBiw0MJNzmaZwRmYG4D7ybQUa7jIxOZqNWy67gSacnfG/CPBz2EYomTuJx5iZiSeZeoVqWJkFqRh5CKSy2OQxuwozNdkJOF6zldVEPI1CrQMtJHwyawTzkaKwvaGvFJAjHAHt+bt3ZSsXD1MralRdLe289N7COg9+dL4rnFPI4VXYpqej9BjI5/F5oFW9+CybsQ01qXvYKmiYB1lpFYSGa98KsDTVslNR9a7n9GWzcRMl8z7KPhB219MXdnvAFB86+SHFIdyq2mEHfo8a+guNSjhJZvLId7goqnNKCjbqpaQ5C+U9EejqOUcq2ZhHKxp5S2TySpc8l1U+ExM6snFRdhCsVtbQ1nOKVgQLDkq4lAyupJQjLYVjhKapJnTGhtE/t8Em8DM7bVY3vkAIV98Xdp3rNv0GyfIX8Hv0fAD4Mztv0NXy6eDUpZNg/cfBvAKc2B5AitLx9GAwszXkcXTs5mbdh03vjr3bDLSlxxEM1D+seOTfHzfuHGkSIdtq3zXiAyn6Q/hFnwg3Tok0XoNE0ave5YoRTa/y6s5FHdcEiyEoEUazTKTh7LMzYTAnnErK1lVlpKRhDBQFCoVheBRotwPpXFKStyCVgjdUgmmmpqJOeTHIupekYfucAksrZWoYBFpuwspqDOTkUjJQpm6RjIYK5D5gel4GrWpZweEL1sktrmY1whVm9DTKa0Nua5mqBQ5OtCwRSalLOZUqJRkFBSUju2EhCUZdkzyhdJIHo0Yb1WR2ixhWZUoSVoJ/dmumKMjoyaioyCyjrdARS1Gg6NGU9JJmVpaJKsM2LGAGH8rYSIyh34Wxr8hYhiNaFM+3kUC/JUpR/rX+762hFA==) format("woff2");
-  font-style: normal;
-  font-weight: 610;
-  font-display: swap;
-}
 :root {
   --campus-purple: #583481;
   --campus-deep: #342044;
@@ -57,16 +42,18 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
   letter-spacing: .14em; line-height: 1.65;
 }
 .campus-welcome { text-align: center; padding: clamp(1rem, 4vh, 2.8rem) 0 .75rem; }
-.campus-radio { display: block; width: clamp(70px, 8vw, 100px); height: auto; margin: 0 auto .3rem; }
+.campus-radio { display: block; width: clamp(64px, 6vw, 84px); height: auto; margin: 0 auto .8rem; }
 .campus-welcome h1 {
-  font-size: clamp(3rem, 7.4vw, 5.8rem); color: var(--campus-deep);
-  letter-spacing: -.025em; font-weight: 400; line-height: 1.18;
+  font-size: clamp(3.15rem, 7.2vw, 5.75rem); color: var(--campus-deep);
+  letter-spacing: .065em; font-weight: 650; line-height: 1.2;
 }
 .campus-welcome h1, .campus-welcome h1 span {
-  font-family: "Ma Shan Zheng", CampusTitle, serif;
+  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
 }
-.campus-welcome-en h1, .campus-welcome-en h1 span { font-family: "Bricolage Grotesque", system-ui, sans-serif;
-  font-weight: 610; letter-spacing: -.055em; text-wrap: balance; }
+.campus-welcome-en h1, .campus-welcome-en h1 span {
+  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  font-weight: 600; letter-spacing: -.028em; text-wrap: balance;
+}
 .campus-welcome p, .st-key-campus-suggestions button p {
   font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
 }
@@ -96,7 +83,7 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
   .st-key-campus-header button { min-height: 44px; }
   .campus-welcome { padding: .7rem 0 0; }
   .campus-radio { width: clamp(54px, 16vw, 76px); margin-bottom: 0; }
-  .campus-welcome h1 { font-size: clamp(2.5rem, 10vw, 3.6rem); padding: 0; }
+  .campus-welcome h1 { font-size: clamp(2.35rem, 10vw, 3.6rem); padding: 0; }
   .campus-welcome p { margin: .15rem 0 0; font-size: 1rem; }
   .st-key-campus-suggestions { margin: .4rem 0; gap: .4rem; }
   .st-key-campus-suggestions [data-testid="stHorizontalBlock"] { flex-direction: column; gap: .4rem; }
@@ -127,11 +114,11 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
 .campus-welcome p::before {
   content: "";
   display: block;
-  width: clamp(84px, 14vw, 144px);
-  height: 4px;
+  width: clamp(48px, 5vw, 68px);
+  height: 2px;
   margin: .35rem auto .95rem;
   border-radius: 4px;
-  background: linear-gradient(90deg, var(--campus-purple) 10%, #8f6495 55%, var(--campus-gold));
+  background: var(--campus-gold);
 }
 @keyframes campus-search {
   from { background-position: -45% 100%; }
