@@ -61,8 +61,21 @@
 
 /* Leave the guide and chat history still while the welcome screen settles. */
 @keyframes campus-arrive {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
+}
+@keyframes campus-underline {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+.campus-welcome p::before {
+  content: "";
+  display: block;
+  width: clamp(84px, 14vw, 144px);
+  height: 4px;
+  margin: .35rem auto .95rem;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--campus-purple) 10%, #8f6495 55%, var(--campus-gold));
 }
 @keyframes campus-search {
   from { background-position: -45% 100%; }
@@ -80,21 +93,45 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .campus-welcome h1 { animation: campus-arrive 260ms ease-out backwards; }
-  .campus-welcome p { animation: campus-arrive 260ms 55ms ease-out backwards; }
+  .campus-welcome h1 { animation: campus-arrive 650ms ease-out backwards; }
+  .campus-welcome p { animation: campus-arrive 600ms 160ms ease-out backwards; }
+  .campus-welcome p::before { animation: campus-underline 1s 280ms cubic-bezier(.22,.75,.25,1) backwards; }
+  .st-key-campus-suggestions [data-testid="stColumn"] { animation: campus-arrive 440ms 320ms ease-out backwards; }
+  .st-key-campus-suggestions [data-testid="stColumn"]:nth-child(2) { animation-delay: 430ms; }
+  .st-key-campus-suggestions [data-testid="stColumn"]:nth-child(3) { animation-delay: 540ms; }
   .st-key-campus-suggestions button,
   [data-testid="stChatInput"] { transition: border-color 150ms, background-color 150ms, transform 150ms; }
   @media (hover: hover) and (pointer: fine) {
     .st-key-campus-suggestions button:enabled:hover { transform: translateY(-2px); }
     .st-key-campus-suggestions button:enabled:active { transform: translateY(0); }
   }
+}
 
-  /* Streamlit swaps the spinner for a check or error icon when work ends. */
-  summary:has([data-testid="stExpanderIconSpinner"]) {
-    background-image: linear-gradient(90deg, transparent, var(--campus-purple), var(--campus-gold), transparent);
-    background-size: 30% 2px;
+/* Keep activity visible at the input even when the user has scrolled past the status. */
+summary:has([data-testid="stExpanderIconSpinner"]) {
+  background-color: #f6f1fa;
+  color: var(--campus-deep);
+}
+body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
+  border-color: #a988bb;
+}
+@media (prefers-reduced-motion: no-preference) {
+  summary:has([data-testid="stExpanderIconSpinner"]),
+  body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"]::after {
+    background-image: linear-gradient(90deg, transparent, var(--campus-purple) 35%, var(--campus-gold) 70%, transparent);
+    background-size: 38% 4px;
     background-repeat: no-repeat;
-    animation: campus-search 1.8s ease-in-out infinite;
+    animation: campus-search 1.6s ease-in-out infinite;
+  }
+  body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
+    position: relative;
+  }
+  body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"]::after {
+    content: "";
+    position: absolute;
+    inset: auto 12px 0;
+    height: 4px;
+    pointer-events: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {
