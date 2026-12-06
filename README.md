@@ -1,3 +1,5 @@
+<a href="https://xili-xiaolingtong.streamlit.app/"><img src="https://raw.githubusercontent.com/zhaoqda/agentic-rag-demo/xili-campus/assets/xili-radio.svg" width="88" height="88" alt="打开西丽小灵通"></a>
+
 # 西丽小灵通 · Campus Help Desk with Agentic RAG
 
 > **本仓库的课程项目最新版本在 [`xili-campus` 分支](https://github.com/zhaoqda/agentic-rag-demo/tree/xili-campus)。**
