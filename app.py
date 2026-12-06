@@ -101,7 +101,7 @@ if "model_session" not in st.session_state:
     st.session_state.model_session = ModelSession()
 model_session = st.session_state.model_session
 try:
-    services = load_services()
+    services = load_services(campus=campus_guide)
 except ValueError as exc:
     services = []
     st.error(str(exc))
@@ -172,14 +172,36 @@ def load_embedding_model():
     return LocalEmbedder()
 
 
+if campus_guide and services:
+    options = {s.id: s for s in services}
+    active_id = st.session_state.get("campus_answer_service")
+    active = options.get(active_id, services[0])
+
+    def model_label(service_id):
+        item = options[service_id]
+        if item.model == "hy4-flash":
+            return tr("混元 Flash", "Hunyuan Flash")
+        return item.model if item.id == "tencent" else item.name
+
+    with st.bottom:
+        with st.popover(tr("能力", "Mode") + " · " + model_label(active.id),
+                        icon=":material/tune:"):
+            selected = st.radio(tr("搜索与回答模型", "Search and answer model"),
+                                list(options), format_func=model_label, key="campus_answer_service")
+            st.caption(tr("先查校园指南，资料不足时可联网补查。",
+                          "Searches the campus guide first, with web lookup when needed."))
+            service = options[selected]
+
+
 with (settings_area if campus_guide else st.sidebar):
     st.subheader(tr("数据与模型服务", "Model service"))
     if not campus_guide:
         st.caption("上传文件先到运行本应用的服务器。解析、关键词检索和向量化在该服务器执行；首次语义检索需下载模型。")
     if services:
-        service_id = st.selectbox(tr("回答服务", "Answer service"), [s.id for s in services],
-            format_func=lambda value: next(s.name for s in services if s.id == value), key="answer_service")
-        service = next(s for s in services if s.id == service_id)
+        if not campus_guide:
+            service_id = st.selectbox("回答服务", [s.id for s in services],
+                format_func=lambda value: next(s.name for s in services if s.id == value), key="answer_service")
+            service = next(s for s in services if s.id == service_id)
         if st.session_state.get("selected_service_fingerprint") != service.fingerprint:
             model_session.revoke()
             st.session_state.selected_service_fingerprint = service.fingerprint

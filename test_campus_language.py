@@ -43,3 +43,35 @@ class CampusLanguageTests(unittest.TestCase):
             self.assertFalse(app.exception)
             self.assertTrue(any(b.label == "EN" for b in app.button))
             self.assertEqual(len(app.session_state.conversation.turns), 1)
+
+    def test_mode_switch_routes_future_questions_and_keeps_history(self):
+        settings = {
+            "TENCENT_API_BASE_URL": "https://tokenhub.tencentmaas.com/v1",
+            "TENCENT_API_KEY": "test", "TENCENT_MODEL": "hy4-flash",
+            "MODEL_SERVICES_CONFIG": "", "MODEL_SERVICES_JSON": "",
+        }
+        with patch.dict(os.environ, settings), patch("model_services.requests.post", return_value=response()) as post:
+            app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
+            menu = app.radio(key="campus_answer_service")
+            self.assertEqual(menu.value, "tencent")
+            for i, model in enumerate(("deepseek-v4.1-flash", "kimi-k3.1-pro")):
+                post.reset_mock()
+                app.radio(key="campus_answer_service").set_value(model).run()
+                post.assert_not_called()
+                self.assertTrue(any(model in c.value for c in app.caption))
+                app.chat_input[0].set_value("哪里能健身？").run()
+                self.assertFalse(app.exception)
+                self.assertTrue(post.called)
+                for request in post.call_args_list:
+                    body = request.kwargs["json"]
+                    self.assertEqual(body["model"], model)
+                    if model.startswith("kimi"):
+                        self.assertNotIn("temperature", body)
+                        self.assertEqual(body["reasoning_effort"], "low")
+                    else:
+                        self.assertEqual(body["thinking"], {"type": "disabled"})
+                turns = app.session_state.conversation.turns
+                self.assertEqual(len(turns), i + 1)
+                self.assertEqual(turns[-1].model, model)
+            app.button(key="campus_language_button").click().run()
+            self.assertEqual(app.radio(key="campus_answer_service").value, "kimi-k3.1-pro")

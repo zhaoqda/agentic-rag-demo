@@ -70,7 +70,7 @@ class ModelService:
         return bool(os.getenv(self.key_env))
 
 
-def load_services():
+def load_services(*, campus=False):
     """Only deployment configuration supplies endpoints; never accept them from uploads."""
     path = os.getenv("MODEL_SERVICES_CONFIG")
     inline = os.getenv("MODEL_SERVICES_JSON")
@@ -90,8 +90,20 @@ def load_services():
         except Exception:
             raise ValueError("模型服务配置无效，请联系部署者检查配置文件。") from None
     base = os.getenv("TENCENT_API_BASE_URL")
-    return [ModelService("tencent", "腾讯 MaaS", "腾讯 MaaS", base,
-                         os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL), "TENCENT_API_KEY", True)] if base else []
+    if not base:
+        return []
+    default_model = os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL)
+    services = [ModelService("tencent", "腾讯 MaaS", "腾讯 MaaS", base,
+                             default_model, "TENCENT_API_KEY", True)]
+    if campus and urlsplit(base).hostname == "tokenhub.tencentmaas.com":
+        for model, name, fast in (
+            ("deepseek-v4.1-flash", "DeepSeek Flash", True),
+            ("kimi-k3.1-pro", "Kimi Pro", False),
+        ):
+            if model != default_model:
+                services.append(ModelService(model, name, "腾讯 MaaS", base,
+                                             model, "TENCENT_API_KEY", fast))
+    return services
 
 
 @dataclass
@@ -143,7 +155,7 @@ class ModelSession:
         self.records.append(record)
         body = {"model": service.model, "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.3, "max_tokens": 1500}
-        kimi_k3 = service.model == "kimi-k3"
+        kimi_k3 = service.model in {"kimi-k3", "kimi-k3.1-pro"}
         if kimi_k3:
             # TokenHub K3 always reasons; fixed sampling parameters must be omitted.
             body.pop("temperature")
