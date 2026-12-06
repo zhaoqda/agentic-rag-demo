@@ -7,7 +7,7 @@
 }
 [data-testid="stAppViewContainer"] { background: #fff; }
 [data-testid="stHeader"] { background: rgba(255,255,255,.96); }
-[data-testid="stMainBlockContainer"] { max-width: 920px; padding-top: 3rem; }
+[data-testid="stMainBlockContainer"] { max-width: 1120px; padding-top: 3rem; }
 [data-testid="stSidebar"] { background: #faf8fc; border-right-color: var(--campus-line); }
 [data-testid="stSidebar"] h3 { font-size: .95rem; color: var(--campus-deep); }
 .st-key-campus-header { border-bottom: 1px solid var(--campus-line); padding-bottom: 1.2rem; }
@@ -22,19 +22,21 @@
   display: block; color: var(--campus-muted); font-size: .69rem;
   letter-spacing: .14em; line-height: 1.65;
 }
-.campus-welcome { text-align: center; padding: clamp(2rem, 8vh, 5.5rem) 0 1.4rem; }
+.campus-welcome { text-align: center; padding: clamp(1rem, 4vh, 2.8rem) 0 .75rem; }
+.campus-radio { display: block; width: clamp(70px, 8vw, 100px); height: auto; margin: 0 auto .3rem; }
 .campus-welcome h1 {
-  font-size: clamp(2.6rem, 6vw, 4.4rem); color: var(--campus-deep);
+  font-size: clamp(3rem, 7.4vw, 5.8rem); color: var(--campus-deep);
   letter-spacing: .035em; font-weight: 700; line-height: 1.25;
 }
 .campus-welcome h1, .campus-welcome h1 span {
   font-family: CampusTitle, "Songti SC", "Noto Serif SC", SimSun, serif;
 }
-.campus-welcome-en h1, .campus-welcome-en h1 span { font-family: Georgia, "Times New Roman", serif; letter-spacing: -.025em; }
-.campus-welcome p { margin-top: .45rem; color: var(--campus-muted); font-size: 1.12rem; }
+.campus-welcome-en h1, .campus-welcome-en h1 span { font-family: Inter, system-ui, sans-serif; font-weight: 700; letter-spacing: -.045em; text-wrap: balance; }
+.campus-welcome p { margin-top: .45rem; color: var(--campus-muted); font-size: clamp(1.08rem, 2vw, 1.35rem); }
+.st-key-campus-suggestions button p { font-size: 1.06rem; }
 .st-key-campus-suggestions { margin: 1.15rem 0; }
 .campus-suggest-label { color: var(--campus-muted); font-size: .85rem; text-align: center; }
-.st-key-campus-suggestions button { background: #faf8fc; border: 1px solid var(--campus-line); color: var(--campus-deep); min-height: 3.1rem; border-radius: 12px; }
+.st-key-campus-suggestions button { background: #faf8fc; border: 1px solid var(--campus-line); color: var(--campus-deep); min-height: 3.6rem; border-radius: 12px; }
 [data-testid="stChatInput"] { border: 1px solid #d9cce1; border-radius: 18px; box-shadow: 0 7px 28px rgba(52,32,68,.06); }
 [data-testid="stChatInput"] button { color: var(--campus-purple); }
 [data-testid="stChatMessage"] { border-color: var(--campus-line); border-radius: 18px; box-shadow: none; }
@@ -50,7 +52,7 @@
   .campus-location strong { font-size: 1.16rem; }
   .campus-location span { font-size: .58rem; letter-spacing: .08em; }
 
-  .campus-welcome { padding: 2rem 0 1rem; }
+  .campus-welcome { padding: 1rem 0 .5rem; }
 }
 
 [data-testid="stAppDeployButton"], [data-testid="stDeployButton"], #MainMenu { display: none; }
@@ -109,8 +111,21 @@
 
 /* Keep activity visible at the input even when the user has scrolled past the status. */
 summary:has([data-testid="stExpanderIconSpinner"]) {
+  position: relative;
+  padding-inline-end: 3.7rem;
   background-color: #f6f1fa;
   color: var(--campus-deep);
+}
+summary:has([data-testid="stExpanderIconSpinner"])::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  background: var(--campus-radio) center / contain no-repeat;
+  pointer-events: none;
 }
 body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
   border-color: #a988bb;
