@@ -3,7 +3,7 @@
   "kind": "official",
   "checked": "2026-12-03",
   "facts": [
-    {"entry": "XC-SPORT-001", "field": "Building 3B · Gym hours", "zh": "3B 有氧健身房开放时间", "value": "10:00–12:00, 15:00–17:00, 19:00–22:00"},
+    {"entry": "XC-SPORT-001", "field": "Building 3 · Gym hours", "zh": "3 栋有氧健身房开放时间", "value": "10:00–12:00, 15:00–17:00, 19:00–22:00"},
     {"entry": "XC-SPORT-001", "field": "Building 7B · Gym hours", "zh": "7B 健身房开放时间", "value": "10:00–12:00, 15:00–17:00, 19:00–22:00"},
     {"entry": "XC-SHUTTLE-003", "field": "Weekend to Longgang · Estimated arrival at 6D", "zh": "周末去龙岗经停 6D 预计时间", "value": "10:20"}
   ]

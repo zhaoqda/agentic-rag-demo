@@ -40,6 +40,18 @@ class CampusUpdateTests(unittest.TestCase):
             path.unlink()
             self.assertEqual(assemble(guide)[1], [])
 
+    def test_shared_schedule_keeps_every_official_location(self):
+        data, checks = assemble()
+        gyms = {c.field: c for c in checks if c.entry == "XC-SPORT-001"}
+        first = gyms["Building 3 · Gym hours"]
+        other = gyms["Building 7B · Gym hours"]
+        self.assertTrue(first.conflict)
+        self.assertEqual([r["kind"] for r in other.rows], ["official"])
+        self.assertEqual(first.rows[0]["value"], other.rows[0]["value"])
+        self.assertFalse(other.conflict)
+        self.assertNotIn(other.key, {task.key for task in queue([], checks, set(), True)})
+        self.assertNotIn("Building 3B", data.decode())
+
     def test_queue_aggregates_gaps_and_skips_service_errors(self):
         def turn(q, status):
             return Turn(q, AnswerResult("", status), "RAG")
