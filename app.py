@@ -8,7 +8,8 @@ from time import perf_counter
 import streamlit as st
 from dotenv import load_dotenv
 
-from conversation import Conversation, Turn
+from conversation import Conversation
+from evidence_turn import EvidenceTurn
 from grounding import AnswerResult
 from rag_core import answer_document, retrieve_document
 from model_services import ModelSession, load_services
@@ -522,7 +523,7 @@ if (question and not chat_disabled) or resume:
     if campus_guide:
         linked = {location for source in (result.sources or result.candidates[:1]) for location in source.locations}
         matched_checks = tuple(check for check in source_checks if check.entry in linked)
-    conversation.turns.append(Turn(question, result, turn_mode, flow.active_seconds if flow else perf_counter() - start,
+    conversation.turns.append(EvidenceTurn(question, result, turn_mode, flow.active_seconds if flow else perf_counter() - start,
         service.name, service.model, tuple(r["call_id"] for r in model_session.records[record_start:]), include_history, matched_checks))
     st.session_state.pop("preview_flow", None)
     st.rerun()
@@ -570,7 +571,7 @@ for number, turn in enumerate(conversation.turns, 1):
         duration = f" · {turn.elapsed_seconds:.1f} {tr('秒', 's')}" if turn.elapsed_seconds is not None else ""
         if not campus_guide:
             st.caption(f"第 {number} 轮 · {turn.mode}{duration}")
-        if campus_guide and turn.checks:
+        if campus_guide and getattr(turn, "checks", ()):
             heading = tr("多文档核对", "Cross-check sources")
             if any(item.conflict for item in turn.checks):
                 heading += tr(" · 记录有差异", " · Records differ")

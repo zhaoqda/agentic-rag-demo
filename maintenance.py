@@ -39,7 +39,7 @@ def queue(turns, checks, closed, english):
     tasks = [Task(k, titles[k], n, queries[k]) for k, n in counts.most_common()]
     for check in checks:
         if check.conflict:
-            hits = [t for t in turns if check in t.checks]
+            hits = [t for t in turns if check in getattr(t, "checks", ())]
             query = check.zh
             if hits and hits[-1].result.retrieval_steps:
                 query = hits[-1].result.retrieval_steps[0].query
