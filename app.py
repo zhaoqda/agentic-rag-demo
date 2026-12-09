@@ -57,7 +57,7 @@ if campus_guide:
                  f"src: url(data:font/ttf;base64,{title_font}) format('truetype'); font-display: swap; }}")
     st.markdown("<style>" + font_face + f':root {{ --campus-radio: url("{radio_url}"); }}' + campus_css + "</style>", unsafe_allow_html=True)
     from campus_sources import assemble
-    from campus_review import compare, review_panel
+    from campus_review_ui import compare, review_panel
 
     data, source_checks = assemble(updates=st.session_state.setdefault("reviewed_entries", {}).values())
     evidence_guidance += (

@@ -28,9 +28,6 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
     tasks = [task for task in queue(conversation.turns, checks, reviewed, english)
              if review_id(task.key) not in conversation.document.text]
     order = digest(str([(task.key, task.count) for task in tasks]))
-    if state.get("review_order") != order:
-        state.pop("review_task", None)
-        state.review_order = order
     with st.sidebar.expander(tr("知识库维护", "Knowledge maintenance") + f" ({len(tasks)})"):
         st.caption(tr("仅当前会话。审核通过后可立即检索，下载后由团队发布。",
                       "Private to this session. Approved notes are searchable here. Download for team review and publication."))
@@ -48,7 +45,7 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
             kind = tr("冲突", "Conflict") if task.check else tr("缺口", "Gap")
             return f"{kind} · {task.count} × {task.title}"
         key = st.selectbox(tr("按本次会话的提问次数排序", "Ranked by questions in this session"),
-                           list(by_key), format_func=label, key="review_task")
+                           list(by_key), format_func=label, key="review_task_" + order)
         task = by_key[key]
         sources = evidence_for(task, conversation.document)
         lang_key = key + ("_en" if english else "_zh")
@@ -73,7 +70,7 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
         if not can_draft:
             st.caption(tr("发送一次问题并允许模型调用后可生成草稿。逐次预览开启时仅允许本地审核。",
                           "Ask a question first to enable drafting. Request preview mode allows local review only."))
-        if st.button(tr("生成更新建议", "Draft update"), disabled=not ((sources or query) and can_draft),
+        if st.button(tr("生成更新建议", "Draft update"), key="draft_button_" + lang_key, disabled=not ((sources or query) and can_draft),
                      help=tr("将当前主题和候选资料发送给选定模型。", "Sends this topic and the evidence to the selected model.")):
             def call(prompt):
                 return session.call(service, conversation.document_key, prompt, "maintenance", source_fingerprints(sources))
@@ -104,7 +101,7 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
             title = st.text_input(tr("条目标题", "Entry title"), value=task.title, key="title_" + lang_key, max_chars=400)
             note = st.text_area(tr("审核草稿", "Review draft"), key="note_" + lang_key,
                                 value=draft[0] if "note_" + lang_key not in state else None, max_chars=1200)
-            if st.button(tr("通过并重新检索", "Approve and retest"), type="primary",
+            if st.button(tr("通过并重新检索", "Approve and retest"), key="approve_" + lang_key, type="primary",
                          disabled=not (title.strip() and note and note.strip())):
                 item = reviewed_html(task, title, note, draft[1])
                 data, _ = assemble(updates=[*updates.values(), item])
@@ -118,6 +115,6 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
                 updates[key] = item
                 closed.add(key)
                 st.rerun()
-        if st.button(tr("暂不采纳", "Dismiss")):
+        if st.button(tr("暂不采纳", "Dismiss"), key="dismiss_" + lang_key):
             closed.add(key)
             st.rerun()
