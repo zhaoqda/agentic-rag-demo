@@ -14,7 +14,9 @@ def compare(checks, english, tr):
         for row in check.rows:
             st.text(f'{KINDS[row["kind"]][english]} · {row["value"]}')
             st.caption(f'{row["file"]} · {tr("核对", "Checked")} {row["checked"]} · {row["source"]}')
-        if check.conflict:
+        if len(check.rows) == 1:
+            st.caption(tr("仅有一份来源，无法交叉核对。", "One source only. No independent comparison available."))
+        elif check.conflict:
             st.warning(tr("时刻不一致，出发前请核对最新通知。", "Times differ. Check the latest notice before you go."))
         else:
             st.success(tr("记录一致。", "The records agree."))

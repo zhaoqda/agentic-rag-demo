@@ -112,10 +112,12 @@ def assemble(guide=GUIDE_PATH, updates=()):
             # Keep a reviewed annotation next to its evidence, not in a competing retrieval slot.
             additions[parent[1]].append(f"<pre>{escape(item.text)}</pre>")
             linked.add(item.entry_id)
+    # Include companion fields for context even when only one source covers them.
+    compared = {entry for (entry, _), rows in facts.items() if len(rows) > 1}
     for (entry, field), rows in facts.items():
         rows.sort(key=lambda r: (r["kind"] == "official", r["checked"]), reverse=True)
         check = Check(entry, field, rows[0]["zh"], tuple(rows))
-        if len(rows) > 1:
+        if entry in compared:
             checks.append(check)
         for row in rows:
             line = (f'{check.zh} / {field} | {KINDS[row["kind"]][1]} | {row["value"]} | '
