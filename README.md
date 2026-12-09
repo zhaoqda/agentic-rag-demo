@@ -42,7 +42,24 @@
 | 可复用的查询工具 | 自研只读 Campus Knowledge MCP，支持搜索与按编号取原文 |
 | 回答可信度 | 结构化 claims、程序核验原文摘句、集中来源列表；证据不足时提示无法确认 |
 | 中英文交互 | 中文与英文界面、快捷问题、问答；英文问题可以检索同一中文知识库 |
-| 在线部署 | Streamlit Community Cloud，当前模型为腾讯云 TokenHub 的 Hy4 Flash |
+| 在线部署 | Streamlit Community Cloud，支持 DeepSeek Flash 和 Kimi Pro |
+
+### 多文档核对 / Cross-check sources
+
+网页和 MCP 共同读取 [基础指南](campus/guide.html) 和 [补充文件](campus/sources/)。学生直接提问。答案引用带有多份记录的条目时，打开 **Cross-check sources** 可以对照来源、核对日期和各自的值。比如，周末校车在 6D 的预计时间有两个版本，需向预约系统确认。
+
+- 在 `campus/sources/` 增加文字版 PDF、DOCX、UTF-8 TXT、Markdown 或带 `data-entry-id` 的 HTML 后，系统按段落或条目纳入检索。PDF 保留页码，扫描件需事先 OCR。HTML 条目编号必须唯一。
+- 需要精确比对的字段按 [official.json](campus/sources/official.json) 的格式分别录入。文件中 `source` 为出处，`kind` 为 official、resident 或 previous，`checked` 为核对日期。每条事实用 `entry` 和 `field` 指定同一对象和条件，`value` 使用统一格式。
+- 当前三个 JSON 文件是团队从现有指南中按出处整理的摘录。程序按字段比较，原始值不一致时提示复核。自由文本由问答模型随检索结果一起判断，系统只为已标注的字段生成确定性的差异提示。核对日期不等于生效日期。
+
+### 知识维护 / Knowledge maintenance
+
+侧栏按本会话的提问次数列出证据缺口和记录差异。系统合并大小写、空格和问号等差异，排除服务错误和缺少个人条件的请求。首次提问授权后，可以用当前选择的模型生成更新建议。
+
+1. 选择任务。**Draft update** 先核对本地资料。若已开启联网，可填写可公开的检索词，允许维护 Agent 在需要时调用一次 Tavily。留空时只用本地证据。逐次预览开启或禁用模型时，不会从此面板发送请求。
+2. 模型可暂缓更新或提出带摘句的草稿。程序检查每段引文，冲突任务还要覆盖不同记录。可编辑、驳回，或直接审核程序汇总的差异。
+3. **Approve and retest** 在当前会话加入补充，按检索词重跑关键词检索，显示前三条是否包含新增记录。此操作检验召回，回答质量仍由团队复核。旧会话记录保留各自的引文。
+4. 会话结束前用 **Download reviewed entries** 导出 HTML。团队复核来源、日期和私人信息后把文件合并到 `campus/sources/`，通过 GitHub 发布。相同编号应更新原条目。访客之间不共享问题、草稿或本地审核状态。
 
 ## 3. 技术架构
 
@@ -68,14 +85,14 @@ flowchart TD
     V -->|"未通过"| X
 ```
 
-内部检索限于内置指南。首次检索后最多两次内部补检、一次外部补检，候选证据池默认最多三条（高级设置可改为六条）。程序会记录每轮的检索词、来源渠道、命中数量、新增证据及停止原因，避免无限循环。若证据充分，校园版允许模型在同一次证据判断中直接生成带摘句的回答，随后仍进行程序核验。必要时再单独调用回答模型。
+内部检索覆盖基础指南和已导入的补充文件。首次检索后最多两次内部补检、一次外部补检，候选证据池默认最多三条（高级设置可改为六条）。程序会记录每轮的检索词、来源渠道、命中数量、新增证据及停止原因，避免无限循环。若证据充分，校园版允许模型在同一次证据判断中直接生成带摘句的回答，随后仍进行程序核验。必要时再单独调用回答模型。
 
 ### 3.2 组件及设计目的
 
 | 层 | 组件 | 作用 |
 | --- | --- | --- |
 | 用户界面 | Streamlit、`app.py`、`xili_app.py`、`assets/campus.css` | 校园主题、中英切换、对话、编号来源、检索过程 |
-| 数据 | `campus/guide.html`、`campus/contributions.csv` | 唯一运行时知识库；居民采集表用于后续维护 |
+| 数据 | `campus/guide.html`、`campus/contributions.csv` | 基础指南与采集表，发布时合并 campus/sources/ 的增量资料 |
 | 数据解析 | `campus_knowledge.py`、`documents.py` | 提取完整条目及图片说明，保留条目 ID 和原文 |
 | 内部检索 | `retrieval.py`、`vector_retrieval.py` | BM25，以及可选的 BGE + Chroma 语义检索 |
 | Agentic 决策 | `rag_core.py` | 追问补全、英文查询转换、内外部路由、证据合并、停止条件 |
@@ -179,7 +196,7 @@ flowchart TD
     F["西丽小灵通网页"] --> E
 ```
 
-[Campus MCP](campus_mcp.py) 使用 stdio JSON-RPC，通过 [`.mcp.json`](.mcp.json) 为支持 MCP 的客户端提供查询工具。它与网页读取同一份 HTML，复用同一套排序逻辑。
+[Campus MCP](campus_mcp.py) 使用 stdio JSON-RPC，通过 [`.mcp.json`](.mcp.json) 为支持 MCP 的客户端提供查询工具。它与网页通过 campus_sources.assemble() 读取相同的已发布文件，复用同一套排序逻辑。会话内的私人草稿与未发布补充仅在当前网页会话可见。
 
 | 工具 | 输入 | 输出 |
 | --- | --- | --- |

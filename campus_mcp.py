@@ -3,7 +3,13 @@
 import json
 import sys
 
-from campus_knowledge import load_entries, rank_campus_texts
+from campus_knowledge import parse_guide, rank_campus_texts
+from campus_sources import assemble
+
+
+def load_entries():
+    data, _ = assemble()
+    return parse_guide(data.decode("utf-8"))
 
 
 PROTOCOLS = {"2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"}

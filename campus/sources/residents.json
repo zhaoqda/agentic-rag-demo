@@ -1,0 +1,9 @@
+{
+  "source": "西丽住户记录 v2.5 · 楼栋设施",
+  "kind": "resident",
+  "checked": "2026-12-02",
+  "facts": [
+    {"entry": "XC-SPORT-001", "field": "Building 3B · Gym hours", "zh": "3B 有氧健身房开放时间", "value": "09:00–22:00"},
+    {"entry": "XC-SPORT-001", "field": "Building 5 · Gym hours", "zh": "5 栋健身房开放时间", "value": "09:00–22:00"}
+  ]
+}

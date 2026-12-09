@@ -17,6 +17,7 @@ class Turn:
     model: str = ""
     call_ids: tuple[str, ...] = ()
     history_allowed: bool = True
+    checks: tuple = ()
 
 
 @dataclass

@@ -55,9 +55,19 @@ if campus_guide:
     font_face = ("@font-face { font-family: CampusTitle; font-style: normal; font-weight: 700;"
                  f"src: url(data:font/ttf;base64,{title_font}) format('truetype'); font-display: swap; }}")
     st.markdown("<style>" + font_face + f':root {{ --campus-radio: url("{radio_url}"); }}' + campus_css + "</style>", unsafe_allow_html=True)
-    from campus_knowledge import GUIDE_PATH
+    from campus_sources import assemble
+    from campus_review import compare, review_panel
 
-    data = GUIDE_PATH.read_bytes()
+    data, source_checks = assemble(updates=st.session_state.setdefault("reviewed_entries", {}).values())
+    evidence_guidance += (
+        "\n对照同一地点、时段和事项下的不同文件，区分官方、住户、旧版和已审核补充。"
+        "checked 仅为核对日期。冲突时说明差异并保留限制，不能把转述或旧版当作现行规定。"
+    )
+    answer_guidance += (
+        "\nFor conflicting records about the requested fact, state which source supports each value. "
+        "Prefer applicable official notices for policy. A checked date is not an effective date. "
+        "Treat reviewed supplements as annotations, never official policy.\n"
+    )
     filename = "西丽生活指南.html"
     guide_panel = st.sidebar.expander(tr("校园生活指南", "Campus guide (original Chinese)"),
                                      key="campus_guide_panel", on_change="rerun")
@@ -170,6 +180,10 @@ def clear_index():
 def clear_conversation():
     st.session_state.pop("preview_flow", None)
     conversation.turns.clear()
+    for key in list(st.session_state):
+        if key.startswith(("web_", "draft_", "note_", "public_", "title_")) and re.fullmatch(r"[a-z]+_[0-9a-f]{16}(_en|_zh)?", key):
+            del st.session_state[key]
+    st.session_state.pop("closed_reviews", None)
     st.session_state.clear_confirm = False
 
 
@@ -250,6 +264,17 @@ pending = Conversation.key_for(data, filename) != conversation.document_key
 too_large = data is not None and len(data) > 20 * 1024 * 1024
 if too_large:
     st.error("文件超过 20 MB，请压缩或拆分后再上传。当前记录仍然保留。")
+elif pending and campus_guide and conversation.document:
+    # Keep historical citations on their original snapshot when a reviewed note is added.
+    from documents import read_document
+    previous_key = conversation.document_key
+    conversation.document = read_document(data, filename)
+    conversation.document_key = Conversation.key_for(data, filename)
+    if previous_key in model_session.blocked_documents:
+        model_session.set_document_blocked(conversation.document_key, True)
+    model_session.revoke()
+    clear_index()
+    pending = False
 elif pending and conversation.turns:
     st.warning("你选择了新文档或移除了文件。请先导出当前记录，再确认切换；确认前不会清空对话。")
     if st.button("确认切换文档", type="primary"):
@@ -366,6 +391,11 @@ if configured and conversation.document and not pending and not too_large and no
             st.rerun()
 if not configured:
     st.info(tr("暂未连接问答服务，可从侧栏浏览校园指南。", "The answer service is not configured. Browse the guide in the sidebar.") if campus_guide else "尚未配置回答服务。可以先查看文档；已有问答仍可导出。")
+
+if campus_guide and conversation.document:
+    can_draft = configured and approved and not blocked and not preview_enabled
+    review_panel(conversation, source_checks, tr, english, service, model_session,
+                 web_enabled and not blocked and not preview_enabled, can_draft)
 
 scope = (conversation.document_key, service.fingerprint if service else None,
          include_history, mode, review_conditions, expand_evidence, agentic, web_enabled, english,
@@ -488,8 +518,12 @@ if (question and not chat_disabled) or resume:
     if paused:
         st.rerun()
     turn_mode = f"{mode} · Agentic RAG" if agentic else mode
+    matched_checks = ()
+    if campus_guide:
+        linked = {location for source in (result.sources or result.candidates[:1]) for location in source.locations}
+        matched_checks = tuple(check for check in source_checks if check.entry in linked)
     conversation.turns.append(Turn(question, result, turn_mode, flow.active_seconds if flow else perf_counter() - start,
-        service.name, service.model, tuple(r["call_id"] for r in model_session.records[record_start:]), include_history))
+        service.name, service.model, tuple(r["call_id"] for r in model_session.records[record_start:]), include_history, matched_checks))
     st.session_state.pop("preview_flow", None)
     st.rerun()
 
@@ -536,6 +570,12 @@ for number, turn in enumerate(conversation.turns, 1):
         duration = f" · {turn.elapsed_seconds:.1f} {tr('秒', 's')}" if turn.elapsed_seconds is not None else ""
         if not campus_guide:
             st.caption(f"第 {number} 轮 · {turn.mode}{duration}")
+        if campus_guide and turn.checks:
+            heading = tr("多文档核对", "Cross-check sources")
+            if any(item.conflict for item in turn.checks):
+                heading += tr(" · 记录有差异", " · Records differ")
+            with st.expander(heading):
+                compare(turn.checks, english, tr)
         if campus_guide and result.sources:
             render_campus_source_list(result.sources)
         if result.retrieval_steps:
