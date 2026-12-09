@@ -13,6 +13,9 @@ from time import perf_counter
 import requests
 
 
+DEFAULT_TENCENT_MODEL = "hy4-flash"
+
+
 class _ResponseError(RuntimeError):
     """Only locally generated, non-sensitive response errors may reach the UI."""
 
@@ -67,7 +70,7 @@ class ModelService:
         return bool(os.getenv(self.key_env))
 
 
-def load_services():
+def load_services(*, campus=False):
     """Only deployment configuration supplies endpoints; never accept them from uploads."""
     path = os.getenv("MODEL_SERVICES_CONFIG")
     inline = os.getenv("MODEL_SERVICES_JSON")
@@ -87,8 +90,17 @@ def load_services():
         except Exception:
             raise ValueError("模型服务配置无效，请联系部署者检查配置文件。") from None
     base = os.getenv("TENCENT_API_BASE_URL")
+    if not base:
+        return []
+    if campus:
+        return [
+            ModelService("deepseek-v4.1-flash", "DeepSeek Flash", "腾讯 MaaS", base,
+                         "deepseek-v4.1-flash", "TENCENT_API_KEY", True),
+            ModelService("kimi-k3.1-pro", "Kimi Pro", "腾讯 MaaS", base,
+                         "kimi-k3.1-pro", "TENCENT_API_KEY"),
+        ]
     return [ModelService("tencent", "腾讯 MaaS", "腾讯 MaaS", base,
-                         os.getenv("TENCENT_MODEL", "hy3"), "TENCENT_API_KEY", True)] if base else []
+                         os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL), "TENCENT_API_KEY", True)]
 
 
 @dataclass
@@ -140,14 +152,20 @@ class ModelSession:
         self.records.append(record)
         body = {"model": service.model, "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.3, "max_tokens": 1500}
-        if service.thinking_disabled:
+        kimi_k3 = service.model in {"kimi-k3", "kimi-k3.1-pro"}
+        if kimi_k3:
+            # TokenHub K3 always reasons; fixed sampling parameters must be omitted.
+            body.pop("temperature")
+            body.pop("max_tokens")
+            body.update(reasoning_effort="low", max_completion_tokens=8192)
+        elif service.thinking_disabled:
             body["thinking"] = {"type": "disabled"}
         start = perf_counter()
         try:
             response = requests.post(service.base_url.rstrip("/") + "/chat/completions",
                 headers={"Authorization": "Bearer " + os.environ[service.key_env],
                          "Content-Type": "application/json"}, json=body,
-                timeout=30, allow_redirects=False)
+                timeout=90 if kimi_k3 else 30, allow_redirects=False)
             record["http_status"] = response.status_code
             error = _http_error(response.status_code)
             if error:

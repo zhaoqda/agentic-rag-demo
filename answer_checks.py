@@ -25,7 +25,7 @@ def explain_refusal(raw, result):
     return replace(result, answer='模型判断：' + explanation, reason_code=code, next_step=action)
 
 
-def check_conditions(result, sources, query, model_call, chunk_ids):
+def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_language="zh"):
     prompt = '''检查文档回答是否遗漏影响用户行动的条件，或与原文矛盾。只能依据提供的候选原文。
 只检查当前问题直接相关的资格、审批、材料、期限、例外、禁止事项；不要要求补充其他业务。
 以语义是否已覆盖为准，等价表述不算遗漏；已说明不满足资格不可申请时，不要求再逐字重复同义禁止事项。
@@ -34,7 +34,9 @@ def check_conditions(result, sources, query, model_call, chunk_ids):
 否则返回 {"complete":false,"issues":[{"source_id":1,"quote":"连续原文摘句","reason":"遗漏或矛盾说明"}]}。
 最多六项；每项摘句必须真实存在，至少六个非空白字符。不要生成新的答案或推测缺失规则。
 '''
-    prompt += json.dumps({'question': query, 'answer': re.sub(r'\[来源\d+\]', '', result.answer),
+    if answer_language == 'en':
+        prompt += 'Write each issue reason in English; keep the quote in its original language.\n'
+    prompt += json.dumps({'question': query, 'answer': re.sub(r'\[(?:来源|Source\s*)\d+\]', '', result.answer),
         'sources': [{'source_id': i, 'label': s.label, 'text': s.text}
                     for i, s in enumerate(sources, 1)]}, ensure_ascii=False)
     raw = model_call(prompt, 'review', chunk_ids)

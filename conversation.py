@@ -17,7 +17,6 @@ class Turn:
     model: str = ""
     call_ids: tuple[str, ...] = ()
     history_allowed: bool = True
-    flow: str = "固定检索"
 
 
 @dataclass
@@ -50,12 +49,11 @@ class Conversation:
         lines = ["# 文档问答记录", "", self.document.filename if self.document else "", ""]
         for number, turn in enumerate(self.turns, 1):
             lines.extend([f"## 第 {number} 轮", "", f"问题：{turn.question}", "",
-                          f"检索方式：{turn.mode}；问答流程：{turn.flow}；状态：{turn.result.status}", "",
+                          f"检索方式：{turn.mode}；状态：{turn.result.status}", "",
                           turn.result.answer, ""])
-            if turn.result.agentic_trace:
-                trace = turn.result.agentic_trace
-                lines.extend([f"Agentic RAG：补检 {trace.get('supplements_used', 0)} 次；"
-                              f"停止原因：{trace.get('stop_reason', '')}", ""])
+            for step in turn.result.retrieval_steps:
+                channel = "联网" if step.channel == "web" else "内置知识库"
+                lines.append(f"- {channel}检索：{step.query}；新增 {step.new_hits} 处；决定 {step.decision}")
             if turn.result.reason_code:
                 lines.extend([f"原因分类：{turn.result.reason_code}", f"下一步：{turn.result.next_step}", ""])
             if turn.result.review_status != "not_requested":

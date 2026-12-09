@@ -19,6 +19,7 @@ class SourceChunk:
     filename: str
     pages: tuple[int, ...] = ()
     locations: tuple[str, ...] = ()
+    url: str = ""
 
     @property
     def label(self):
@@ -80,6 +81,10 @@ def read_document(data: bytes, filename: str) -> Document:
                             passages.append(Passage(text, locations=(f"表格 {table_number} 第 {row_number} 行",)))
         elif suffix == ".txt":
             return text_document(data.decode("utf-8-sig"), filename)
+        elif suffix == ".html":
+            from campus_knowledge import parse_guide
+            passages.extend(Passage(entry.text, locations=(entry.entry_id,))
+                            for entry in parse_guide(data.decode("utf-8-sig")))
         else:
             raise ValueError("仅支持 PDF、DOCX 和 UTF-8 TXT 文件。")
     except UnicodeDecodeError as exc:

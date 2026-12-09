@@ -1,8 +1,10 @@
-<a href="https://xili-xiaolingtong.streamlit.app/"><img src="https://raw.githubusercontent.com/zhaoqda/agentic-rag-demo/xili-campus/assets/xili-radio.svg" width="88" height="88" alt="打开西丽小灵通"></a>
+<a href="https://xili-xiaolingtong.streamlit.app/"><img src="assets/xili-radio.svg" width="88" height="88" alt="打开西丽小灵通"></a>
 
-# 西丽小灵通 · Campus Help Desk with Agentic RAG
+# 西丽小灵通 · Xili Help Desk
 
-> **本仓库的课程项目最新版本在 [`xili-campus` 分支](https://github.com/zhaoqda/agentic-rag-demo/tree/xili-campus)。**
+**Campus Help Desk with Agentic RAG** — 香港中文大学（深圳）西丽校区学生共建的校园生活问答助手。
+
+> 西丽虽远，答案很近。Life at Xili, one question away.
 
 ## 使用入口
 
@@ -14,224 +16,332 @@
 
 也可以用 iPhone 扫下方二维码，在 Safari 中选择「分享 → 添加到主屏幕」。
 
-<a href="https://zhaoqda.github.io/agentic-rag-demo/"><img src="https://raw.githubusercontent.com/zhaoqda/agentic-rag-demo/xili-campus/assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
+<a href="https://zhaoqda.github.io/agentic-rag-demo/"><img src="assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
 
-- [完整 README：技术架构、功能迭代、AI 协作全链路与演示方法](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/README.md)
-- [西丽生活指南 v2.6：官方资料与住户经验合并版](https://github.com/zhaoqda/agentic-rag-demo/blob/xili-campus/campus/xili-survival-guide-v2.6.md)
+[校园知识库](campus/guide.html) · [开发提交记录](https://github.com/zhaoqda/agentic-rag-demo/commits/xili-campus/) · [课程项目说明](docs/course-project.md)
 
-当前校园版本使用内置知识库、Agent 自主判断与补检、Tavily 联网搜索、Skill、MCP 和中英文界面。下方保留 `main` 分支早期通用文档问答原型的说明，两条分支不会混合。
+[问答与补检代码](rag_core.py) · [多文档核对](campus_sources.py) · [知识库维护](maintenance.py) · [Skill](.agents/skills/campus-help-desk/SKILL.md) · [MCP](campus_mcp.py)
 
----
+## 1. 项目背景与目标
 
-# 知页 · AI 知识库助手
+我们是西丽校区首批住户的一部分。入住初期，报修、食堂、校车、健身房、打印、快递等信息散落在学校通知、物业文件、群聊和住户经验中。后来入住的同学也可能重复遇到相同的问题。我们希望把已经核实的信息沉淀为一个可以长期维护的知识库，让大家直接用自然语言查询。
 
-上传 PDF、Word 或 TXT 后，可以围绕文档连续提问，并回到原文核对答案。页面提供一份虚构员工手册，不准备文件也能体验完整流程。
+课程要求使用 Coding Agent 协作开发，并在期末展示中说明项目如何逐步完善。因此我们在已有文档问答原型基础上，通过多轮需求讨论、代码生成、实际体验、失败定位与回归测试，逐步开发出校园场景的 Agentic RAG 助手。课程展示后，我们计划继续深化为成熟的 AI 产品项目。
 
-项目重点解决文档问答的可核查与数据流向可控：保留 PDF 页码和 Word 段落位置，兼顾关键词与同义表达检索，以及避免模型把不存在的原文写成引用。资料不够、检索无结果和模型输出异常会显示为不同状态，方便判断下一步该补文档、换问法还是重试。
+**版本说明**　主分支 `main` 已合入西丽小灵通的完整课程版本。线上应用仍从 `xili-campus` 分支的 `xili_app.py` 部署。通用文档问答可运行 `app.py`，也可以查看[合并前的完整原型及原有说明](https://github.com/zhaoqda/agentic-rag-demo/tree/d22d4bc434c7f9debaa4a0cca45e29c629c44fe2)。
 
-**在线体验：** [在 Streamlit Cloud 打开知页](https://ai-knowledge-assistant-qujnzjhmdavaeachd75gvp.streamlit.app/)
+## 2. 快速体验与当前功能
 
-**本次本地迭代尚未同步在线体验。**
+打开 [线上应用](https://xili-xiaolingtong.streamlit.app/) 后直接输入问题，右上角 **EN / 中文** 可切换语言。无需自行上传文件。
 
-## 界面预览
+| 功能 | 当前实现 |
+| --- | --- |
+| 内置校园知识库 | v2.6 的 57 条结构化事实条目（原有 46 条 + 新增 11 条），另有三条历史背景与校外/龙岗参考、两条周边健身目录，共 62 条 |
+| 自主证据判断 | 默认 Agentic RAG；支持固定检索作为课堂对照 |
+| 内部检索 | BM25 按完整条目检索，同时提高标题和常见问法匹配权重；可切换本地语义检索 |
+| 外部检索 | Tavily Search API；配置密钥后默认开启，由 Agent 判断何时需要 |
+| 校园回答规则 | `campus-help-desk` Skill，实际加载到证据判断与回答阶段 |
+| 可复用的查询工具 | 自研只读 Campus Knowledge MCP，支持搜索与按编号取原文 |
+| 回答可信度 | 结构化 claims、程序核验原文摘句、集中来源列表；证据不足时提示无法确认 |
+| 中英文交互 | 中文与英文界面、快捷问题、问答；英文问题可以检索同一中文知识库 |
+| 在线部署 | Streamlit Community Cloud，支持 DeepSeek Flash 和 Kimi Pro |
 
-| 首页 | 载入文档 | 仅检索原文 |
-|---|---|---|
-| ![首页](docs/screenshots/home.png) | ![载入内置员工手册](docs/screenshots/document.png) | ![检索原文片段](docs/screenshots/passages.png) |
+### 多文档核对 / Cross-check sources
 
-## 课程项目任务
+网页和 MCP 共同读取 [基础指南](campus/guide.html) 和 [补充文件](campus/sources/)。学生直接提问。答案引用带有多份记录的条目时，打开 **Cross-check sources** 可以对照来源、核对日期和各自的值。比如，周末校车在 6D 的预计时间有两个版本，需向预约系统确认。
 
-本项目首先服务于课程的期末展示。课程要求使用 Coding Agent 开发一个网站、应用或游戏，并在展示中说明项目如何被逐步构建和改进。我们选择文档问答这一 RAG 场景，是因为它同时适合展示 Vibe Coding 的开发过程和检索增强生成的核心机制。
+- 在 `campus/sources/` 增加文字版 PDF、DOCX、UTF-8 TXT、Markdown 或带 `data-entry-id` 的 HTML 后，系统按段落或条目纳入检索。PDF 保留页码，扫描件需事先 OCR。HTML 条目编号必须唯一。
+- 需要精确比对的字段按 [official.json](campus/sources/official.json) 的格式分别录入。文件中 `source` 为出处，`kind` 为 official、resident 或 previous，`checked` 为核对日期。每条事实用 `entry` 和 `field` 指定同一对象和条件，`value` 使用统一格式。
+- 当前三个 JSON 文件是团队从现有指南中按出处整理的摘录。程序按字段比较，原始值不一致时提示复核。自由文本由问答模型随检索结果一起判断，系统只为已标注的字段生成确定性的差异提示。核对日期不等于生效日期。
 
-课程阶段的任务是完成一个可演示的 Agentic RAG 原型，而不是一次性构建完整的生产系统。我们会在同一个界面中保留固定检索作为基线，并加入 Agentic RAG 流程。系统先根据问题检索文档片段，再判断当前证据是否足以回答。如果规则、例外、审批或限制条件没有被覆盖，Agent 可以提出更具体的补检问题，在当前文档中继续检索，最后再生成带原文引用的回答。展示重点是让观众看到基线问题、Coding Agent 的参与过程、代码迭代和改进后的检索轨迹。
+### 知识维护 / Knowledge maintenance
 
-课程展示完成后，项目再进入第二阶段的深化。届时将根据课程阶段的对照结果，继续完善多文档检索、证据排序、版本识别、冲突处理、长文档评测、权限隔离、持久化和监控等能力，并用更严格的评测集记录证据覆盖、回答完整性、延迟和模型用量。第二阶段的目标是把课程原型逐步发展为一个结构完整、可持续验证的成熟项目。
+侧栏按本会话的提问次数列出证据缺口和记录差异。系统合并大小写、空格和问号等差异，排除服务错误和缺少个人条件的请求。首次提问授权后，可以用当前选择的模型生成更新建议。
 
-课程项目的展示计划、验收标准和阶段划分见 [课程项目说明](docs/course-project.md)。
+1. 选择任务。**Draft update** 先核对本地资料。若已开启联网，可填写可公开的检索词，允许维护 Agent 在需要时调用一次 Tavily。留空时只用本地证据。逐次预览开启或禁用模型时，不会从此面板发送请求。
+2. 模型可暂缓更新或提出带摘句的草稿。程序检查每段引文，冲突任务还要覆盖不同记录。可编辑、驳回，或直接审核程序汇总的差异。
+3. **Approve and retest** 在当前会话加入补充，按检索词重跑关键词检索，显示前三条是否包含新增记录。此操作检验召回，回答质量仍由团队复核。旧会话记录保留各自的引文。
+4. 会话结束前用 **Download reviewed entries** 导出 HTML。团队复核来源、日期和私人信息后把文件合并到 `campus/sources/`，通过 GitHub 发布。相同编号应更新原条目。访客之间不共享问题、草稿或本地审核状态。
 
-## Agentic RAG
+## 3. 技术架构
 
-在侧栏的「问答流程」切换「固定检索」和「Agentic RAG」。内置员工手册的第七、八、九节把应急借机的借用资格、申请材料和续借限制写在不同段落：提问「申请应急借机需要什么条件，交什么材料，找谁审批，中途想多借两天怎么办」时，首轮检索通常只命中资格与材料两段。Agentic RAG 先判断证据是否覆盖问题，发现缺少续借依据后，会以「延长借用」「延期归还」这类补检词在当前文档中继续检索；补检词没有带来新片段时，还会按模型给出的缺失描述再查一次，然后合并新增片段重新判断。
-
-- 检索限于当前文档，沿用所选的 BM25 或语义检索。每题最多补检两次，候选池上限沿用 3 或 6 处，抵达预算、补检词重复或证据仍不足时停止。
-- 每次证据判断都使用已确认的服务，并进入调用记录。开启逐次发送预览后，证据判断与回答生成分别确认。
-- 回答继续核对来源编号与连续原文摘句。展开「检索过程」可看到检索词、命中数、新增片段数和停止原因。证据覆盖和语义完整性仍需结合原文核查。
-
-使用同一评测集、模型、检索器和片段上限对照两种流程。在以下命令中，把 `tencent` 换成已配置的服务 ID。在线评测会发送所选样例并产生模型用量。
-
-```bash
-python evaluation/run.py --answers --service tencent --allow-model-send --mode keyword --source-limit 6 --dataset evaluation/trust_regression_cases.json --output /tmp/knowledge-fixed.json
-python evaluation/run.py --answers --agentic --service tencent --allow-model-send --mode keyword --source-limit 6 --dataset evaluation/trust_regression_cases.json --output /tmp/knowledge-agentic.json
-```
-
-报告包含最终候选池证据覆盖、固定样例的答题检查、调用数、耗时和服务报告的 Token。离线回归可通过 `python -m unittest test_agentic_rag -v` 复现，使用真实本地检索与模拟模型响应验证补检、引用和逐次预览。该回归集用于开发验证，模型在线表现需要另行评测。
-
-## 目前完成
-
-- 支持 PDF、Word、TXT，保留文件名、PDF 物理页码、Word 段落或表格行位置。
-- 提供 BM25 关键词检索和本地 BGE-small-zh-v1.5 语义检索，可在当前文档中切换并复用索引。
-- 支持最近三轮有效问答的追问补全；页面显示改写后的完整问题，历史回答不作为新答案的证据。
-- 模型返回结构化答案、来源编号和连续原文摘句，程序核对后再展示为已回答。
-- 可选择最多六处候选原文，以及同服务回答条件核对；发现有依据的遗漏时暂不展示为可靠答案。
-- 可在每次模型发送前查看完整发送文本并确认，前序请求结果在会话内复用。
-- 会话内保留问答和状态，支持 Markdown 导出；切换文档与清空记录需要显式确认。
-- 支持部署者配置多个 HTTPS Chat Completions 兼容模型服务；提问前展示接收方和数据范围，切换文档或服务后重新确认，失败不跨服务回退。
-- 每轮保存实际服务、模型及调用编号，可导出不含正文和密钥的会话调用元数据。
-- 可按文档禁止模型调用，仍可关键词检索原文；历史问答可选择不发送，发送范围变化后需要重新确认。
-- 121 项离线自动测试通过，覆盖文档、问答、向量检索、补检预算、发送许可和服务路由。此前 20 道虚构政策开发题通过固定检索流程的预设状态与事实字符串检查。该数据集参与过调试，用于回归检查。
-
-## 工作流程
+### 3.1 运行全链路
 
 ```mermaid
-flowchart LR
-    A[PDF / Word / TXT] --> B[解析结构和位置]
-    B --> C[按段落和句子分块]
-    C --> D{检索方式}
-    D -->|BM25| E[关键词排序]
-    D -->|BGE + Chroma| F[语义排序]
-    E --> G[候选原文]
-    F --> G
-    H[问题 + 最近对话] --> I[补全追问]
-    I --> G
-    G --> J[已确认服务生成结构化回答]
-    J --> K{编号与摘句检查}
-    K -->|通过| N{可选条件核对}
-    N -->|关闭或核对通过| L[回答 + 原文位置]
-    N -->|疑似遗漏或核对无效| M
-    K -->|未通过| M[资料不足或未核验状态]
+flowchart TD
+    U["学生提问（中文 / English）"] --> P["处理追问与语言转换"]
+    P --> L["检索内置校园知识库"]
+    KB["校园指南 HTML · 62 条"] --> L
+    L --> A{"Agent 判断证据覆盖"}
+    S["campus-help-desk Skill"] -.-> A
+    A -->|"本地证据不全"| Q["生成新的内部检索词"]
+    Q --> L
+    A -->|"需要公开外部信息"| W["Tavily 联网搜索"]
+    W --> C["合并候选证据"]
+    C --> A
+    A -->|"证据充分"| G["生成结构化回答"]
+    S -.-> G
+    A -->|"证据不足 / 预算耗尽"| X["提示缺少可靠资料"]
+    G --> V{"程序核验来源编号与摘句"}
+    V -->|"通过"| R["分点回答 + 参考来源"]
+    V -->|"未通过"| X
 ```
 
-## 几个关键取舍
+内部检索覆盖基础指南和已导入的补充文件。首次检索后最多两次内部补检、一次外部补检，候选证据池默认最多三条（高级设置可改为六条）。程序会记录每轮的检索词、来源渠道、命中数量、新增证据及停止原因，避免无限循环。若证据充分，校园版允许模型在同一次证据判断中直接生成带摘句的回答，随后仍进行程序核验。必要时再单独调用回答模型。
 
-### 分块先尊重文档结构
+### 3.2 组件及设计目的
 
-分块上限为 400 字符。程序优先保留完整段落，长段落再按句子拆分，相邻块最多重叠 60 字符。这样比固定字符切割更容易保留一条制度的条件和结论，但复杂表格、多栏 PDF 和跨段规则仍可能被拆开。
+| 层 | 组件 | 作用 |
+| --- | --- | --- |
+| 用户界面 | Streamlit、`app.py`、`xili_app.py`、`assets/campus.css` | 校园主题、中英切换、对话、编号来源、检索过程 |
+| 数据 | `campus/guide.html`、`campus/contributions.csv` | 基础指南与采集表，发布时合并 campus/sources/ 的增量资料 |
+| 数据解析 | `campus_knowledge.py`、`documents.py` | 提取完整条目及图片说明，保留条目 ID 和原文 |
+| 内部检索 | `retrieval.py`、`vector_retrieval.py` | BM25，以及可选的 BGE + Chroma 语义检索 |
+| Agentic 决策 | `rag_core.py` | 追问补全、英文查询转换、内外部路由、证据合并、停止条件 |
+| 行为规则 | `.agents/skills/campus-help-desk/SKILL.md` | 西丽优先、来源区分、未核实信息的处理、校园化语气 |
+| 外部搜索 | `web_search.py` | 调用 Tavily，返回带网址和检索日期的网页摘要 |
+| 模型接口 | `model_services.py` | HTTPS Chat Completions、模型参数适配、发送范围、调用记录 |
+| 引用核验 | `grounding.py`、`answer_checks.py` | 检查 claims、source_id、原文摘句与可选的关键条件核对 |
+| 会话与工具 | `conversation.py`、`send_preview.py`、`campus_mcp.py` | 多轮对话、发送预览、只读标准工具接口 |
+| 部署与验证 | GitHub、GitHub Actions、Streamlit Cloud、`test_*.py`、`evaluation/` | 版本留痕、离线回归、真实 API 联调和线上发布 |
 
-### 两种检索各有用途
+## 4. 知识库如何设计
 
-BM25 对条款名、数字和原文词语更直接，也不需要下载模型。语义检索使用本地 BGE-small-zh-v1.5 和 Chroma，更适合同义改写。向量只负责候选片段排序；项目没有用未经校准的相似度阈值直接判断能否回答。
+### 4.1 从住户经验到可检索条目
 
-向量计算在运行应用的机器上完成，选中的原文片段（含文件名、位置）和问题仍会发送给用户确认的服务生成回答。追问改写还会发送最近三轮有效问题和回答。短文档可能完整进入候选片段。首次使用语义检索需要下载模型到 `.model_cache/`。
+```mermaid
+flowchart TD
+    A["学校/物业通知、现场实拍、住户确认"] --> B["小组收集、核对日期及来源"]
+    B --> C["结构化条目：XC-类别-序号"]
+    C --> D["转入 campus/guide.html"]
+    D --> E["网页浏览"]
+    D --> F["应用内 BM25 / 语义检索"]
+    D --> G["只读 MCP 查询"]
+```
 
-### 引用由程序核对
+每条事实以独立的 HTML `article` 存储，通过唯一的 `data-entry-id` 定位。v2.6 中的主要字段：
 
-模型需要返回 `answerable`、答案、来源编号和连续原文摘句。程序检查 JSON 格式、编号是否属于本轮候选来源，以及摘句是否真实存在于对应片段。检查失败时，拟生成的答案不会被当成已核验结果展示。
+| 字段 | 意义 |
+| --- | --- |
+| `id` | 稳定编号，例如 `XC-SPORT-001` |
+| `question_patterns` | 同学实际可能使用的表达，改善口语化查询的召回 |
+| `answer_steps` | 可直接参考的事实与办理步骤 |
+| `source` | 对应学校材料、物业通知、实拍或住户确认 |
+| `verified_at` | 最后核对日期 |
+| `confidence` | 资料整理时记录的可信度，仅用于证据判断 |
+| `caveats` | 适用限制、例外及待确认信息 |
 
-这项检查能发现编造编号或不存在的摘句，但不能保证模型对真实摘句的解释一定正确，也不能发现所有条件遗漏。
+知识内容覆盖交通、校车、宿舍、报修、餐饮、生活服务、学习空间、运动设施、医疗服务入口和周边生活。HTML 可显示表格、链接和图片；检索提取正文、图片 alt 和图注，目前不做图片 OCR。
 
-### 追问只补全问题
+**典型条目**：`XC-SPORT-001` 从住户现场确认得知，校内健身房位于 3 栋、5 栋与 7B 楼下。3 栋只有有氧器械；7B 的开放时间属于转述推测。对应回答必须区分已确认事实和 caveats，不应把推测当成官方开放时间。
 
-追问会先改写成可以独立检索的问题，再重新检索当前文档。例如“那试用期员工呢？”会补全为包含当前讨论主题的问题。历史答案只用于理解省略和指代，不会直接放进本轮证据。普通首轮通常调用一次回答服务；有历史的追问通常还需要一次改写调用。
+### 4.2 为什么采用完整条目检索
 
-### 状态要能解释失败位置
+早期原型用于上传 PDF、Word 和 TXT，按段落或句子分块并保留位置。校园知识库已经有独立的问答条目，因此当前校园版将整个 article 作为一个证据单元，通过标题、`question_patterns` 和正文的 BM25 加权排序。这样，楼栋、时间、来源与适用限制能够在同一个条目内检索、引用。固定检索与 Agentic RAG 使用相同的检索入口，区别在于后者会基于证据决定是否继续检索。
 
-- `answered`：回答、来源编号和原文摘句均通过检查。
-- `no_match`：关键词检索没有候选结果，跳过回答请求。
-- `insufficient`：找到了候选内容，但不足以回答。
-- `unverified`：回答或核对格式、来源编号、摘句检查未通过，或条件核对发现可能遗漏。
-- `error`：服务调用或追问改写失败。
+维护用 Markdown 原稿：[西丽校区生存指南 v2.6](campus/xili-survival-guide-v2.6.md)。2026-12-03 依据校区官方信息汇总（含可读图片）更新 17 条、新增 11 条，保留其余旧条目及稳定 ID；官方与住户记录冲突时分列说明，日期是文档核对日期而非实时验证。
 
-模型返回空正文或因长度上限被截断时会标记为服务错误，不会误报为文档没有答案。
+新增资料时，由小组先填写 [采集表](campus/contributions.csv)，核对来源与日期后再更新 [guide.html](campus/guide.html)。不确定的事实标注为待核实。外部搜索结果是当次候选证据，不会自动写入知识库。
 
-## 本地运行
+## 5. Agent、Skill 与 MCP 的关系
+
+### 5.1 Agentic RAG：自主决策
+
+| 模型动作 | 程序执行 |
+| --- | --- |
+| `answer` | 证据充分，生成结构化结论；校园版可以在同次决策中生成 claims |
+| `search` | 使用新关键词补查内置知识库，合并新条目 |
+| `web_search` | 使用公开搜索词调用 Tavily，加入外部网页证据 |
+| `stop` | 提示资料不足，或需要澄清问题条件 |
+
+模型只负责提出动作，程序负责校验动作、限制预算、检索、来源去重与执行。补检词重复、预算耗尽、返回格式错误或联网不可用时都有相应状态。
+
+输出包含 `text`、`source_id`、`quote`。例如：
+
+```json
+{
+  "action": "answer",
+  "answerable": true,
+  "claims": [
+    {
+      "text": "7B 楼下健身房已开放。",
+      "source_id": 1,
+      "quote": "7B 楼下：健身房，已开放"
+    }
+  ]
+}
+```
+
+这里的编号指向当前候选原文。程序验证编号范围和连续摘句是否存在，重新生成展示用编号，用户在回答下方看到 `[1]` 对应的来源标题、条目 ID、资料来源及日期，并可展开完整原文。外部网页另外显示链接及搜索日期。摘句检查是形式层验证，不能保证所有语义推理都正确。
+
+### 5.2 Skill：规定 Agent 如何工作
+
+[Campus Help Desk Skill](.agents/skills/campus-help-desk/SKILL.md) 是项目独立维护的行为说明，启动时由 `campus_guide.py` 读取，规则确实进入模型提示。它覆盖：
+
+- 优先回答西丽校内的可核实信息，明确区分龙岗和校外地点。
+- 判断本地证据是否已足够，减少无必要的重复搜索。
+- 保留 source、verified_at、caveats 的信息边界，资料缺失时不凭空补全。
+- 日常语气简洁亲切，可以适当幽默；医疗、安全及严肃办事场景保持准确审慎。
+- 将回答收敛为相关要点，来源详情集中展示。
+
+小组可以通过修改 Skill 调整行为规则，侧栏「当前 Skill」可查看实际加载的内容。
+
+### 5.3 MCP：让其他 Agent 也能访问校园资料
+
+```mermaid
+flowchart TD
+    A["外部 MCP 客户端"] --> B["campus-knowledge MCP"]
+    B --> C["search_campus"]
+    B --> D["get_campus_entry"]
+    C --> E["campus/guide.html"]
+    D --> E
+    F["西丽小灵通网页"] --> E
+```
+
+[Campus MCP](campus_mcp.py) 使用 stdio JSON-RPC，通过 [`.mcp.json`](.mcp.json) 为支持 MCP 的客户端提供查询工具。它与网页通过 campus_sources.assemble() 读取相同的已发布文件，复用同一套排序逻辑。会话内的私人草稿与未发布补充仅在当前网页会话可见。
+
+| 工具 | 输入 | 输出 |
+| --- | --- | --- |
+| `search_campus` | `query`（关键词）、`limit`（1–6） | 匹配的条目 ID 和完整原文 |
+| `get_campus_entry` | `entry_id`（如 `XC-SPORT-001`） | 对应完整条目及元数据，未命中返回 `no_match` |
+
+MCP 是一个实际可调用的只读工具接口，不要求 API Key，也不会调用大模型。网页内部目前直接调用本地检索函数；MCP 服务为其他 Agent 独立提供查询能力。客户端应从项目根目录以 `python3 campus_mcp.py` 配置 stdio 启动，或指定脚本绝对路径。
+
+## 6. 我们如何与 Coding Agent 一步步协作
+
+项目采取以需求为起点的反复迭代。小组主要提供场景、事实、课程约束和真实反馈；Coding Agent 负责阅读代码、提出技术改动、实现、运行测试、排查失败并提交 Git。小组继续体验和修正需求。
+
+```mermaid
+flowchart TD
+    H["小组：需求与使用场景"] --> A["Coding Agent：分析代码、拆解任务"]
+    A --> B["修改功能 / Prompt / 数据 / UI"]
+    B --> T["单元测试与实际运行"]
+    T --> C["小组体验、核对结果"]
+    C -->|"发现问题"| H
+    C -->|"达到当前验收目标"| G["Git 提交与部署"]
+    G --> C
+```
+
+### 6.1 迭代记录与功能演进
+
+下表以真实需求、可查的提交及已有测试记录为基础。提交可点击查看具体 diff；部分线上联调及浏览器反馈发生在 Coding Agent 对话中。
+
+| 时间 / 阶段 | 小组提出的问题和要求 | Coding Agent 的实施与验证 | 代码证据 |
+| --- | --- | --- | --- |
+| 9–10 月：原型 | 原有 RAG 项目需要查询文档和可靠出处 | 完成 PDF/Word/TXT 解析、BM25、BGE/Chroma、历史追问和结构化引用，积累单元测试及合成需求题 | [5dbcec7](https://github.com/zhaoqda/agentic-rag-demo/commit/5dbcec7)、[9b00cc7](https://github.com/zhaoqda/agentic-rag-demo/commit/9b00cc7) |
+| 11/20：Agentic RAG | 课程讲授 Vibe Coding 和 RAG，希望在期末显示逐步改进 | 加入自动证据判断、补检词、预算与停止条件；保留固定检索以做对照，并编写课程任务文档和回归测试 | [34c1448](https://github.com/zhaoqda/agentic-rag-demo/commit/34c1448)、[3ba6110](https://github.com/zhaoqda/agentic-rag-demo/commit/3ba6110) |
+| 11/22：西丽校园场景 | 沿用室友 Campus Help Desk 提案，服务西丽首批住户及后来的学弟学妹；提供周边备选、适当自嘲 | 新增校园专用入口、内置指南、居民信息采集模板和校园回答规则 | [db1e213](https://github.com/zhaoqda/agentic-rag-demo/commit/db1e213) |
+| 11/29：Skill | 小组希望展示真正参与运行的 Agent 机制，而非仅在项目中列出术语 | 将行为规则提取为 Skill 文件，在实际证据判断与回答中加载；通过测试确认变更会传到模型调用 | [14bcfa0](https://github.com/zhaoqda/agentic-rag-demo/commit/14bcfa0) |
+| 11/29：HTML 与 MCP | 希望内置文档能放图片，也能给其他助手使用 | HTML 成为统一知识来源；实现两个只读 MCP 工具，使用 stdio 客户端测试搜索和读取 | [eb17569](https://github.com/zhaoqda/agentic-rag-demo/commit/eb17569) |
+| 12/3：外部搜索 | 内置知识库不一定全面，希望 Agent 自行判断何时查网 | 接入 Tavily、公开查询词、URL/日期、候选证据合并和一次联网预算；配置后默认开启；实测模型触发联网并回答 | [9f57d88](https://github.com/zhaoqda/agentic-rag-demo/commit/9f57d88)、[c82a3ce](https://github.com/zhaoqda/agentic-rag-demo/commit/c82a3ce) |
+| 12/3：模型联调 | 原 Hy3 的可用期限临近，团队希望换 Kimi K3 | 复用腾讯云 TokenHub，针对 Kimi K3 适配 reasoning_effort 和 max_completion_tokens；实测证据判断及回答 | [a7cc5b9](https://github.com/zhaoqda/agentic-rag-demo/commit/a7cc5b9) |
+| 12/3：UI 与部署 | 反馈界面杂乱、缺少港中深元素；希望有可共享的链接 | 首屏移除统计和复杂选项，折叠侧栏，加入校徽、紫金主题与宋体标题；根据反馈优化西丽校区标识及标语；部署至 Streamlit Cloud | [68fae5c](https://github.com/zhaoqda/agentic-rag-demo/commit/68fae5c)、[02a4103](https://github.com/zhaoqda/agentic-rag-demo/commit/02a4103)、[918f3ee](https://github.com/zhaoqda/agentic-rag-demo/commit/918f3ee)、[deb9b06](https://github.com/zhaoqda/agentic-rag-demo/commit/deb9b06) |
+| 12/3：交互改进 | 希望删除「开始提问」，打开就能打字；国际同学也要使用 | 将首次发送确认合并至对话输入，加入 EN / 中文，英文问题转换为中文检索词、原文引用保留；线上实测英文问答 | [7256f0b](https://github.com/zhaoqda/agentic-rag-demo/commit/7256f0b)、[c9789fd](https://github.com/zhaoqda/agentic-rag-demo/commit/c9789fd) |
+| 12/3：真实反馈驱动修复 | 队友问「哪里能健身」，系统误判内置资料不足、回答约 72.6 秒且外部来源混乱 | 定位线上仍是三条示例数据，导入小组整理的 46 条 v2.5 知识；按完整条目加权检索；切换 Hy4 Flash、合并证据充分时的判断和回答调用，并重做编号来源。线上同题复测 6.2 秒 | [46e1489](https://github.com/zhaoqda/agentic-rag-demo/commit/46e1489) |
+| 12/3：官方知识库合并 | 小组提供旧版结构化 KB 与校区官方 Word 信息汇总 | AI 逐项比对正文和可读图片，保留住户经验、修订冲突，新增 11 条、更新 17 条；维护 Markdown 与运行时 HTML 同步，验证检索与 MCP | 本次知识库更新 |
+
+### 6.2 代表性人机协作案例：从 72.6 秒到 6.2 秒
+
+| 步骤 | 我们实际做了什么 |
+| --- | --- |
+| 团队体验 | 用共享链接提问「哪里能健身」，截图反馈：知识库明明应有健身房，但系统转向网络搜索，回答冗长 |
+| AI 诊断 | 对照 GitHub 的实际部署分支、HTML 文件和检索逻辑，发现组员整理的 v2.5 未导入，线上仅有三条旧示例 |
+| 人工知识提供 | 小组此前整理了包含 question_patterns、answer_steps、source、verified_at、caveats 的 v2.5 文档 |
+| AI 数据与检索修改 | 将 46 条事实转入 HTML，保留历史三条背景/替代信息；改为完整条目检索，提高标题和常见问法权重 |
+| AI 性能与输出修改 | 实测模型接口，使用 Hy4 Flash、关闭深度思考；让证据充分时一次模型调用完成判断及生成，回答分点并集中显示参考来源 |
+| 回归验证 | 增加健身房完整条目命中、MCP 同源查询、单次模型调用且不联网的自动化测试 |
+| 真实部署验证 | 推送更新并检查线上页面，以相同问题实测：命中 `XC-SPORT-001`，回答三处健身房，有清晰来源，6.2 秒 |
+
+**这不是单纯更换模型的性能对照。** 两次测试的知识库、检索策略、模型与调用次数都有变化，6.2 秒只是一次实际线上案例，并非稳定延迟指标或平均值。后续应固定数据集与代码条件、多次测试并报告统计分布。
+
+### 6.3 如何组织协作与分工
+
+| 角色 | 具体工作 |
+| --- | --- |
+| 小组成员（场景与数据） | 收集可靠校园信息、核实事实和时效、设计常见问题、提供真实使用截图及反馈 |
+| Coding Agent（开发） | 分析已有仓库、编写代码与提示规则、实现检索/API/UI、运行测试、定位失败并修复 |
+| 小组成员（验收） | 通过公开链接比较结果、检查是否符合现场事实、提出下一轮需求 |
+| GitHub（协作记录） | 用实际提交保存每轮技术改动，便于队友阅读 diff、提出修订和还原演进过程 |
+
+[早期检索代码](docs/agentic_rag_prototype.py.txt)记录了另一 Coding Agent（Devin）完成的原型迭代：[2f25e96](https://github.com/zhaoqda/agentic-rag-demo/commit/2f25e96)。当前线上校园分支使用独立的技术演进记录，队友应以本分支的代码和演示为准。课程展示时可打开上述提交、实际聊天与检索轨迹，说明 AI 协作的过程。
+
+## 7. 课堂演示顺序
+
+| 演示主题 | 建议问题 / 操作 | 观察点 |
+| --- | --- | --- |
+| 本地知识命中 | 哪里能健身？ | 命中 XC-SPORT-001，回答 3 栋、5 栋和 7B；不需联网 |
+| 多条件查询 | 西丽有哪些健身房，几点开放，能不能练力量？ | 不能把 7B 转述时间或未知力量器械写为确定事实 |
+| 资料不足与外部搜索 | 西丽周边的深圳大学，其官方网站地址是什么？ | 展开「检索过程」，查看 Agent 是否选择联网及网站引用 |
+| 中英跨语言 | 点击 EN，再问 Where is the Longgang library? | 英文界面、中文查询检索、英文回答、原文来源 |
+| 外部工具 | 使用 MCP 搜「哪里能健身」，再取 XC-SPORT-001 | 网页和 MCP 共享同一个知识库与条目编号 |
+| 固定检索对照 | 使用同一个问题，切换「固定检索」「Agentic RAG」 | 比较候选证据、补检次数、来源、耗时；不需要保证每题都出现补检 |
+
+现场建议提前打开网页并完成一轮复测，确保云端服务可用；对动态或未收录的校园信息，展示清楚可信来源和不确定性。
+
+## 8. 本地运行与部署
+
+建议使用 Python 3.13。
 
 ```bash
+git clone --branch main https://github.com/zhaoqda/agentic-rag-demo.git
+cd agentic-rag-demo
 python -m venv .venv
+# macOS / Linux:
 source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 cp .env.example .env
-python -m streamlit run app.py
+python -m streamlit run xili_app.py
 ```
 
-默认可在 `.env` 中填写腾讯 MaaS 的 API 密钥和地址，模型默认 `hy3`。多服务部署时，复制 `model_services.example.json` 为部署者自己的配置文件，并将 `.env` 中 `MODEL_SERVICES_CONFIG` 指向其绝对路径。每项填写实际服务地址、模型名称、提供方和密钥环境变量名称；密钥只放在环境变量或部署平台的秘密配置中。示例中的两个地址是占位符，必须替换后才能调用。
+在本地 `.env` 中配置以下变量（真实值由部署者保存，不写入 GitHub）：
 
-页面只列出部署配置中的服务，不允许用户上传模型地址。接口需支持 `/chat/completions`、文本消息和 JSON 格式返回；这不代表支持所有主流模型协议。`thinking_disabled` 仅用于支持该参数的服务。程序拒绝 HTTP、地址内账号、查询参数、片段和重定向，也不会在服务失败时自动更换接收方。
+```env
+TENCENT_API_KEY=YOUR_TOKENHUB_KEY
+TENCENT_API_BASE_URL=https://tokenhub.tencentmaas.com/v1
+TENCENT_MODEL=hy4-flash
+TAVILY_API_KEY=YOUR_TAVILY_KEY
+```
 
-上传前页面说明文件先进入应用服务器。未配置服务或未确认当前文档接收方时，文档仍可解析，提问入口保持禁用。确认覆盖当前文档以及用户选定的历史发送范围，不表示已取得企业授权。
+校园输入框内、发送箭头左边可以切换版本。**日常版**使用 DeepSeek Flash（`deepseek-v4.1-flash`），是默认选项；**深思版**使用 Kimi Pro（`kimi-k3.1-pro`）。两个版本共用部署者的腾讯云密钥，账户需有相应模型的调用权限。所选模型负责追问改写、判断证据是否足够、提出补检词和生成带引用的回答；网页结果由 Tavily 提供。切换模型保留聊天记录，仅在发送问题时发起请求。自定义 `MODEL_SERVICES_JSON` 或 `MODEL_SERVICES_CONFIG` 时，菜单仅显示服务列表中已配置的对应版本。
 
-当前文档可以设为“禁止发送给模型服务”。这个限制同时作用于界面和会话模型调用层，阻止回答与追问改写请求；解除禁止后仍需重新确认。用户仍可通过“仅检索原文”使用 BM25 查询候选片段，该入口不调用模型，也不加载向量模型。用户关闭“允许发送历史问答以理解追问”后，后续问题直接作为独立问题检索，应补全主题和条件；页面保留历史记录。改变历史发送范围会撤回旧许可。禁止发送不能撤回之前的请求，也不阻止文件上传到应用服务器。限制保存在当前会话，不能代替企业文档分级或账号权限策略。
+未配置模型时仍可浏览校园指南和本地关键词检索；未配置 Tavily 时只做内部检索。模型和搜索服务使用各自的密钥，二者通过程序独立调用。其他兼容模型服务的配置可参考 [model_services.example.json](model_services.example.json) 与 [DeepSeek 接入说明](docs/deepseek-setup.md)。
 
-改良的需求、取舍和验收标准见 [数据发送控制说明](docs/data-controls.md)。
+**云端部署**：Streamlit Community Cloud 选择 `zhaoqda/agentic-rag-demo`、`xili-campus` 分支和 `xili_app.py` 主文件，使用 Python 3.13，在 Secrets 内设置上述环境变量。更新分支后由平台部署。线上应用：[xili-xiaolingtong.streamlit.app](https://xili-xiaolingtong.streamlit.app/)。
 
-调用追溯仅保存于浏览器对应的服务器会话内存，可导出 JSON，记录应用生成的调用 UUID、UTC 时间、部署者声明的提供方、地址、模型、文档摘要标识、片段摘要标识、调用阶段与成功/错误状态。这里的摘要标识是 SHA-256，不是正文摘要；哈希也不是匿名化保证。提供方身份与返回内容未经过独立认证。调用 UUID 用于关联应用内记录，不是服务商请求编号。
-
-没有持久化或不可篡改日志，刷新可能丢失；清空调用元数据后，问答里的编号仍保留但无法在页面找到对应记录。调用记录本身也可能揭示使用时间、内部服务地址和文档指纹，请按内部数据规则保存。问答 Markdown 另外包含问题、回答与来源正文。CLI 的 `call_llm` 保留腾讯环境配置的显式调用方式；在线开发评测改为必须指定批准服务并显式允许发送，不继承浏览器会话内的文档禁止状态。调用元数据额外记录每次请求耗时，以及服务实际返回的非负整数 Token 用量；未返回时不估算。
-
-## 测试与开发评测
+## 9. 测试、评测与可核查的结果
 
 ```bash
-# 自动测试，不调用付费 API
+# 所有离线单元测试（模拟模型/搜索响应，不消耗付费 API）
 python -m unittest discover -v
 
-# 默认只评估检索，不调用回答服务
-python evaluation/run.py --mode keyword --output evaluation/keyword-retrieval.json
-
-# 指定服务并明确允许发送，才运行在线回答评测（会产生 API 费用）
-# tencent 是默认服务 ID；自定义部署时使用服务清单中的 ID
-python evaluation/run.py --mode semantic --answers --service tencent --allow-model-send --output evaluation/new-service-answers.json --markdown-output evaluation/new-service-answers.md
+# 本次校园版关键回归
+python -m unittest test_agentic_rag test_campus_guide_v25 test_campus_skill test_campus_mcp test_campus_language test_web_search -v
 ```
 
-新评测报告同时记录服务与模型、数据集指纹、逐题调用编号、引用核验状态、服务错误、耗时及 Token 统计覆盖范围。可读报告只列统计与逐题状态；JSON 另含评测问题、回答和调用元数据，分享前应检查内部服务地址。不同模型比较需固定同一数据集、检索方式和代码版本，多次重复并人工复核。
+截至 2026-12-03，校园版最近一次开发环境完整测试 **135 项通过**。GitHub Actions 配置为推送/PR 后安装依赖、运行测试并检查语法。测试覆盖固定检索、补检预算、引用验证、模型失败、MCP 握手与只读工具、双语查询、联网调用分支、请求预览及新知识库的完整条目召回。
 
-开发集包含 14 道有答案题、4 道资料缺失题和 2 道资料冲突题。最终一次运行中，14 道题给出回答，6 道返回资料不足；单题耗时中位数约 1.8 秒。程序只检查预设状态和事实字符串，问题也参与过调试，所以 **20/20 不代表产品准确率**。完整迭代记录见 [evaluation/README.md](evaluation/README.md)。
+| 真实联调 | 已观察到的结果 |
+| --- | --- |
+| 模型 + Tavily | 线上实测 Agent 自主调用网络工具，并返回带网页来源的答案 |
+| 中英文切换 | 线上实测英文 Longgang library 问题生成英文答案和来源 |
+| v2.5 健身房回归 | 同一问题从旧版截图的 72.6 秒变为新版单次线上实测 6.2 秒；检索内置条目完成，未触发联网 |
+| MCP | stdio 客户端测试工具发现、按词查询、按编号读取，及最新条目的同源检索 |
 
-另外有一组 6 题的小范围检索对照：关键词检索让正确段落在 2/6 的问题中排第一、2/6 进入前三；语义检索为 4/6 排第一、6/6 进入前三。短文档和小样本只能帮助定位检索差异，不能代表长文档效果。
+历史通用 RAG 原型的合成评测、对照命令及记录见 [evaluation/README.md](evaluation/README.md)。这些开发集检查不等同于真实用户总体准确率。校园版仍需独立采样和人工复核，包括同义词、复合问题、缺失信息、冲突、两种语言与不同模型延迟。
 
-GitHub Actions 会在推送和 Pull Request 时安装依赖、运行全部测试并检查 Python 语法，不配置 API 密钥，也不调用在线回答服务。
+## 10. 队友维护指南与展示后深化
 
-## 新增验证材料
+- **内容维护**：将居民提供的信息录入采集模板，核实后通过独立条目更新 HTML；保持唯一 ID 和日期，保留限制条件。
+- **需求维护**：在小组沟通中记录症状、原始问题、预期结果及截图。开发时让 Coding Agent 先复现，再修改最相关模块。
+- **代码协作**：以 `xili-campus` 为线上当前分支。提交前跑相关测试，保留简洁 commit message，不提交真实密钥。
+- **后续评测**：建设独立的校园测试集，记录检索召回、回答完整性、引用正确性、拒答和响应耗时。
+- **后续产品化**：持续更新资料与冲突版本、评估权限保护、会话持久化、访问限流及费用监控。
 
-- [20 题合成挑战集](evaluation/challenge_cases.json)：覆盖条件例外、审批边界、冲突、跨段证据与干扰指令。初建时未据此调整问答算法；目前已用于长文证据与条件核对开发，不能称盲测或真实用户基准。
-- [DeepSeek 接入与对照步骤](docs/deepseek-setup.md)：保留现有混元服务，增加第二服务；已完成 2026-10-07 单次在线联调；配置不代表企业批准服务。
-- [人工复核表](evaluation/challenge-human-review.md)：补充字符串检查无法判断的条件遗漏和错误解释。
-- [3—5 人任务测试方案](docs/user-study.md)：数据去向、发送限制、原文查询、服务切换与历史控制；尚未招募或采集用户反馈。
+当前为学生项目与课程演示原型。住户知识有时效和覆盖边界，联网摘要也需要核实；程序的引用校验确保编号和摘句形式可追溯。对未核实事项，尤其是正式规定与服务时间，仍应参考实际官方通知。公开部署下调用会消耗部署者额度；项目暂无账号系统、跨设备历史同步或服务级限流。请勿在问题中输入私人信息。
 
-## 快速体验
+### 历史资料与素材
 
-打开内置的虚构员工手册后，可以先提问“正式员工每年有几天年假”，再追问“那试用期员工呢”，最后询问文档没有写到的午餐政策。这组问题依次覆盖原文定位、多轮追问和资料不足处理。切到「Agentic RAG」再问“申请应急借机需要什么条件，交什么材料，找谁审批，中途想多借两天怎么办”，展开的「检索过程」可以看到证据判断和补检轨迹；用「固定检索」问同一题即可对照。
-
-## 当前边界
-
-- 会话记录和文档索引保存在当前会话内存中，刷新、断开或服务重启后可能丢失；目前没有账号与跨设备同步。
-- 扫描图片 PDF 没有 OCR；复杂 PDF 的多栏和表格阅读顺序可能不准确。
-- Word 当前读取正文段落和顶层表格，不包含页眉、页脚、批注和文本框。
-- 语义模型首次下载体积较大，仓库不提交 `.model_cache/`。
-- 服务选择和确认用于控制本应用的发送行为，不证明服务商安全，也不能凭调用记录判定泄漏责任；没有用户登录、管理员权限校验、文档分级或脱敏。
-- 上生产前还需要独立长文档评测、权限隔离、持久化、限流、监控和数据保留策略。
-
-## 代码结构
-
-- `documents.py`：文件读取、原文位置和分块。
-- `retrieval.py`：BM25 关键词检索。
-- `vector_retrieval.py`：本地向量模型与 Chroma 索引。
-- `model_services.py`：部署服务配置、发送许可、统一请求与会话调用元数据。
-- `rag_core.py`：追问补全、检索和固定流程的回答生成。
-- `agentic_rag.py`：证据覆盖判断、有界补检和候选池合并。
-- `grounding.py`：结构化输出与原文摘句检查。
-- `answer_checks.py`：拒答指引与可选条件模型核对。
-- `send_preview.py`：逐次确认与会话内请求结果复用。
-- `conversation.py`：文档会话、结果保存和导出。
-- `app.py`：Streamlit 界面与会话状态。
-- `evaluation/`：20 道开发题、运行程序和历史结果。
-
-### 双模型联调与错误反馈（2026-10-07）
-
-相同的 20 道虚构挑战题单次运行，混元预设检查通过 19/20，DeepSeek 17/20，两组各 22 次调用均返回有效正文。分数不是产品准确率；复核发现审批条件遗漏和长文跨段检索不足。见[对照报告](evaluation/model-comparison-2026-10-07.md)和[复核记录](evaluation/model-review-2026-10-07.md)。
-
-模型调用失败显示对应的本地处理提示，覆盖密钥、计费、权限、限流、网络和返回异常。元数据仅记录错误类别与 HTTP 状态，不展示服务错误正文，不自动重试或切换模型。
-
-### 条件完整性回归（2026-10-07）
-
-回答生成增加与用户操作相关的审批、资格、期限和限制提示，并区分无法承诺个人结果与可以解释原文规则。新增 8 道虚构回归题，单次混元检查通过 8/8，DeepSeek 7/8；DeepSeek 延期追问仍遗漏批准条件。引用核验不能保证条件完整性。见[迭代与复核记录](evaluation/conditions-review-2026-10-07.md)及[同版双模型报告](evaluation/conditions-comparison-2026-10-07.md)。没有修改检索与引用验证。
-
-### 信任流程与重复验证（2026-10-07）
-
-已补充有限证据范围、可选条件核对、拒答指引和逐次发送预览。四道已知回归题各服务三轮，混元完成 12/12 题次，DeepSeek 完成 8/12，另四次因条件遗漏被拦截；各 33 次调用正常返回。不是独立正确率或真实用户结果。见[产品取舍与边界](docs/trust-workflow.md)、[修正后重复汇总](evaluation/trust-repeated-corrected-2026-10-07/reporting-corrected/summary.md)。真实用户测试仅准备了方案与空白记录，尚未执行。
-
-## 试用部署说明
-
-2026-10-18 版本用于功能演示与受邀试用，尚无真实用户效果数据。建议使用虚构样例或公开文档，不要上传企业内部材料或个人敏感信息。
-
-Streamlit Community Cloud 使用 `app.py`，建议 Python 3.13。单服务可在 Settings → Secrets 设置根级的 `TENCENT_API_KEY`、`TENCENT_API_BASE_URL` 和 `TENCENT_MODEL`；多服务可把批准清单 JSON 数组写成 `MODEL_SERVICES_JSON` 字符串，并分别设置清单引用的密钥变量。内联配置优先于 `MODEL_SERVICES_CONFIG` 本机路径，配置无效时停止加载，不回退到其他服务。清单格式见 `model_services.example.json`，示例地址必须替换。
-
-不要提交真实密钥、`.env`、`model_services.json` 或 `.streamlit/secrets.toml`。首次语义检索会下载本地向量模型，启动慢时可先体验 BM25。会话隔离不等于企业权限管理，公开访问前应设置服务商预算与告警；本项目尚未提供账号或服务级费用上限。
+- [早期通用文档问答 README（固定检索、开发评测、数据控制）](https://github.com/zhaoqda/agentic-rag-demo/blob/46e1489386a9cd73bc1563b9fb73cb60eb8b3932/README.md)
+- [课程原型的展示目标与验收](docs/course-project.md)、[数据发送控制](docs/data-controls.md)、[信任流程](docs/trust-workflow.md)、[评测历史](evaluation/README.md)
+- 校徽及校名组合图取自[香港中文大学（深圳）官网](https://www.cuhk.edu.cn/sites/default/files/zh-hans_logo.png)，用于学生项目校园识别。标题字体采用 Noto Serif SC 子集，授权见 [OFL](assets/campus-title-OFL.txt)。
