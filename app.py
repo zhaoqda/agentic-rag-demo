@@ -41,6 +41,13 @@ if campus_guide:
         "并列地点可用地点名作标签。使用回答语言，英文例如 Hours: 或 Cost: 。"
         "标签与正文用纯文本，不加 Markdown 标题、编号或列表符号。"
     )
+    if english:
+        answer_guidance += (
+            "\nUse Building + number for building names in English. Preserve letter suffixes. "
+            "For a list of facilities, include relevant resident reports alongside official listings, "
+            "clearly distinguishing them. Group related locations from the same source when possible. "
+            "Only attribute official hours to the buildings covered by that schedule.\n"
+        )
     title_font = base64.b64encode((ROOT / "assets/campus-title.ttf").read_bytes()).decode("ascii")
     radio = base64.b64encode((ROOT / "assets/xili-radio.svg").read_bytes()).decode("ascii")
     radio_url = f"data:image/svg+xml;base64,{radio}"

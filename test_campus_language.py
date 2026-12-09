@@ -10,6 +10,24 @@ from test_model_services import response
 
 
 class CampusLanguageTests(unittest.TestCase):
+    def test_building_labels_follow_the_cited_number(self):
+        from documents import SourceChunk
+        from grounding import validate_answer
+
+        quote = "自习室位于 6 栋一楼。"
+        source = SourceChunk(quote, "guide.html")
+        for label in ("六栋", "6 栋", "Building 6号栋", "十六栋", "7 栋"):
+            with self.subTest(label=label):
+                raw = json.dumps({"answerable": True, "claims": [
+                    {"text": f"Study room in {label}.", "source_id": 1, "quote": quote}
+                ]})
+                result = validate_answer(raw, [source], "Where can I study?", citation_language="en")
+                if label in ("十六栋", "7 栋"):
+                    self.assertEqual(result.reason_code, "answer_language")
+                else:
+                    self.assertEqual(result.answer, "Study room in Building 6. [Source 1]")
+                    self.assertEqual(result.sources[0].text, quote)
+
     def test_english_claims_retry_once_and_keep_original_quotes(self):
         from campus_knowledge import GUIDE_PATH
         from documents import read_document
