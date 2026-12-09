@@ -203,7 +203,8 @@ def answer_document(document: Document, query: str, retriever=None, history=(), 
         answer_guidance += (
             "\nIMPORTANT: Write every claim's text in natural English, regardless of the language of the question "
             "or evidence. Keep quote verbatim in the original source language for verification. "
-            "Preserve official Chinese names in parentheses when useful.\n"
+            "Use English or romanized names for places and English headings. "
+            "Keep Chinese characters out of claim text, including parentheses.\n"
         )
         evidence_guidance += "\nThe campus knowledge base is Chinese. Use Chinese terms for local supplementary retrieval.\n"
         if re.search(r"[A-Za-z]", retrieval_query) and not re.search(r"[\u3400-\u9fff]", retrieval_query):
@@ -291,8 +292,16 @@ conflicting_sources（规则冲突）、insufficient_evidence（候选证据不�
               if combined_raw else None)
     if result is None or result.status != "answered":
         report("正在根据候选原文生成回答…")
-        raw = caller(prompt, "answer", chunk_ids)
-        result = explain_refusal(raw, validate_answer(raw, sources, retrieval_query, citation_language=answer_language))
+        # A combined answer in the wrong language already counts as the first attempt.
+        retry_language = result is not None and result.reason_code == "answer_language"
+        while True:
+            if retry_language:
+                prompt += "\nRewrite all claim text in English only. Copy each quote in its original language."
+            raw = caller(prompt, "answer", chunk_ids)
+            result = explain_refusal(raw, validate_answer(raw, sources, retrieval_query, citation_language=answer_language))
+            if retry_language or result.reason_code != "answer_language":
+                break
+            retry_language = True
     report("正在检查来源编号和原文摘句…")
     if review_conditions and result.status == "answered":
         report("正在核对与本问题相关的办理条件…")

@@ -65,6 +65,10 @@ def validate_answer(raw, sources, retrieval_query, *, citation_language="zh"):
             text, quote, number = claim.get("text"), claim.get("quote"), claim.get("source_id")
             if not isinstance(text, str) or not text.strip() or len(text) > 1000:
                 return reject()
+            if citation_language == "en" and re.search(r"[\u3400-\u9fff\uf900-\ufaff]", text):
+                return AnswerResult("The response was not in English.", "unverified",
+                                    retrieval_query=retrieval_query, candidates=tuple(sources),
+                                    reason_code="answer_language")
             if type(number) is not int or not 1 <= number <= len(sources):
                 return reject()
             if not isinstance(quote, str):

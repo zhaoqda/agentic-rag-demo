@@ -500,6 +500,8 @@ for number, turn in enumerate(conversation.turns, 1):
                 "unverified": "The answer could not pass the evidence and citation checks.",
                 "error": "The answer service is temporarily unavailable. Please try again.",
             }.get(result.status, result.answer)
+            if result.reason_code == "answer_language":
+                displayed_answer = "We couldn't generate an English answer. Please try again."
             displayed_next_step = "Try a more specific question or check the source excerpts." if result.next_step else ""
         if result.status == "answered":
             if campus_guide:

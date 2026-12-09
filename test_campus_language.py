@@ -10,6 +10,40 @@ from test_model_services import response
 
 
 class CampusLanguageTests(unittest.TestCase):
+    def test_english_claims_retry_once_and_keep_original_quotes(self):
+        from campus_knowledge import GUIDE_PATH
+        from documents import read_document
+        from rag_core import answer_document
+
+        doc = read_document(GUIDE_PATH.read_bytes(), GUIDE_PATH.name)
+        quote = "港中大（深圳）大学图书馆位于龙岗区龙翔大道2001号。"
+
+        def draft(text):
+            return json.dumps({"action": "answer", "answerable": True, "claims": [
+                {"text": text, "source_id": 1, "quote": quote}
+            ]})
+
+        for fast in (True, False):
+            for final_text, status in [("The library is in Longgang.", "answered"),
+                                       ("图书馆位于龙岗。", "unverified")]:
+                with self.subTest(fast=fast, status=status):
+                    calls = []
+                    replies = iter([draft("Location: 龙岗"), draft(final_text)])
+
+                    def model(prompt, phase, chunks):
+                        calls.append(phase)
+                        return next(replies)
+
+                    result = answer_document(doc, "龙岗图书馆在哪里？", model_call=model,
+                                             answer_language="en", fast_answer=fast, agentic=fast)
+                    self.assertEqual(calls, ["assess_evidence" if fast else "answer", "answer"])
+                    self.assertEqual(result.status, status)
+                    self.assertNotIn("龙岗", result.answer)
+                    if status == "answered":
+                        self.assertIn(quote, result.sources[0].text)
+                    else:
+                        self.assertEqual(result.reason_code, "answer_language")
+
     def test_switch_language_searches_chinese_sources_and_preserves_history(self):
         quote = "港中大（深圳）大学图书馆位于龙岗区龙翔大道2001号。"
         answer = json.dumps({"answerable": True, "claims": [
