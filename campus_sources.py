@@ -11,6 +11,9 @@ import re
 from campus_knowledge import GUIDE_PATH, parse_guide
 from documents import read_document
 
+SOURCE_VIEW_VERSION = 2
+
+
 KINDS = {
     "official": ("官方附件", "Official notice"),
     "resident": ("住户记录", "Resident report"),

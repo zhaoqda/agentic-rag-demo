@@ -8,6 +8,9 @@ from rag_core import retrieve_document, source_fingerprints
 from web_search import search_web
 
 
+SOURCE_VIEW_VERSION = 2
+
+
 def compare(checks, english, tr):
     for check in checks:
         st.markdown(f"**{check.field if english else check.zh}**")
