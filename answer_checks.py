@@ -25,7 +25,7 @@ def explain_refusal(raw, result):
     return replace(result, answer='模型判断：' + explanation, reason_code=code, next_step=action)
 
 
-def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_language="zh"):
+def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_language="zh", strict=False):
     prompt = '''检查文档回答是否遗漏影响用户行动的条件，或与原文矛盾。只能依据提供的候选原文。
 逐条核对 claims 的 text、source_id、quote 是否语义一致；quote 必须直接支撑完整结论。
 核对所问校区、楼栋、时间、地点、价格、适用对象、来源类别、日期、否定和不确定性。
@@ -38,10 +38,15 @@ def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_la
 否则返回 {"complete":false,"issues":[{"source_id":1,"quote":"连续原文摘句","reason":"遗漏或矛盾说明"}]}。
 最多六项；每项摘句必须真实存在，至少六个非空白字符。不要生成新的答案或推测缺失规则。
 '''
+    if strict:
+        prompt = prompt.replace('{"complete":true,"issues":[]}',
+            '{"complete":true,"issues":[],"verified":[{"claim_id":1,"source_id":1}]}')
+        prompt += ("通过时必须按 claims 原顺序逐项返回 verified，包含每一项的 claim_id 和对应原始 source_id。"
+                   "示例只展示一项，按实际数量和编号填写。无法确认时不得通过。\n")
     if answer_language == 'en':
         prompt += 'Write each issue reason in English; keep the quote in its original language.\n'
-    claims = [{"text": c.text, "source_id": c.source_id, "quote": c.quote}
-              for c in getattr(result, "claim_evidence", ())]
+    claims = [{"claim_id": i, "text": c.text, "source_id": c.source_id, "quote": c.quote}
+              for i, c in enumerate(getattr(result, "claim_evidence", ()), 1)]
     prompt += json.dumps({'claims': claims, 'question': query, 'answer': re.sub(r'\[(?:来源|Source\s*)\d+\]', '', result.answer),
         'sources': [{'source_id': i, 'label': s.label, 'text': s.text}
                     for i, s in enumerate(sources, 1)]}, ensure_ascii=False)
@@ -54,6 +59,16 @@ def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_la
         if value['complete']:
             if issues:
                 raise ValueError()
+            if strict:
+                verified = value.get('verified')
+                if not claims or not isinstance(verified, list) or len(verified) != len(claims):
+                    raise ValueError()
+                for entry, claim in zip(verified, claims):
+                    if not isinstance(entry, dict) or any(
+                        type(entry.get(k)) is not int or entry[k] != claim[k]
+                        for k in ('claim_id', 'source_id')
+                    ):
+                        raise ValueError()
             return replace(result, review_status='passed')
         if not 1 <= len(issues) <= 6:
             raise ValueError()

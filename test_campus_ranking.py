@@ -50,3 +50,12 @@ class RankingTests(unittest.TestCase):
         self.assertEqual(facets("西丽和龙岗之间的校车怎么坐"), [])
         self.assertEqual(facets("3栋和7B健身房"), [])
         self.assertEqual(facets("gym, laundry and library"), ["gym", "laundry", "library"])
+
+    def test_hybrid_with_real_chroma_and_controlled_embeddings(self):
+        from vector_retrieval import VectorRetriever
+        index = VectorRetriever(lambda texts: [[1., 0.] if t in ("exercise", "gym") else [0., 1.]
+                                               for t in texts])
+        self.addCleanup(index.clear)
+        hybrid = HybridCampusRetriever(index)
+        self.assertEqual(hybrid.search(["canteen", "gym"], "exercise", 1)[0][0], "gym")
+        self.assertFalse(hybrid.degraded)

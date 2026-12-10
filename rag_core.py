@@ -308,7 +308,7 @@ conflicting_sources（规则冲突）、insufficient_evidence（候选证据不�
     report("正在检查来源编号和原文摘句…")
     if review_conditions and result.status == "answered":
         report("正在核对与本问题相关的办理条件…")
-        result = check_conditions(result, sources, retrieval_query, caller, chunk_ids, answer_language=answer_language)
+        result = check_conditions(result, sources, retrieval_query, caller, chunk_ids, answer_language=answer_language, strict=strict_grounding)
         if strict_grounding and result.review_status == "flagged":
             # One bounded correction, using exactly the same retrieved evidence. Never release
             # the corrected draft unless it passes the local checks AND a fresh model review.
@@ -320,7 +320,7 @@ conflicting_sources（规则冲突）、insufficient_evidence（候选证据不�
                                        strict_grounding=True)
             if repaired.status == "answered":
                 result = check_conditions(repaired, sources, retrieval_query, caller, chunk_ids,
-                                          answer_language=answer_language)
+                                          answer_language=answer_language, strict=True)
     return replace(result, retrieval_steps=steps, retrieved_sources=tuple(sources))
 
 

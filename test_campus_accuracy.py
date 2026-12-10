@@ -65,7 +65,7 @@ class AccuracyTests(unittest.TestCase):
         q = "西丽健身房官方时间"
         wrong = draft("住户记录：3栋10:00开放。")
         corrected = draft("官方通知：3栋10:00开放。")
-        call = Mock(side_effect=[wrong, flag(), corrected, '{"complete":true,"issues":[]}'])
+        call = Mock(side_effect=[wrong, flag(), corrected, '{"complete":true,"issues":[],"verified":[{"claim_id":1,"source_id":1}]}'])
         result = answer_document(text_document(QUOTE), q, model_call=call,
                                  strict_grounding=True, review_conditions=True)
         self.assertEqual(result.status, "answered")
@@ -76,6 +76,15 @@ class AccuracyTests(unittest.TestCase):
         self.assertIn('"source_id": 1', call.call_args_list[1].args[0])
         self.assertEqual([c.args[1] for c in call.call_args_list],
                          ["answer", "review", "answer", "review"])
+
+    def test_blanket_pass_or_wrong_citation_cannot_release_claims(self):
+        for checked in ([], [{"claim_id": 1, "source_id": 2}], [{"claim_id": True, "source_id": 1}]):
+            call = Mock(side_effect=[draft("3栋10:00开放。"), json.dumps(
+                {"complete": True, "issues": [], "verified": checked})])
+            result = answer_document(text_document(QUOTE), "3栋健身房", model_call=call,
+                                     strict_grounding=True, review_conditions=True)
+            self.assertEqual(result.reason_code, "review_invalid")
+            self.assertEqual(result.status, "unverified")
 
     def test_failed_second_review_never_returns_draft(self):
         wrong = draft("学校确认3栋24小时开放。")
@@ -89,7 +98,7 @@ class AccuracyTests(unittest.TestCase):
 
     def test_bad_combined_answer_is_regenerated_then_reviewed(self):
         call = Mock(side_effect=[draft("3栋22:30开放。", combined=True),
-                                 draft("3栋19:00开放。"), '{"complete":true,"issues":[]}'])
+                                 draft("3栋19:00开放。"), '{"complete":true,"issues":[],"verified":[{"claim_id":1,"source_id":1}]}'])
         result = answer_document(text_document(QUOTE), "3栋健身房", model_call=call, agentic=True,
                                  strict_grounding=True, fast_answer=True, answer_guidance="校园规则",
                                  review_conditions=True)

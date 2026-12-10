@@ -74,7 +74,7 @@ class CampusLanguageTests(unittest.TestCase):
             response('{"query":"龙岗图书馆在哪里？"}'),
             response('{"action":"answer"}'),
             response(answer),
-            response('{"complete":true,"issues":[]}'),
+            response('{"complete":true,"issues":[],"verified":[{"claim_id":1,"source_id":1}]}'),
         ]) as post:
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
             next(b for b in app.button if b.label == "EN").click().run()
