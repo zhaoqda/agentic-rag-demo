@@ -250,11 +250,11 @@ with (settings_area if campus_guide else st.sidebar):
         use_demo = st.toggle("使用内置示例", help="虚构员工手册，可体验直接提问、追问和资料不足提示。")
         uploaded = st.file_uploader("选择文档", type=["pdf", "docx", "txt"], disabled=use_demo,
                                     help="支持文字版 PDF、Word 和 UTF-8 TXT，最大 20 MB。")
-    mode = st.radio(tr("检索方式", "Retrieval method"), ["关键词检索", "语义检索"], key="retrieval_mode",
-                    format_func=lambda value: tr(value, {"关键词检索": "Keyword search", "语义检索": "Semantic search"}[value]),
+    mode = st.radio(tr("检索方式", "Retrieval method"), ["关键词检索", "混合检索" if campus_guide else "语义检索"], key="retrieval_mode",
+                    format_func=lambda value: tr(value, {"关键词检索": "Keyword search", "语义检索": "Semantic search", "混合检索": "Hybrid search"}[value]),
                     help=tr("关键词适合原文中的具体词语；语义检索更适合换一种说法的问题。", "Keyword search finds matching terms; semantic search handles paraphrases."))
-    if mode == "语义检索":
-        st.caption(tr("首次启用需要加载中文模型，可能比后续提问更慢。", "The first semantic search may take longer while the model loads."))
+    if mode != "关键词检索":
+        st.caption(tr("首次使用需下载本地向量模型。混合模式同时检索关键词，向量不可用时回退到关键词。", "First use downloads a local model. Hybrid mode falls back to keywords if vectors are unavailable."))
     st.divider()
     st.caption(tr("问答与调用元数据仅保存在当前会话。调用记录不含文档正文、问题、回答或密钥，刷新可能丢失。", "Chat and call metadata are stored for this session only. Refreshing may clear them."))
 with st.sidebar.expander(tr("会话管理", "Conversation")):
@@ -495,12 +495,19 @@ if (question and not chat_disabled) or resume:
     with st.status(tr("正在查找资料…", "Finding information…") if campus_guide else "正在处理问题…", expanded=not campus_guide) as progress:
         try:
             retriever = None
-            if mode == "语义检索":
-                from vector_retrieval import VectorRetriever
-                if "vector_retriever" not in st.session_state:
-                    st.write(tr("正在加载语义检索模型…", "Loading the search model…"))
-                    st.session_state.vector_retriever = VectorRetriever(load_embedding_model())
-                retriever = st.session_state.vector_retriever
+            if mode != "关键词检索":
+                try:
+                    from vector_retrieval import VectorRetriever
+                    if "vector_retriever" not in st.session_state:
+                        st.write(tr("正在加载语义检索模型…", "Loading the search model…"))
+                        st.session_state.vector_retriever = VectorRetriever(load_embedding_model())
+                    retriever = st.session_state.vector_retriever
+                except Exception:
+                    if mode != "混合检索":
+                        raise
+                if mode == "混合检索":
+                    from campus_ranking import HybridCampusRetriever
+                    retriever = HybridCampusRetriever(retriever)
             sender = lambda prompt, phase, chunks: model_session.call(service, conversation.document_key, prompt, phase, chunks)
             caller = (lambda prompt, phase, chunks: flow.call(prompt, phase, chunks, sender)) if flow else sender
             web_caller = None
@@ -530,6 +537,8 @@ if (question and not chat_disabled) or resume:
     if paused:
         st.rerun()
     turn_mode = f"{mode} · Agentic RAG" if agentic else mode
+    if getattr(retriever, "degraded", False):
+        turn_mode = "关键词回退 / Keyword fallback"
     matched_checks = ()
     if campus_guide:
         linked = {location for source in (result.sources or result.candidates[:1]) for location in source.locations}
@@ -544,6 +553,8 @@ for number, turn in enumerate(conversation.turns, 1):
         st.write(turn.question)
     with st.chat_message("assistant"):
         result = turn.result
+        if turn.mode.startswith("关键词回退"):
+            st.caption(tr("向量检索不可用，已使用关键词检索。", "Vector search unavailable. Used keywords."))
         displayed_answer = result.answer
         displayed_next_step = result.next_step
         if english and result.status != "answered":

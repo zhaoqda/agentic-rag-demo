@@ -69,6 +69,11 @@ def load_entries():
 
 
 def rank_campus_texts(texts, query, limit):
+    from campus_ranking import rank_entries
+    return rank_entries(texts, query, limit)
+
+
+def lexical_rank(texts, query, limit):
     """Rank complete campus entries, favoring their title and common question patterns."""
     from retrieval import simple_retrieve
 
