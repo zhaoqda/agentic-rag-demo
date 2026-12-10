@@ -74,6 +74,7 @@ class CampusLanguageTests(unittest.TestCase):
             response('{"query":"龙岗图书馆在哪里？"}'),
             response('{"action":"answer"}'),
             response(answer),
+            response('{"complete":true,"issues":[]}'),
         ]) as post:
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
             next(b for b in app.button if b.label == "EN").click().run()
@@ -90,7 +91,7 @@ class CampusLanguageTests(unittest.TestCase):
             self.assertIn("[Source 1]", turn.result.answer)
             self.assertIn(quote, turn.result.sources[0].text)
             self.assertEqual([r["phase"] for r in app.session_state.model_session.records],
-                             ["translate_query", "assess_evidence", "answer"])
+                             ["translate_query", "assess_evidence", "answer", "review"])
             next(b for b in app.button if b.label == "中文").click().run()
             self.assertFalse(app.exception)
             self.assertTrue(any(b.label == "EN" for b in app.button))

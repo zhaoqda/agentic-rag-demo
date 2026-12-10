@@ -150,7 +150,8 @@ def render_campus_answer(result):
     st.html(f'<div class="campus-answer">{lead}{detail_list}</div>')
 
 
-def render_campus_source_list(sources):
+def render_campus_source_list(result):
+    sources = result.sources
     from campus_knowledge import campus_source_details
 
     with st.expander(tr(f"参考来源 · {len(sources)}", f"Sources · {len(sources)}")):
@@ -169,6 +170,16 @@ def render_campus_source_list(sources):
                 if date and date not in origin:
                     metadata.append(f"{tr('核对日期', 'Verified')} {date}")
                 st.caption(" · ".join(item for item in metadata if item))
+            candidates = getattr(result, "retrieved_sources", ()) or sources
+            quotes = list(dict.fromkeys(
+                claim.quote for claim in getattr(result, "claim_evidence", ())
+                if 1 <= claim.source_id <= len(candidates) and candidates[claim.source_id - 1] == source
+            ))
+            if quotes:
+                st.caption(tr("本次回答实际引用的摘句", "Excerpts cited in this answer"))
+                for quote in quotes:
+                    st.text(quote)
+                st.caption(tr("完整条目", "Full entry"))
             st.text(source.text)
 
 
@@ -367,14 +378,14 @@ with (settings_area if campus_guide else st.sidebar):
         elif web_enabled and agentic:
             st.caption(tr("每轮最多一次联网查询；答案将区分校园资料和网络摘要。", "Up to one web search per question. Answers distinguish campus sources from web excerpts."))
         web_enabled = web_enabled and agentic and search_configured
-    expand_evidence = st.checkbox(tr("补充长文证据（最多 6 处）", "Expand evidence (up to six excerpts)"), value=not campus_guide, key="expand_evidence",
+    expand_evidence = st.checkbox(tr("补充长文证据（最多 6 处）", "Expand evidence (up to six excerpts)"), value=campus_guide, key="expand_evidence",
         help=tr("原模式取前三片段；补充模式最多六处，会增加发送文字量，仍不保证覆盖全部证据。", "Use up to six excerpts instead of three."))
-    review_conditions = st.checkbox(tr("回答后核对关键条件", "Review key conditions after answering"), value=False, key="review_conditions",
+    review_conditions = st.checkbox(tr("回答后核对事实和条件", "Verify facts and conditions after answering") if campus_guide else "回答后核对关键条件", value=campus_guide, key="review_conditions",
         help=tr("已回答问题增加一次同服务模型核对，增加费用和耗时；核对模型仍可能漏判或误报。", "An additional model review may take longer and use more tokens."))
     preview_enabled = st.checkbox(tr("每次发送前查看内容", "Preview each outgoing request"), value=False, key="preview_enabled",
         help=tr("在追问改写、证据判断、回答生成和条件核对前分别查看完整发送文本。取消后无法撤回已完成的请求。", "Preview each model or web search request before sending."))
     if review_conditions:
-        st.caption(tr("核对会发送本轮候选原文、问题与生成的回答；发现问题时先显示原文，不自动修补答案。", "Review sends the question, excerpts and answer to the selected model."))
+        st.caption(tr("校区模式逐条复核引用、校区和冲突。必要时再修正一次并重新复核，会增加耗时和费用。", "Campus mode reviews claims and citations. One correction and a fresh review may add time and cost."))
 
 configured = bool(service and service.configured)
 approved = bool(service and model_session.allowed(service, conversation.document_key))
@@ -503,7 +514,7 @@ if (question and not chat_disabled) or resume:
                                      model_call=caller, source_limit=6 if expand_evidence else 3,
                                      review_conditions=review_conditions, agentic=agentic, web_search=web_caller,
                                      **({"answer_guidance": answer_guidance,
-                                         "evidence_guidance": evidence_guidance, "answer_language": "en" if english else "zh", "fast_answer": True} if campus_guide else {}))
+                                         "evidence_guidance": evidence_guidance, "answer_language": "en" if english else "zh", "fast_answer": True, "strict_grounding": True} if campus_guide else {}))
         except PreviewRequired:
             paused = True
         except Exception as exc:
@@ -561,7 +572,7 @@ for number, turn in enumerate(conversation.turns, 1):
         if displayed_next_step:
             st.caption(tr("下一步：", "Next: ") + displayed_next_step)
         if result.review_status == "passed":
-            st.caption(tr("条件模型核对通过；这是模型判断，仍请结合原文确认。", "Model review passed; verify important conditions against the original source."))
+            st.caption(tr("事实与条件复核通过；这是模型判断，重要信息仍请结合原文确认。", "Claim and condition review passed; check the original source for important facts."))
         if result.review_notes:
             with st.expander(tr("条件核对发现", "Review findings")):
                 for note in result.review_notes:
@@ -578,7 +589,7 @@ for number, turn in enumerate(conversation.turns, 1):
             with st.expander(heading):
                 compare(turn.checks, english, tr)
         if campus_guide and result.sources:
-            render_campus_source_list(result.sources)
+            render_campus_source_list(result)
         if result.retrieval_steps:
             decisions = {"answer": tr("进入回答核验", "Generate and verify answer"),
                          "search": tr("继续补检", "Search again"), "stop": tr("停止并提示资料不足", "Insufficient evidence"),
