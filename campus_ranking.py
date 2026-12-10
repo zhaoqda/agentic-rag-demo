@@ -89,7 +89,46 @@ def candidates(texts, query, depth, hybrid):
     return sorted(scores.items(), key=lambda pair: -pair[1])
 
 
+# Routing vocabulary only. Each facet still searches the entire corpus.
+_TOPICS = (
+    r"健身房?|撸铁|力量训练|\bgym\b|work out",
+    r"打球|球场|篮球|羽毛球|乒乓球|体育馆|basketball|badminton|sports arena",
+    r"自习|图书馆|阅览室|\bstudy\b|library",
+    r"研讨空间|研讨室|discussion room",
+    r"校车|班车|shuttle", r"地铁|metro|subway", r"接驳巴士|接驳车",
+    r"食堂|餐厅|canteen|cafeteria", r"一卡通|校园卡|campus card",
+    r"打印|复印|print(?:ing)?", r"快递|parcel",
+    r"热水|hot water", r"报修|维修|repair", r"洗衣|laundry",
+    r"医务室|clinic", r"医院|hospital", r"心理咨询|counsel[l]?ing",
+)
+
+
+def facets(query):
+    """Keep the full query for qualifiers. Never split destinations or building lists."""
+    matches = [m for pattern in _TOPICS if (m := re.search(pattern, query, re.I))]
+    if len(matches) < 2:
+        return []
+    return [m.group() for m in sorted(matches, key=lambda m: m.start())[:3]]
+
+
 def rank_entries(texts, query, limit, hybrid=None):
     if not texts or not query.strip() or limit <= 0:
         return []
-    return rerank(candidates(texts, query, max(12, limit * 3), hybrid), query)[:limit]
+    depth = max(12, limit * 3)
+    ranked = rerank(candidates(texts, query, depth, hybrid), query)
+    # Reserve up to two slots per detected topic without extra remote/model calls.
+    # Full-query scope applies to each topic. Keep complete entries and deduplicate.
+    selected = {}
+    scores = dict(ranked)
+    pools = []
+    for topic in facets(query):
+        pool = candidates(texts, topic, depth, None)
+        pools.append(rerank(pool, query))
+    for position in range(2 if limit >= 6 else 1):
+        for pool in pools:
+            if len(pool) > position and pool[position][1] >= .5 * pool[0][1]:
+                body = pool[position][0]
+                selected[body] = scores.get(body, 0)
+    for body, score in ranked:
+        selected.setdefault(body, score)
+    return list(selected.items())[:limit]

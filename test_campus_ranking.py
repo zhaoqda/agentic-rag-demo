@@ -35,3 +35,18 @@ class RankingTests(unittest.TestCase):
         result = rerank(rows, "西丽地点", date(2026, 2, 1))
         self.assertEqual([s for s, _ in result], [official, recent, old, remote])
         self.assertEqual(rerank(rows, "龙岗地点")[0][0], remote)
+
+    def test_compound_retrieval_covers_distinct_topics(self):
+        from campus_sources import assemble
+        from documents import read_document
+        from rag_core import retrieve_document
+        document = read_document(assemble()[0], "campus.html")
+        hits = retrieve_document(document, "西丽哪里能健身打球和自习", source_limit=6)
+        self.assertTrue({h.locations[0] for h in hits} >=
+                         {"XC-SPORT-001", "XC-SPORT-002", "XC-STUDY-001"})
+
+    def test_facets_keep_routes_and_buildings_together(self):
+        from campus_ranking import facets
+        self.assertEqual(facets("西丽和龙岗之间的校车怎么坐"), [])
+        self.assertEqual(facets("3栋和7B健身房"), [])
+        self.assertEqual(facets("gym, laundry and library"), ["gym", "laundry", "library"])
