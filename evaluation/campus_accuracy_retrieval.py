@@ -3,6 +3,7 @@
 No model/API calls; this measures all expected evidence IDs retrieved, not answer accuracy.
 The questions were developed against the known guide and are not an independent test set.
 """
+import argparse
 import json
 from pathlib import Path
 import sys
@@ -45,11 +46,17 @@ CASES = [
 ]
 
 
-def evaluate():
+def evaluate(cases=None):
     html, _ = assemble()
     document = read_document(html, "guide.html")
     rows = []
-    for question, expected in CASES:
+    valid = {loc for passage in document.passages for loc in passage.locations}
+    items = CASES if cases is None else cases
+    if not items:
+        raise ValueError("Provide at least one retrieval case")
+    for question, expected in items:
+        if not isinstance(expected, list) or not expected or not set(expected) <= valid:
+            raise ValueError("Expected IDs must be a nonempty list of guide entry IDs")
         results = {}
         for limit in (3, 6):
             ids = [location for source in retrieve_document(document, question, source_limit=limit)
@@ -58,8 +65,66 @@ def evaluate():
         rows.append({"question": question, "expected_ids": expected, "results": results})
     return {"cases": rows, "full_evidence_coverage": {str(limit): sum(
         not row["results"][str(limit)]["missing_ids"] for row in rows) for limit in (3, 6)},
-        "total": len(rows), "metric": "first-pass full expected entry coverage, development set"}
+        "total": len(rows), "metric": "first-pass full expected entry coverage",
+        "dataset": "guide-derived development" if cases is None else "external"}
+
+
+def score_reviews(rows):
+    """Score human judgments, grouped by model. User ratings are not gold labels."""
+    import math
+    if not rows:
+        raise ValueError("Provide at least one reviewed output")
+    groups = {}
+    for row in rows:
+        counts = [row[k] for k in ("claims", "correct", "supported", "required", "covered")]
+        claims, correct, supported, required, covered = counts
+        status = row["status"]
+        seconds = row["seconds"]
+        if (status not in {"answered", "abstained", "error"}
+                or type(row["answerable"]) is not bool
+                or any(type(x) is not int or x < 0 for x in counts)
+                or max(correct, supported) > claims or covered > required
+                or (status == "answered") != bool(claims)
+                or (status != "answered" and covered)
+                or bool(required) != row["answerable"]
+                or type(seconds) not in (int, float) or not math.isfinite(seconds) or seconds < 0):
+            raise ValueError("Inconsistent human review")
+        groups.setdefault(row["model"], []).append(row)
+
+    def ratio(num, den):
+        return num / den if den else None
+
+    report = {}
+    for model, group in groups.items():
+        def total(key):
+            return sum(r[key] for r in group)
+        times = sorted(r["seconds"] for r in group)
+        report[model] = {
+            "outputs": len(group),
+            "claim_precision": ratio(total("correct"), total("claims")),
+            "citation_support": ratio(total("supported"), total("claims")),
+            "completeness": ratio(total("covered"), total("required")),
+            "correct_abstentions": sum(not r["answerable"] and r["status"] == "abstained" for r in group),
+            "excess_abstentions": sum(r["answerable"] and r["status"] == "abstained" for r in group),
+            "answered_without_evidence": sum(not r["answerable"] and r["status"] == "answered" for r in group),
+            "errors": sum(r["status"] == "error" for r in group),
+            "p50_seconds": times[math.ceil(.50 * len(times)) - 1],
+            "p95_seconds": times[math.ceil(.95 * len(times)) - 1],
+        }
+    return report
 
 
 if __name__ == "__main__":
-    print(json.dumps(evaluate(), ensure_ascii=False, indent=2))
+    parser = argparse.ArgumentParser(description=__doc__)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--dataset", type=Path, help="Local JSON array with question and expected_ids")
+    group.add_argument("--reviews", type=Path, help="Local JSON array of human-scored outputs")
+    args = parser.parse_args()
+    if args.reviews:
+        report = score_reviews(json.loads(args.reviews.read_text(encoding="utf-8")))
+    elif args.dataset:
+        rows = json.loads(args.dataset.read_text(encoding="utf-8"))
+        report = evaluate([(r["question"], r["expected_ids"]) for r in rows])
+    else:
+        report = evaluate()
+    print(json.dumps(report, ensure_ascii=False, indent=2))
