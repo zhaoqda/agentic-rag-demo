@@ -195,6 +195,10 @@ def clear_conversation():
     for key in list(st.session_state):
         if key.startswith(("web_", "draft_", "note_", "public_", "title_")) and re.fullmatch(r"[a-z]+_[0-9a-f]{16}(_en|_zh)?", key):
             del st.session_state[key]
+    st.session_state.pop("campus_ratings", None)
+    for key in list(st.session_state):
+        if key.startswith("rating_"):
+            del st.session_state[key]
     st.session_state.pop("closed_reviews", None)
     st.session_state.clear_confirm = False
 
@@ -601,6 +605,9 @@ for number, turn in enumerate(conversation.turns, 1):
                 compare(turn.checks, english, tr)
         if campus_guide and result.sources:
             render_campus_source_list(result)
+        if campus_guide and result.status == "answered":
+            from campus_feedback import render_feedback
+            render_feedback(number, tr)
         if result.retrieval_steps:
             decisions = {"answer": tr("进入回答核验", "Generate and verify answer"),
                          "search": tr("继续补检", "Search again"), "stop": tr("停止并提示资料不足", "Insufficient evidence"),

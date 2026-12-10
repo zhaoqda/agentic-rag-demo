@@ -92,10 +92,20 @@ class CampusLanguageTests(unittest.TestCase):
             self.assertIn(quote, turn.result.sources[0].text)
             self.assertEqual([r["phase"] for r in app.session_state.model_session.records],
                              ["translate_query", "assess_evidence", "answer", "review"])
+            app.selectbox(key="rating_1").set_value("wrong").run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.session_state.campus_ratings, {1: "wrong"})
+            self.assertEqual(post.call_count, 4)
             next(b for b in app.button if b.label == "中文").click().run()
             self.assertFalse(app.exception)
             self.assertTrue(any(b.label == "EN" for b in app.button))
             self.assertEqual(len(app.session_state.conversation.turns), 1)
+            self.assertEqual(app.selectbox(key="rating_1").value, "wrong")
+            app.checkbox(key="clear_confirm").check().run()
+            next(b for b in app.button if b.label == "清空对话").click().run()
+            self.assertFalse(app.exception)
+            self.assertNotIn("campus_ratings", app.session_state)
+            self.assertEqual(post.call_count, 4)
 
     def test_mode_switch_routes_future_questions_and_keeps_history(self):
         settings = {

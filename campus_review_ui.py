@@ -1,6 +1,7 @@
 """Bilingual controls for source checks and private review."""
 import streamlit as st
 
+from campus_feedback import LABELS, render_export
 from campus_sources import KINDS, assemble, digest, review_id
 from documents import read_document
 from maintenance import evidence_for, investigate, queue, reviewed_html
@@ -30,12 +31,14 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
     updates = state.reviewed_entries
     closed = state.setdefault("closed_reviews", set())
     reviewed = closed.union(updates)
-    tasks = [task for task in queue(conversation.turns, checks, reviewed, english)
+    ratings = state.get("campus_ratings", {})
+    tasks = [task for task in queue(conversation.turns, checks, reviewed, english, ratings)
              if review_id(task.key) not in conversation.document.text]
     order = digest(str([(task.key, task.count) for task in tasks]))
     with st.sidebar.expander(tr("知识库维护", "Knowledge maintenance") + f" ({len(tasks)})"):
         st.caption(tr("仅当前会话。审核通过后可立即检索，下载后由团队发布。",
                       "Private to this session. Approved notes are searchable here. Download for team review and publication."))
+        render_export(conversation.turns, ratings, tr)
         if updates:
             st.download_button(tr("导出已审核条目", "Download reviewed entries"),
                                "\n".join(updates.values()), "reviewed.html", "text/html")
@@ -48,6 +51,8 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
         def label(key):
             task = by_key[key]
             kind = tr("冲突", "Conflict") if task.check else tr("缺口", "Gap")
+            if task.feedback:
+                kind = tr(*LABELS[task.feedback])
             return f"{kind} · {task.count} × {task.title}"
         key = st.selectbox(tr("按本次会话的提问次数排序", "Ranked by questions in this session"),
                            list(by_key), format_func=label, key="review_task_" + order)

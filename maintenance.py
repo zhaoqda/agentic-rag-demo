@@ -18,25 +18,32 @@ class Task:
     count: int
     query: str
     check: Check | None = None
+    feedback: str = ""
 
 
-def queue(turns, checks, closed, english):
+def queue(turns, checks, closed, english, ratings=None):
     counts = Counter()
     titles = {}
     queries = {}
-    for turn in turns:
+    flagged = {}
+    for number, turn in enumerate(turns, 1):
         result = turn.result
-        if result.status not in {"no_match", "insufficient"} or result.reason_code in {
+        rating = (ratings or {}).get(number)
+        report = result.status == "answered" and rating in {"wrong", "stale", "missing"}
+        if not report and (result.status not in {"no_match", "insufficient"} or result.reason_code in {
             "missing_personal_context", "web_unavailable"
-        }:
+        }):
             continue
         query = result.retrieval_steps[0].query if result.retrieval_steps else turn.question
         normal = unicodedata.normalize("NFKC", query).casefold()
         key = digest(re.sub(r"[\s?？。!！]+", "", normal))
+        if report:
+            key = digest(key + rating)
+            flagged[key] = rating
         counts[key] += 1
         titles[key] = turn.question
         queries[key] = query
-    tasks = [Task(k, titles[k], n, queries[k]) for k, n in counts.most_common()]
+    tasks = [Task(k, titles[k], n, queries[k], feedback=flagged.get(k, "")) for k, n in counts.most_common()]
     for check in checks:
         if check.conflict:
             hits = [t for t in turns if check in getattr(t, "checks", ())]
