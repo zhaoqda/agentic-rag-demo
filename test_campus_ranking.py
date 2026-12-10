@@ -23,3 +23,15 @@ class RankingTests(unittest.TestCase):
             self.assertEqual(hybrid.search(*args), rank_entries(*args))
         self.assertTrue(hybrid.degraded)
         vector.search.assert_called_once()
+
+    def test_rerank_ties_by_scope_source_and_date_without_dropping_conflicts(self):
+        from datetime import date
+        from campus_ranking import rerank
+        old = "XC-A 地点\nsource：住户\nverified_at：2022-01-01"
+        recent = old.replace("2022", "2026")
+        official = recent.replace("住户", "官方")
+        remote = official.replace("XC-", "LG-")
+        rows = [(s, 1) for s in (remote, old, recent, official)]
+        result = rerank(rows, "西丽地点", date(2026, 2, 1))
+        self.assertEqual([s for s, _ in result], [official, recent, old, remote])
+        self.assertEqual(rerank(rows, "龙岗地点")[0][0], remote)
