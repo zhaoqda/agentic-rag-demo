@@ -1,0 +1,837 @@
+[
+  {
+    "id": 1,
+    "entries": [
+      "XC-DORM-002"
+    ],
+    "zh": "宿舍晚上有门禁吗？",
+    "alias": "凌晨回来还能进楼吗",
+    "en": "Is there a dorm curfew?",
+    "keywords": [
+      "晚归",
+      "门禁",
+      "归宿"
+    ],
+    "guide_summary": "按公寓规定，每日 24:00 前须归宿，特殊情况提前向校区办公室报备。校园凭卡、宿舍刷脸。没有查到固定锁门时间。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "门禁",
+      "晚归",
+      "curfew"
+    ]
+  },
+  {
+    "id": 2,
+    "entries": [
+      "XC-DORM-004"
+    ],
+    "zh": "宿舍热水全天都有吗？",
+    "alias": "半夜能洗澡吗",
+    "en": "Is hot water available all day?",
+    "keywords": [
+      "洗澡",
+      "热水",
+      "供水"
+    ],
+    "guide_summary": "指南说明热水刷专用卡、按流量扣费。余额不足到一楼宿管处充值。",
+    "supplement": "住户反馈平时全天有热水。未见正式供水时刻表，深夜能否充值也未确认。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 3,
+    "entries": [
+      "XC-DORM-004"
+    ],
+    "zh": "水电费怎么交？有免费额度吗？",
+    "alias": "水电缴费去哪里",
+    "en": "How do I pay utility bills? Is there a free allowance?",
+    "keywords": [
+      "水电费",
+      "充值",
+      "电费"
+    ],
+    "guide_summary": "水电由同住者分摊，按物业公布方式缴纳。用电按房间人数核定额度，额度内免费，超额补缴。水费免费额度未确认。热水卡另计。",
+    "supplement": "住户近期在前台办理水电缴费。小程序缴费是否已上线，请先问前台。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 4,
+    "entries": [
+      "XC-DORM-003"
+    ],
+    "zh": "宿舍能用哪些大功率电器？",
+    "alias": "宿舍限电多少瓦",
+    "en": "What are the appliance and wattage limits?",
+    "keywords": [
+      "用电",
+      "功率",
+      "电器",
+      "电热壶",
+      "电饭锅",
+      "kettle"
+    ],
+    "guide_summary": "按公寓规定，单个电器额定功率不得超过 1200W，同时使用时总负荷不得超过 2500W。电热壶、电饭锅、电磁炉等列入禁用清单，低于功率上限也不例外。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "电热壶",
+      "电饭锅",
+      "kettle"
+    ]
+  },
+  {
+    "id": 5,
+    "entries": [
+      "XC-LAUNDRY-001"
+    ],
+    "zh": "洗衣机和烘干机在哪里？收费吗？",
+    "alias": "烘衣服要花钱吗",
+    "en": "Where are the washers and dryers? Are they free?",
+    "keywords": [
+      "洗衣房",
+      "洗衣机",
+      "烘干机",
+      "烘干",
+      "洗衣"
+    ],
+    "guide_summary": "指南确认 7C 八楼设公共洗衣房，配有洗衣机和烘干机。收费方式未写明。",
+    "supplement": "有住户记得使用时没有收费，尚未核实。请查看机器标识或问楼栋前台。",
+    "source": "住户经验",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "烘干机"
+    ]
+  },
+  {
+    "id": 6,
+    "entries": [
+      "XC-NET-001"
+    ],
+    "zh": "宿舍怎么连校园网？",
+    "alias": "入住要买路由器吗",
+    "en": "Do I need a router for dorm Wi-Fi?",
+    "keywords": [
+      "WiFi",
+      "校园网",
+      "路由器",
+      "router"
+    ],
+    "guide_summary": "连接 CUHK(SZ)，用大学统一身份信息登录。使用有线网络需自备网线。",
+    "supplement": "一般不必另买路由器。住户曾在认证后自动重连，首次仍要登录。",
+    "source": "住户经验",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "路由器",
+      "router"
+    ]
+  },
+  {
+    "id": 7,
+    "entries": [
+      "XC-FIX-001",
+      "XC-FIX-002",
+      "XC-FIX-003"
+    ],
+    "zh": "宿舍坏了找谁报修？多久能修好？",
+    "alias": "空调坏了怎么报障",
+    "en": "How can I request dorm repairs?",
+    "keywords": [
+      "报修",
+      "物业",
+      "故障"
+    ],
+    "guide_summary": "先找一楼物业前台，或在招商积余服务小程序选择国际校区项目、楼栋和公区报障，提交位置、描述和照片。在我的报障查看进度，暂无统一维修时限。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 8,
+    "entries": [
+      "XC-DORM-007",
+      "XC-DORM-011"
+    ],
+    "zh": "朋友可以进宿舍吗？",
+    "alias": "访客登记要提前办吗",
+    "en": "Can friends visit my dorm?",
+    "keywords": [
+      "访客",
+      "探访",
+      "审批"
+    ],
+    "guide_summary": "入校和进入公寓分别办理。公寓探访须经校区办公室审批、室友同意并在前台登记，探访时间 07:00–23:00。公寓房间不允许异性进入，原则上不得留宿。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 9,
+    "entries": [
+      "XC-FOOD-001",
+      "XC-FOOD-003",
+      "XC-FOOD-004"
+    ],
+    "zh": "西丽有哪些食堂？",
+    "alias": "东区西区食堂分别在哪",
+    "en": "Where are the campus canteens?",
+    "keywords": [
+      "食堂",
+      "档口",
+      "东区",
+      "西区"
+    ],
+    "guide_summary": "东区在 3 栋，有港式烧卤、小碗菜等。西区在 7A 一楼，有西北面、古法干蒸等。两边都有环球轻食。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 10,
+    "entries": [
+      "XC-FOOD-005",
+      "XC-FOOD-004",
+      "XC-FOOD-003"
+    ],
+    "zh": "食堂吃什么比较划算？",
+    "alias": "食堂哪家好吃又实惠",
+    "en": "What are some good-value canteen meals?",
+    "keywords": [
+      "性价比",
+      "推荐",
+      "轻食",
+      "猪脚饭"
+    ],
+    "guide_summary": "预算紧可看东区小碗菜或重庆小面。想吃清淡的可以选环球轻食，按重量计价。东区港式烧卤的隆江猪脚饭在菜单照片中标价 18 元，现价看档口。",
+    "supplement": "有住户推荐猪脚饭。口味因人而异，按预算和偏好挑，不给档口排第一。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 11,
+    "entries": [
+      "XC-FOOD-001"
+    ],
+    "zh": "食堂早中晚餐分别几点供应？",
+    "alias": "食堂几点开饭几点收档",
+    "en": "When are breakfast, lunch and dinner served?",
+    "keywords": [
+      "早餐",
+      "午餐",
+      "晚餐",
+      "营业时间"
+    ],
+    "guide_summary": "3 栋和 7A 一楼食堂的早餐为 07:00–10:00，午餐 11:00–13:00，晚餐 17:30–19:30。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 12,
+    "entries": [
+      "XC-LIFE-001",
+      "XC-FOOD-002",
+      "XC-FOOD-001"
+    ],
+    "zh": "晚上十点以后还能吃什么？",
+    "alias": "夜宵 宵夜 晚上十点后去哪吃",
+    "en": "Where can I eat after 10 pm?",
+    "keywords": [
+      "夜宵",
+      "外卖",
+      "烧烤",
+      "便利店",
+      "宵夜"
+    ],
+    "guide_summary": "两处食堂晚餐到 19:30。指南提到长岭陂附近有肯德基，未确认深夜时段。",
+    "supplement": "晚上 22:00 后先看能送到宿舍区的外卖。住户还会查附近烧烤、7-Eleven 或罗森，出门前看当天营业状态，不保证通宵。",
+    "source": "住户经验",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "宵夜",
+      "夜宵"
+    ]
+  },
+  {
+    "id": 13,
+    "entries": [
+      "XC-FOOD-002",
+      "XC-LOC-001"
+    ],
+    "zh": "外卖地址怎么填？",
+    "alias": "外卖柜去哪里取餐",
+    "en": "Which delivery locker should I choose?",
+    "keywords": [
+      "外卖柜",
+      "地址",
+      "取餐"
+    ],
+    "guide_summary": "搜「大学城国际校区（一期）X栋学生公寓美团外卖柜」。住 3、4 栋选 3 栋柜，住 7B、7C 选 7B 柜。取餐柜与快递驿站分开。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 14,
+    "entries": [
+      "XC-LIFE-002"
+    ],
+    "zh": "附近有哪些餐厅值得试试？",
+    "alias": "塘朗城聚餐吃什么",
+    "en": "Where can we eat at Tanglang City?",
+    "keywords": [
+      "塘朗城",
+      "餐厅",
+      "聚餐",
+      "高分餐厅"
+    ],
+    "guide_summary": "指南提到塘朗站附近的塘朗城与宝能环球汇。具体分店、营业和评分以当天平台页面为准。",
+    "supplement": "如果指塘朗城广场，聚餐可看八合里潮汕鲜牛肉火锅（深圳塘朗城店），Trip.com 4.8/5（6 条点评）。想吃江浙菜可看绿茶餐厅（塘朗城店），携程 4.4/5（5 条点评）。简餐可看麦当劳（塘朗城店），Trip.com 4.4/5（5 条点评）。样本很少，仅供参考，出发前查近期评价和营业时间。",
+    "source": "公开平台评分快照，非校方推荐",
+    "recorded": "2026-12-10",
+    "links": [
+      "https://us.trip.com/restaurant/china/shenzhen/detail/restaurant-78578134/",
+      "https://you.ctrip.com/food/shenzhen26/78887440.html",
+      "https://us.trip.com/restaurant/china/shenzhen/detail/restaurant-122768454/"
+    ],
+    "anchors": [
+      "高分餐厅",
+      "塘朗城聚餐"
+    ]
+  },
+  {
+    "id": 15,
+    "entries": [
+      "XC-FOOD-006",
+      "XC-CARD-002"
+    ],
+    "zh": "食堂能用支付宝和微信吗？有学生优惠吗？",
+    "alias": "国际校区能刷饭卡吗",
+    "en": "Can I pay by WeChat or Alipay? Are there student discounts?",
+    "keywords": [
+      "微信",
+      "支付宝",
+      "食堂",
+      "优惠"
+    ],
+    "guide_summary": "国际校区指南确认微信支付。大学城西校区食堂另有电子校园卡师生价，不能套用到国际校区的东、西区食堂。",
+    "supplement": "有住户在国际校区食堂用过支付宝，未遇到学生折扣。未逐一核对档口，不能据此断言只收两种付款方式或全部没有优惠。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 16,
+    "entries": [
+      "XC-TRAFFIC-001",
+      "XC-SHUTTLE-002",
+      "XC-SHUTTLE-004"
+    ],
+    "zh": "从西丽怎么去龙岗校区？",
+    "alias": "如何回主校区",
+    "en": "How can I get to the Longgang campus?",
+    "keywords": [
+      "龙岗",
+      "地铁",
+      "校车"
+    ],
+    "guide_summary": "可预约西丽线班车，或从长岭陂站乘地铁。指南列举 5 号线换 14 号线的方案，出发前按目的地核对实时路线。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 17,
+    "entries": [
+      "XC-SHUTTLE-004",
+      "XC-SHUTTLE-002"
+    ],
+    "zh": "校车在哪上车？提前多久预约？",
+    "alias": "西丽班车上车点和订票时间",
+    "en": "Where do I board and book the shuttle?",
+    "keywords": [
+      "预约",
+      "班车",
+      "上车点"
+    ],
+    "guide_summary": "从西丽出发，3、4 栋住户可在 3、4 栋楼下乘车，7C 住户建议到 6D 一层。用学校通知中的西丽线小程序预约，凭二维码上车。未核实固定提前天数。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 18,
+    "entries": [
+      "XC-TRAFFIC-001",
+      "XC-TRAFFIC-002"
+    ],
+    "zh": "没约上或错过校车怎么办？",
+    "alias": "班车没票怎么回龙岗",
+    "en": "What if I miss the campus bus?",
+    "keywords": [
+      "错过",
+      "没票",
+      "地铁",
+      "打车"
+    ],
+    "guide_summary": "可改乘地铁或打车。先核对末班车与换乘时间，再决定出行方式。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 19,
+    "entries": [
+      "XC-TRAFFIC-001"
+    ],
+    "zh": "最近的地铁站是哪一站？",
+    "alias": "宿舍步行到地铁多久",
+    "en": "What is the closest metro station?",
+    "keywords": [
+      "长岭陂",
+      "地铁",
+      "步行",
+      "长岭陂站"
+    ],
+    "guide_summary": "最近的是 5 号线长岭陂站，A2 口到校区约 600 米。",
+    "supplement": "住户从宿舍步行到长岭陂站约 10 分钟，楼栋和步速会影响用时。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 20,
+    "entries": [
+      "XC-TRAFFIC-003"
+    ],
+    "zh": "校内有共享单车吗？电动车能骑、停、充吗？",
+    "alias": "电瓶车停哪儿充电",
+    "en": "Where can I park or charge an e-bike?",
+    "keywords": [
+      "共享单车",
+      "电动车",
+      "充电"
+    ],
+    "guide_summary": "指南确认校门口有共享单车和自行车停放点。代步工具停在指定停车棚，楼内禁止停放或给电动车充电，禁止把电池带进公寓。请向物业核实室外充电点及费用。",
+    "supplement": "住户反馈校内不便找共享单车，平时在校外骑电动车。校内能否骑行、室外充电是否收费，应向物业确认。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 21,
+    "entries": [
+      "XC-TRAFFIC-002",
+      "XC-LOC-001"
+    ],
+    "zh": "打车定位到哪里方便？",
+    "alias": "网约车上车点怎么填",
+    "en": "What pickup point should I use for a taxi?",
+    "keywords": [
+      "网约车",
+      "定位",
+      "打车"
+    ],
+    "guide_summary": "回宿舍可定位「深圳大学城国际校区（一期）X 栋宿舍区楼下」。",
+    "supplement": "住户也常约在深圳大学城国际校区 2 栋图书馆楼下。先和司机确认车辆能到哪里。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 22,
+    "entries": [
+      "XC-SPORT-001"
+    ],
+    "zh": "校内健身房在哪栋哪层？",
+    "alias": "学校哪里能健身",
+    "en": "Where are the campus gyms?",
+    "keywords": [
+      "健身房",
+      "有氧",
+      "楼栋"
+    ],
+    "guide_summary": "指南列出 3 栋楼下和 7B 楼下。5 栋小型健身房来自住户记录，未获官方文件确认。更精确的房号未收录。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 23,
+    "entries": [
+      "XC-SPORT-001"
+    ],
+    "zh": "健身房几点开门和关门？",
+    "alias": "7B 和 3 栋健身房开放时间",
+    "en": "When are the gyms open?",
+    "keywords": [
+      "健身房",
+      "开放时间",
+      "分段"
+    ],
+    "guide_summary": "官方附件列出的 3 栋、7B 有氧训练房时段为 10:00–12:00、15:00–17:00、19:00–22:00。住户对 3 栋另有连续开放的记录，与附件有差异。5 栋 09:00–22:00 仅为住户记录。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 24,
+    "entries": [
+      "XC-SPORT-001"
+    ],
+    "zh": "哪里能练自由重量、卧推和深蹲？",
+    "alias": "学校有卧推架和深蹲架吗",
+    "en": "Which gym has free weights, bench presses or squat racks?",
+    "keywords": [
+      "卧推架",
+      "深蹲架",
+      "自由重量",
+      "撸铁",
+      "卧推",
+      "深蹲",
+      "squat"
+    ],
+    "guide_summary": "指南中 3 栋的现场记录仅提到有氧器械。其他房间的力量器械分布尚待确认。",
+    "supplement": "住户反映校内有少量自由重量、卧推架和深蹲架。具体楼栋未核实，不要据此把器械分配给某栋。",
+    "source": "住户经验",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "卧推",
+      "深蹲",
+      "squat"
+    ]
+  },
+  {
+    "id": 25,
+    "entries": [
+      "SZ-SPORT-001",
+      "SZ-SPORT-002"
+    ],
+    "zh": "附近有哪些商业健身房和铁馆？",
+    "alias": "塘朗商健办卡多少钱",
+    "en": "Are there commercial gyms or lifting gyms nearby?",
+    "keywords": [
+      "铁馆",
+      "商健",
+      "健身房",
+      "价格"
+    ],
+    "guide_summary": "指南列出塘朗宝能的 ALLA GYM24h 和塘朗城广场西区的全力以赴健身 ALL IN GYM。深圳大学城体育中心另有付费设施。没有可靠的最新办卡价。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 26,
+    "entries": [
+      "XC-SPORT-002",
+      "SZ-SPORT-002"
+    ],
+    "zh": "哪里能打篮球、羽毛球和乒乓球？",
+    "alias": "球场和乒乓球台在哪",
+    "en": "Where can I play basketball, badminton or table tennis?",
+    "keywords": [
+      "篮球",
+      "羽毛球",
+      "乒乓球",
+      "球场"
+    ],
+    "guide_summary": "篮球按附件备注去 6C 地面球场，羽毛球看 7A 体育馆预约场次。住户记录 1 栋学生活动中心楼下有两张乒乓球台。校外还可查深圳大学城体育中心的场地。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 27,
+    "entries": [
+      "XC-SPORT-002",
+      "XC-CARD-002"
+    ],
+    "zh": "体育馆需要预约吗？收费吗？",
+    "alias": "怎么预约羽毛球场",
+    "en": "Do I need to reserve the sports hall and pay?",
+    "keywords": [
+      "体育馆",
+      "预约",
+      "收费"
+    ],
+    "guide_summary": "7A 室内体育馆用学校通知里的预约表核对场次，留意课程、训练占用。大学城西校区的公共体育场地另有付费规则。",
+    "supplement": "住户曾通过官方 QQ 群里的小程序表格预约校内体育馆，体验为免费。以对应场次为准，不能推断所有球场都需预约或都免费。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 28,
+    "entries": [
+      "XC-STUDY-001",
+      "XC-SPACE-002",
+      "XC-SPACE-001"
+    ],
+    "zh": "西丽哪里适合自习？",
+    "alias": "自习室和学习空间怎么找",
+    "en": "Where can I study on campus?",
+    "keywords": [
+      "自习",
+      "图书馆",
+      "公共空间"
+    ],
+    "guide_summary": "可考虑 2 栋图书馆、宿舍八楼公共自习区或 6A 教学楼阶段性开放的学习空间。6A 房间可能调整，先查当前通知。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 29,
+    "entries": [
+      "XC-STUDY-001",
+      "XC-SPACE-001",
+      "XC-SPACE-002"
+    ],
+    "zh": "哪里能通宵自习？有插座吗？",
+    "alias": "哪里能熬夜赶作业充电脑",
+    "en": "Where can I study overnight with power outlets?",
+    "keywords": [
+      "通宵",
+      "插座",
+      "充电",
+      "自习"
+    ],
+    "guide_summary": "明确 24 小时开放的是 2 栋图书馆一楼。该馆其他开放公共区域和 1 栋学生活动中心为 07:30–22:00。宿舍八楼与 6A 的通宵权限未确认。",
+    "supplement": "住户在图书馆、6A 自习区域和公寓八楼公共区见过插座，具体座位不保证有电源。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 30,
+    "entries": [
+      "XC-SPACE-002",
+      "XC-SPACE-001"
+    ],
+    "zh": "小组讨论或线上面试有独立空间吗？",
+    "alias": "面试房间怎么预约",
+    "en": "How do I reserve a private interview or group study room?",
+    "keywords": [
+      "面试",
+      "研讨室",
+      "小组讨论"
+    ],
+    "guide_summary": "6A 部分研讨空间可用于面试和小组讨论，须通过学校通知里的研讨室预约表提前预约。公寓八楼公共空间一般免预约，但不保证独享。",
+    "supplement": "可以先在学校官方 QQ 群找预约表入口。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 31,
+    "entries": [
+      "XC-PRINT-002",
+      "XC-PRINT-001",
+      "XC-PRINT-003"
+    ],
+    "zh": "打印、复印和扫描去哪儿？",
+    "alias": "教学楼云打印机在几楼",
+    "en": "Where can I print, copy or scan?",
+    "keywords": [
+      "打印",
+      "复印",
+      "扫描",
+      "云打印",
+      "scan"
+    ],
+    "guide_summary": "推荐 6A 教学楼二楼、六楼大学云打印，支持复印、扫描，扫描免费。七楼是成绩与证明打印机。宿舍区还有 4 栋楼下人工打印店等选择。",
+    "supplement": "住户觉得宿舍区打印偏贵，普通资料可优先比较大学云打印价格。",
+    "source": "住户经验",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "扫描",
+      "scan"
+    ]
+  },
+  {
+    "id": 32,
+    "entries": [
+      "XC-CARD-002"
+    ],
+    "zh": "可以进大学城其他学校的图书馆吗？",
+    "alias": "能跨校借书吗",
+    "en": "Can I use other university libraries or borrow books?",
+    "keywords": [
+      "跨校",
+      "入馆",
+      "借书"
+    ],
+    "guide_summary": "指南只确认大学城西校区图书馆按普通市民身份入馆，未开放专属学生权限。其他院校的入馆与借阅资格需要分别核实。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 33,
+    "entries": [
+      "XC-CARD-001",
+      "XC-CARD-002"
+    ],
+    "zh": "怎么办理和充值校园卡？",
+    "alias": "电子一卡通怎么激活",
+    "en": "How do I activate and top up my campus card?",
+    "keywords": [
+      "一卡通",
+      "校园卡",
+      "激活",
+      "充值"
+    ],
+    "guide_summary": "先分清卡种。大学城西校区电子一卡通可从「深圳大学城校园服务」服务号或「深圳大学城校园一卡通」小程序进入校园卡登录，按学校指引激活。充值后无法退费。",
+    "supplement": "本校实体校园卡遇到问题可先向前台咨询办理渠道，不保证前台能直接发卡或充值。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 34,
+    "entries": [
+      "XC-EXPRESS-001"
+    ],
+    "zh": "快递地址怎么写？去哪里取件？",
+    "alias": "快递驿站在哪栋",
+    "en": "How should I address and collect a parcel?",
+    "keywords": [
+      "快递",
+      "驿站",
+      "地址"
+    ],
+    "guide_summary": "填「深圳市南山区深圳大学城国际校区（一期）×栋学生公寓×楼×房」，写实际楼栋和房间号。东区收件点在 3 栋，西区在 7C，取件以通知为准。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 35,
+    "entries": [
+      "XC-SHOP-001",
+      "XC-LIFE-001",
+      "XC-LIFE-002"
+    ],
+    "zh": "附近有哪些超市、便利店和水果店？",
+    "alias": "买水果和日用品去哪",
+    "en": "Where can I buy fruit and groceries?",
+    "keywords": [
+      "超市",
+      "便利店",
+      "水果",
+      "生鲜"
+    ],
+    "guide_summary": "公寓楼下有便利店。生鲜可以看钱大妈京基·御景峯店，想集中采购可以去塘朗站附近的塘朗城或宝能环球汇。",
+    "supplement": "住户还提到长岭陂站附近可查百果园，具体分店和营业情况出发前再确认。",
+    "source": "住户经验",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 36,
+    "entries": [
+      "XC-HEALTH-001"
+    ],
+    "zh": "校内医务室在哪？几点开门？",
+    "alias": "生病了去哪里看医生",
+    "en": "Where is the campus clinic and when does it open?",
+    "keywords": [
+      "医务室",
+      "就诊",
+      "门诊"
+    ],
+    "guide_summary": "校内医务室在 4 栋 102 室。指南记录工作日 08:00–12:00、13:00–17:00 提供基础诊疗和护理，留意最新公告。紧急情况不要等待门诊开放。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 37,
+    "entries": [
+      "XC-HEALTH-001",
+      "XC-HEALTH-005"
+    ],
+    "zh": "校内能买药吗？医保绑在哪里？",
+    "alias": "医务室卖药和社康绑定",
+    "en": "Can I buy medicine at the clinic or link my health insurance?",
+    "keywords": [
+      "药房",
+      "买药",
+      "医保",
+      "社康"
+    ],
+    "guide_summary": "医务室的基础服务清单未确认售药或医保绑定。先询问医务室是否有需要的药品。指南另列长源社区健康服务中心作为社康选项，办理前核对深圳医保当前可选机构。",
+    "supplement": "",
+    "source": "指南",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 38,
+    "entries": [
+      "XC-LIFE-002"
+    ],
+    "zh": "附近哪里可以理发、配眼镜、修电脑？",
+    "alias": "附近有理发店眼镜店和电脑维修吗",
+    "en": "Where can I get a haircut, glasses or computer repairs?",
+    "keywords": [
+      "理发",
+      "配镜",
+      "修电脑",
+      "配眼镜",
+      "理发店"
+    ],
+    "guide_summary": "可从塘朗站周边商圈开始查找。眼镜店和电脑维修点缺少经核实的具体门店，出发前确认服务范围。",
+    "supplement": "有住户建议理发时搜一下优剪，尚未确认最近分店。",
+    "source": "住户经验",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "配眼镜",
+      "理发店"
+    ]
+  },
+  {
+    "id": 39,
+    "entries": [
+      "XC-LOC-002",
+      "XC-TRAFFIC-001"
+    ],
+    "zh": "西丽同学和龙岗同学享受的服务一样吗？",
+    "alias": "西丽是不是被流放了",
+    "en": "Is life at Xili different from Longgang?",
+    "keywords": [
+      "西丽",
+      "龙岗",
+      "流放",
+      "差异"
+    ],
+    "guide_summary": "暂无完整的两校区服务差异清单。可以按具体项目比较校车、场馆、图书馆等服务，再找周边替代。",
+    "supplement": "没有足够资料比较两校区的全部待遇。可轻松回应：“西丽新生第一门选修课，大概是《如何在群公告里找到昨天那张表》。你想找哪项服务？我先查西丽，再看附近和龙岗。”",
+    "source": "轻松说法，仅供语气参考",
+    "recorded": "2026-12-10"
+  },
+  {
+    "id": 40,
+    "entries": [
+      "XC-DORM-001",
+      "XC-DORM-004",
+      "XC-FOOD-002",
+      "XC-EXPRESS-001",
+      "XC-TRAFFIC-003",
+      "XC-STUDY-001"
+    ],
+    "zh": "入住西丽前最想知道的五件事是什么？",
+    "alias": "新生避坑 床帘怎么买",
+    "en": "What should I know before moving in?",
+    "keywords": [
+      "床帘",
+      "新生",
+      "入住",
+      "避坑",
+      "全包围"
+    ],
+    "guide_summary": "宿舍床铺尺寸以 7C 房型为例，其他房型先量尺寸。",
+    "supplement": "① 床帘安装费劲，建议先量床架再选全包围款。② 热水卡别等洗到一半才充值。③ 西区外卖去 7B，快递去 7C。④ 买电动车前先核实室外停车和充电条件。⑤ 通宵自习认准 2 栋图书馆一楼。",
+    "source": "首条为住户经验，其余四条为指南整理",
+    "recorded": "2026-12-10",
+    "anchors": [
+      "全包围",
+      "床帘"
+    ]
+  }
+]

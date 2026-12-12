@@ -1,0 +1,66 @@
+"""Retrieve linked originals, never a prewritten FAQ answer."""
+from datetime import date
+from html import escape
+import json
+from pathlib import Path
+
+from retrieval import _tokens
+
+
+FAQ = Path(__file__).with_name("campus") / "faq.json"
+
+
+def append_faq(guide, ids, additions):
+    path = guide.with_name("faq.json")
+    if not path.is_file():
+        return
+    seen = set()
+    for row in json.loads(path.read_text(encoding="utf-8")):
+        refs = row["entries"]
+        if row["id"] in seen or not refs or not set(refs) <= ids:
+            raise ValueError(f"Duplicate or unlinked FAQ {row['id']}")
+        seen.add(row["id"])
+        stamp = date.fromisoformat(row["recorded"]).isoformat()
+        if row["supplement"]:
+            label = f'{row["source"]} · 记录于 {stamp} · '
+            links = " ".join(row.get("links", []))
+            body = (label + row["supplement"] + " " + links).rstrip()
+            additions[refs[0]].append("<p>" + escape(body) + "</p>")
+
+
+def matched_faq(texts, query):
+    """Use high-overlap question variants to nominate articles in this guide only."""
+    by_id = {text.split(maxsplit=1)[0]: text for text in texts if text.strip()}
+    if not any(code.startswith(("XC-", "SZ-")) for code in by_id) or not FAQ.is_file():
+        return []
+    tokens = set(_tokens(query))
+    if not tokens:
+        return []
+    best, candidate = .76, []
+    rows = json.loads(FAQ.read_text(encoding="utf-8"))
+    unique_hits = set()
+    scoped = any(place in query.casefold() for place in ("龙岗", "longgang", "西校区"))
+    for row in rows:
+        targets = [by_id[ref] for ref in row["entries"] if ref in by_id]
+        if not targets:
+            continue
+        # A distinctive keyword helps short, colloquial requests. Avoid guessing
+        # a single topic when several independent entries match.
+        for key in row.get("anchors", []):
+            if (key.casefold() in tokens if key.isascii() else key in query):
+                unique_hits.add(targets[0])
+        for variant in (row["zh"], row["alias"], row["en"]):
+            if query.strip().casefold() == variant.casefold():
+                return targets
+            if scoped:
+                continue
+            other = set(_tokens(variant))
+            common = len(tokens & other)
+            if common < 2:
+                continue
+            ratio = 2 * common / (len(tokens) + len(other))
+            if ratio > best:
+                best, candidate = ratio, targets[:1]
+    if scoped:
+        return []
+    return candidate or (list(unique_hits) if len(unique_hits) == 1 else [])

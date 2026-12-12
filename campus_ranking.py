@@ -120,6 +120,9 @@ def rank_entries(texts, query, limit, hybrid=None):
     # Full-query scope applies to each topic. Keep complete entries and deduplicate.
     selected = {}
     scores = dict(ranked)
+    from campus_faq import matched_faq
+    for match in matched_faq(texts, query):
+        selected[match] = scores.get(match, 0)
     pools = []
     for topic in facets(query):
         pool = candidates(texts, topic, depth, None)

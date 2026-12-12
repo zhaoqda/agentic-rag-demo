@@ -60,6 +60,13 @@ if campus_guide:
     from campus_review_ui import compare, review_panel
 
     data, source_checks = assemble(updates=st.session_state.setdefault("reviewed_entries", {}).values())
+    faq_rules = (
+        "\n住户经验只代表个人观察，请标注来源。"
+        "与指南冲突时优先引用适用的指南规定。勿把口味偏好说成最好、把暂未收录说成没有。"
+        "轻松说法仅供语气参考。第三方平台评分只是查询时的快照，需提示样本数及平台。\n"
+    )
+    evidence_guidance += faq_rules
+    answer_guidance += faq_rules
     evidence_guidance += (
         "\n对照同一地点、时段和事项下的不同文件，区分官方、住户、旧版和已审核补充。"
         "checked 仅为核对日期。冲突时说明差异并保留限制，不能把转述或旧版当作现行规定。"

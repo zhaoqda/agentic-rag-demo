@@ -106,6 +106,8 @@ def assemble(guide=GUIDE_PATH, updates=()):
     facts = read_facts([p for p in files if p.suffix == ".json"], ids)
     checks = []
     additions = defaultdict(list)
+    from campus_faq import append_faq
+    append_faq(guide, ids, additions)
     linked = set()
     for item in entries:
         if not item.entry_id.startswith("REV-"):
