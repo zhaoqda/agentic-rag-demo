@@ -15,3 +15,6 @@ chroma/
 
 # Deployment-specific service registry (may include internal endpoint names)
 model_services.json
+
+# Local runtime only
+:memory:.ses

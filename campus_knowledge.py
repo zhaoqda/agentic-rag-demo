@@ -1,5 +1,7 @@
 """Read text and image descriptions from the shared campus guide."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
@@ -109,7 +111,7 @@ def prepare_public_index(texts):
 
 
 def index_for(texts):
-    current = _public_index
+    current = _checked_index.get() or _public_index
     if current is not None and current.body.texts == tuple(texts):
         return current
     return GuideIndex(texts)
@@ -140,3 +142,15 @@ def campus_source_details(text):
 
 
 XILI_RELEASE = 3
+
+
+_checked_index = ContextVar("review_index", default=None)
+
+
+@contextmanager
+def temporary_index(texts):
+    token = _checked_index.set(GuideIndex(texts))
+    try:
+        yield
+    finally:
+        _checked_index.reset(token)

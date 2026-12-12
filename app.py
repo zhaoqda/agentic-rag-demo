@@ -113,6 +113,9 @@ if campus_guide:
             st.button(tr("EN", "中文"), key="campus_language_button", on_click=switch_language,
                       help=tr("Switch to English", "切换为中文"), use_container_width=True)
     from campus_quick import local_result, quick_access, show_hits
+    from campus_personal import contextual, contextual_followup
+    from campus_tools_ui import memory_sync, tool_panel, pending_choice, route
+    memory_sync(tr)
     if not conversation.turns:
         skyline = base64.b64encode((ROOT / "assets/xili-campus.svg").read_bytes()).decode("ascii")
         title = tr("西丽小灵通", "Xili Help Desk")
@@ -201,6 +204,8 @@ def clear_index():
 def clear_conversation():
     st.session_state.pop("preview_flow", None)
     conversation.turns.clear()
+    for transient in ("proposed","clarifying","plan_setup","nearby","show_tool"):
+        st.session_state.pop(transient,None)
     for key in list(st.session_state):
         if key.startswith(("web_", "draft_", "note_", "public_", "title_")) and re.fullmatch(r"[a-z]+_[0-9a-f]{16}(_en|_zh)?", key):
             del st.session_state[key]
@@ -494,7 +499,9 @@ if campus_guide:
                 st.caption(notice + "。请勿输入私人信息。")
     if conversation.document and not flow and not pending:
         quick_access(conversation.document, tr, english)
-if campus_guide and not conversation.turns and not flow:
+        tool_panel(conversation.document,tr,english)
+        suggestion=pending_choice(tr)
+if campus_guide and not conversation.turns and not flow and "clarifying" not in st.session_state:
     with st.container(key="campus-suggestions"):
         st.markdown(f'<div class="campus-suggest-label">{tr("试试这些问题", "Try asking")}</div>', unsafe_allow_html=True)
         for column, example in zip(st.columns(3), (tr("晚上去哪儿自习？", "Where can I study late?"), tr("洗衣烘干收费吗？", "Is laundry free?"), tr("校车怎么预约？", "How do I book a shuttle?"))):
@@ -502,7 +509,15 @@ if campus_guide and not conversation.turns and not flow:
                 if st.button(example, use_container_width=True, disabled=chat_disabled):
                     suggestion = example
 if campus_guide:
-    question = question or suggestion
+    chosen = suggestion if not question else None
+    question = (question or suggestion or "").strip()
+    if question and not chat_disabled:
+        if not chosen:
+            st.session_state.pop("clarifying",None)
+            route(question,st.session_state.profile,english,tr)
+        if local_only and include_history and conversation.turns:
+            question=contextual_followup(question,conversation.turns[-1].question)
+        question=contextual(question,st.session_state.profile,en=english)
     if local_only and question and question.strip() and not chat_disabled:
         start = perf_counter()
         result = local_result(conversation.document, question.strip())

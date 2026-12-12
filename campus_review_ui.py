@@ -2,14 +2,13 @@
 import streamlit as st
 
 from campus_feedback import LABELS, render_export
-from campus_sources import KINDS, assemble, digest, review_id
-from documents import read_document
+from campus_sources import KINDS, digest, review_id
 from maintenance import evidence_for, investigate, queue, reviewed_html
 from rag_core import retrieve_document, source_fingerprints
 from web_search import search_web
 
 
-SOURCE_VIEW_VERSION = 2
+SOURCE_VIEW_VERSION = 3
 
 
 def compare(checks, english, tr):
@@ -38,6 +37,8 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
     with st.sidebar.expander(tr("知识库维护", "Knowledge maintenance") + f" ({len(tasks)})"):
         st.caption(tr("仅当前会话。审核通过后可立即检索，下载后由团队发布。",
                       "Private to this session. Approved notes are searchable here. Download for team review and publication."))
+        from campus_quality import report_ui
+        report_ui(tasks,tr,english)
         render_export(conversation.turns, ratings, tr)
         if updates:
             st.download_button(tr("导出已审核条目", "Download reviewed entries"),
@@ -54,7 +55,7 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
             if task.feedback:
                 kind = tr(*LABELS[task.feedback])
             return f"{kind} · {task.count} × {task.title}"
-        key = st.selectbox(tr("按本次会话的提问次数排序", "Ranked by questions in this session"),
+        key = st.selectbox(tr("按主题权重与提问次数排序", "Ranked by topic weight and frequency"),
                            list(by_key), format_func=label, key="review_task_" + order)
         task = by_key[key]
         sources = evidence_for(task, conversation.document)
@@ -114,8 +115,13 @@ def review_panel(conversation, checks, tr, english, service, session, web, can_d
             if st.button(tr("通过并重新检索", "Approve and retest"), key="approve_" + lang_key, type="primary",
                          disabled=not (title.strip() and note and note.strip())):
                 item = reviewed_html(task, title, note, draft[1])
-                data, _ = assemble(updates=[*updates.values(), item])
-                document = read_document(data, "guide.html")
+                from campus_quality import gate
+                document, lost = gate(conversation.document, updates.values(), item)
+                if lost:
+                    st.error(tr("更新导致原有资料漏检，未写入。","Update blocked by retrieval regressions."))
+                    for q,code in sorted(lost):
+                        st.text(f"{q} · {code}")
+                    return
                 query = task.query
                 results = retrieve_document(document, query)
                 entry_id = review_id(key)

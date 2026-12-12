@@ -3,8 +3,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 import json
-import re
-import unicodedata
+from campus_quality import normalized_question, priority, topic
 
 from campus_sources import Check, article, digest, review_id
 from documents import SourceChunk
@@ -30,13 +29,13 @@ def queue(turns, checks, closed, english, ratings=None):
         result = turn.result
         rating = (ratings or {}).get(number)
         report = result.status == "answered" and rating in {"wrong", "stale", "missing"}
-        if not report and (result.status not in {"no_match", "insufficient"} or result.reason_code in {
+        local_miss=result.status=="guide" and not result.sources and result.reason_code=="guide_only"
+        if not report and not local_miss and (result.status not in {"no_match", "insufficient"} or result.reason_code in {
             "missing_personal_context", "web_unavailable", "private_query"
         }):
             continue
         query = result.retrieval_steps[0].query if result.retrieval_steps else turn.question
-        normal = unicodedata.normalize("NFKC", query).casefold()
-        key = digest(re.sub(r"[\s?？。!！]+", "", normal))
+        key = digest(normalized_question(query))
         if report:
             key = digest(key + rating)
             flagged[key] = rating
@@ -51,7 +50,8 @@ def queue(turns, checks, closed, english, ratings=None):
             if hits and hits[-1].result.retrieval_steps:
                 query = hits[-1].result.retrieval_steps[0].query
             tasks.append(Task(check.key, check.field if english else check.zh, len(hits), query, check))
-    return sorted((t for t in tasks if t.key not in closed), key=lambda t: -t.count)
+    return sorted((t for t in tasks if t.key not in closed),
+                  key=lambda t: -priority(topic(t.query),t.count))
 
 
 def evidence_for(task, document):
