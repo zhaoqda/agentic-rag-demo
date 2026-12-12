@@ -137,3 +137,6 @@ def rank_entries(texts, query, limit, hybrid=None):
     for body, score in ranked:
         selected.setdefault(body, score)
     return list(selected.items())[:limit]
+
+
+XILI_RELEASE = 3

@@ -138,3 +138,6 @@ def assemble(guide=GUIDE_PATH, updates=()):
         from campus_knowledge import prepare_public_index
         prepare_public_index([e.text for e in parse_guide(html)])
     return html.encode(), checks
+
+
+XILI_RELEASE = 3

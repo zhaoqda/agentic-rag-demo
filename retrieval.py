@@ -53,3 +53,6 @@ def simple_retrieve(chunks: List[str], query: str, k: int = 3) -> List[Tuple[str
     if k <= 0 or not chunks or not query.strip():
         return []
     return BM25Index(chunks).search(query, k)
+
+
+XILI_RELEASE = 3

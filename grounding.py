@@ -105,9 +105,9 @@ def validate_answer(raw, sources, retrieval_query, *, citation_language="zh", st
                 from claim_checks import unsupported_explicit_facts
                 if any(unsupported_explicit_facts(text, quote).values()):
                     return AnswerResult(
-                        "结论中的楼栋或时间与引用摘句不一致，暂不展示为可靠答案。"
+                        "结论中的楼栋、楼层、时间、金额或功率与引用摘句不一致，暂不展示为可靠答案。"
                         if citation_language == "zh" else
-                        "The cited excerpt does not support a building or time in the answer.",
+                        "The cited excerpt does not support a location, time, price or wattage in the answer.",
                         "unverified", retrieval_query=retrieval_query, candidates=tuple(sources),
                         reason_code="unsupported_explicit_fact")
             evidence.append(ClaimEvidence(text.strip(), number, quote))
@@ -122,3 +122,6 @@ def validate_answer(raw, sources, retrieval_query, *, citation_language="zh", st
                             tuple(sources[i - 1] for i in used), retrieval_query, claim_evidence=tuple(evidence))
     except (ValueError, TypeError, AttributeError):
         return reject()
+
+
+XILI_RELEASE = 3

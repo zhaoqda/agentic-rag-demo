@@ -71,3 +71,29 @@ def matched_faq(texts, query):
     if scoped:
         return []
     return candidate or (list(unique_hits) if len(unique_hits) == 1 else [])
+
+
+def faq_revision(row, entries):
+    """Bind bilingual reading notes to exact evidence, independent of the model."""
+    from hashlib import sha256
+    parts = [row["zh"], row["en"], row["guide_summary"], row["supplement"]]
+    parts.extend(entries.get(key, "") for key in row["entries"])
+    return sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
+
+
+def reading_note(row, entries, english):
+    if not all(key in entries for key in row["entries"]) or row.get("revision") != faq_revision(row, entries):
+        return ""
+    return row.get("summary_en" if english else "guide_summary", "")
+
+def exact_english_query(question):
+    """Use curated bilingual question pairs only for exact, standalone matches."""
+    if not FAQ.is_file():
+        return ""
+    for row in json.loads(FAQ.read_text(encoding="utf-8")):
+        if row["en"].strip().casefold() == question.strip().casefold():
+            return row["zh"]
+    return ""
+
+
+XILI_RELEASE = 3

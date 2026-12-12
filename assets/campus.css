@@ -4,7 +4,7 @@
   --campus-gold: #bf963a;
   --campus-muted: #746a7a;
   --campus-line: #e9e2ed;
-  --campus-chat-width: 46rem;
+  --campus-chat-width: 60rem;
 }
 [data-testid="stAppViewContainer"] { background: #fff; }
 /* The chat scrolls on first render. Keep Streamlit's toolbar outside that scrollport. */
@@ -15,26 +15,14 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
 }
 [data-testid="stHeader"] { position: relative; flex: none; background: #fff; }
 [data-testid="stAppScrollToBottomContainer"] { flex: 1 1 0; min-height: 0; }
-/* Keep the welcome screen at the top when the bottom composer mounts. */
-[data-testid="stAppScrollToBottomContainer"]:has(.campus-welcome) > [data-testid="stMainBlockContainer"] {
-  flex: 1 1 auto;
-  padding-inline: clamp(1rem, calc((100% - var(--campus-chat-width)) / 2), 5rem);
-  min-height: 0;
-  overflow-y: auto;
-  /* Keep the welcome scroller from shifting its centered content away from the composer. */
-  scrollbar-width: none;
-}
 [data-testid="stLayoutWrapper"]:has(> .st-key-campus-header) {
-  position: sticky;
-  top: 0;
-  z-index: 2;
   background: #fff;
 }
 [data-testid="stMainBlockContainer"] { max-width: 1120px; padding-top: .65rem; }
 [data-testid="stSidebar"] { background: #faf8fc; border-right-color: var(--campus-line); }
 [data-testid="stSidebar"] h3 { font-size: .95rem; color: var(--campus-deep); }
-.st-key-campus-header { border-bottom: 1px solid var(--campus-line); padding-bottom: 1.2rem; }
-.campus-logo { display:block; width:min(345px,100%); height:auto; object-fit:contain; }
+.st-key-campus-header { border-bottom: 1px solid var(--campus-line); padding-bottom: .65rem; }
+.campus-logo { display:block; width:min(276px,100%); height:auto; object-fit:contain; }
 .st-key-campus-header button { border-color:var(--campus-line); color:var(--campus-purple); font-weight:650; min-height:2.2rem; padding:.3rem .6rem; }
 .campus-location { flex-shrink: 0; text-align: right; color: var(--campus-deep); }
 .campus-location strong {
@@ -45,33 +33,14 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
   display: block; color: var(--campus-muted); font-size: .69rem;
   letter-spacing: .14em; line-height: 1.65;
 }
-.campus-welcome { text-align: center; padding: clamp(1rem, 4vh, 2.8rem) 0 .75rem; }
-.campus-radio { display: block; width: clamp(64px, 6vw, 84px); height: auto; margin: 0 auto .8rem; }
-.campus-welcome h1 {
-  font-size: clamp(3.15rem, 7.2vw, 5.75rem); color: var(--campus-deep);
-  letter-spacing: .065em; font-weight: 650; line-height: 1.2;
-}
-.campus-welcome h1, .campus-welcome h1 span {
-  font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
-}
-.campus-welcome-en h1, .campus-welcome-en h1 span {
-  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
-  font-weight: 600; letter-spacing: -.028em; text-wrap: balance;
-}
-.campus-welcome p, .st-key-campus-suggestions button p {
-  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
-}
-.campus-welcome p { letter-spacing: .04em; margin-top: .45rem; color: var(--campus-muted); font-size: clamp(1.08rem, 2vw, 1.35rem); }
-.campus-welcome-en p { letter-spacing: .005em; }
-.st-key-campus-suggestions button p { font-size: 1.06rem; font-weight: 500; }
 [data-testid="stLayoutWrapper"]:has(> .st-key-campus-suggestions) {
   width: 100%;
   max-width: var(--campus-chat-width);
   margin-inline: auto;
 }
-.st-key-campus-suggestions { margin: 1.15rem 0; }
+.st-key-campus-suggestions { margin: 0; gap: .48rem; }
 .campus-suggest-label { color: var(--campus-muted); font-size: .85rem; text-align: center; }
-.st-key-campus-suggestions button { background: #faf8fc; border: 1px solid var(--campus-line); color: var(--campus-deep); min-height: 3.6rem; border-radius: 12px; }
+.st-key-campus-suggestions button { background: #faf8fc; border: 1px solid var(--campus-line); color: var(--campus-deep); min-height: 2.85rem; border-radius: 12px; }
 /* One surface for the model picker, editable text and native submit button. */
 [data-testid="stBottom"] :has(> [data-testid="stBottomBlockContainer"]) { background: #fff; }
 [data-testid="stBottomBlockContainer"] > [data-testid="stVerticalBlock"] { gap: .35rem; }
@@ -172,10 +141,6 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
   [data-testid="stMainBlockContainer"] { padding: .5rem 1rem 1rem; }
   .st-key-campus-header { padding-bottom: .7rem; }
   .st-key-campus-header button { min-height: 44px; }
-  .campus-welcome { padding: .7rem 0 0; }
-  .campus-radio { width: clamp(54px, 16vw, 76px); margin-bottom: 0; }
-  .campus-welcome h1 { font-size: clamp(2.35rem, 10vw, 3.6rem); padding: 0; }
-  .campus-welcome p { margin: .15rem 0 0; font-size: 1rem; }
   .st-key-campus-suggestions { margin: .4rem 0; gap: .4rem; }
   .st-key-campus-suggestions [data-testid="stHorizontalBlock"] { flex-direction: column; gap: .4rem; }
   .st-key-campus-suggestions [data-testid="stColumn"] { flex: none; width: 100%; }
@@ -198,19 +163,6 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
 }
-@keyframes campus-underline {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-.campus-welcome p::before {
-  content: "";
-  display: block;
-  width: clamp(48px, 5vw, 68px);
-  height: 2px;
-  margin: .35rem auto .95rem;
-  border-radius: 4px;
-  background: var(--campus-gold);
-}
 @keyframes campus-search {
   from { background-position: -45% 100%; }
   to { background-position: 145% 100%; }
@@ -227,9 +179,6 @@ div:has(> [data-testid="stHeader"]):has(> [data-testid="stAppScrollToBottomConta
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .campus-welcome h1 { animation: campus-arrive 650ms ease-out backwards; }
-  .campus-welcome p { animation: campus-arrive 600ms 160ms ease-out backwards; }
-  .campus-welcome p::before { animation: campus-underline 1s 280ms cubic-bezier(.22,.75,.25,1) backwards; }
   .st-key-campus-suggestions [data-testid="stColumn"] { animation: campus-arrive 440ms 320ms ease-out backwards; }
   .st-key-campus-suggestions [data-testid="stColumn"]:nth-child(2) { animation-delay: 430ms; }
   .st-key-campus-suggestions [data-testid="stColumn"]:nth-child(3) { animation-delay: 540ms; }
@@ -300,3 +249,65 @@ body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
 .campus-answer-details li::marker { color: #a78cb6; }
 .campus-detail-label { display: block; color: var(--campus-purple); font-weight: 650; }
 .campus-cite { color: var(--campus-purple); font-size: .72em; font-weight: 600; white-space: nowrap; }
+
+/* The home search participates in normal layout. Only follow-up chat is pinned. */
+[data-testid="stMainBlockContainer"] { max-width: 70rem; padding-inline: clamp(1rem, 6vw, 5rem); padding-bottom: 2rem; }
+.xili-hero {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: 24px;
+  background: #f3effb; min-height: clamp(160px, 16vw, 218px);
+  display: flex; align-items: center; padding-inline: 5%;
+}
+.xili-hero .skyline { position:absolute; bottom:0; right:0; width:70%; height:100%; object-fit:cover; object-position:right bottom; z-index:-1; }
+.xili-hero h1, .xili-hero h1 span {
+  color: var(--campus-deep); padding:0; font-size:clamp(2rem,4.5vw,3.65rem);
+  line-height:1.22; font-weight:750; font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  letter-spacing:.035em;
+}
+.xili-hero.en h1, .xili-hero.en h1 span { font-family:"Avenir Next",system-ui,sans-serif; letter-spacing:-.045em; font-size:clamp(1.75rem,4vw,3.25rem); }
+.xili-radio { width:1.05em; vertical-align:middle; margin-inline-start:.22em; transform:rotate(9deg); }
+.xili-hero p { margin:.65rem 0 0; font-size:clamp(.95rem,1.5vw,1.18rem); color:#695580; letter-spacing:.05em; }
+.xili-hero.en p { letter-spacing:0; }
+.st-key-home-search { gap:.4rem; }
+.st-key-home-search [data-testid="stCaptionContainer"] p { text-align:center; color:var(--campus-muted); font-size:.77rem; line-height:1.45; }
+.st-key-campus-quick [data-testid="stHorizontalBlock"] { gap:.65rem; }
+.st-key-campus-quick button {
+  min-height:5.25rem; background:#fff; border:1px solid var(--campus-line);
+  border-radius:16px; color:var(--campus-deep); box-shadow:0 2px 7px #47206905;
+  display:flex; flex-direction:column; gap:.5rem;
+}
+.st-key-campus-quick button p { font-weight:550; font-size:.94rem; }
+.st-key-campus-quick button [data-testid="stIconMaterial"] { font-size:1.62rem; color:#714796; }
+.st-key-campus-quick button:hover { background:#f8f5fc; border-color:#ae9ac4; }
+.guide-hit { white-space:pre-line; overflow-wrap:anywhere; padding:.65rem 0; line-height:1.65; color:var(--campus-deep); }
+.guide-hit strong { color:var(--campus-purple); }
+.guide-hit small { color:var(--campus-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .xili-hero > div { animation:campus-arrive .5s ease-out backwards; }
+  .st-key-campus-quick button { transition:transform .18s, background .18s; }
+  .st-key-campus-quick button:hover { transform:translateY(-3px); }
+}
+@media(max-width:800px) {
+  .st-key-campus-quick [data-testid="stHorizontalBlock"] { flex-direction:row; flex-wrap:wrap; gap:.5rem; }
+  .st-key-campus-quick [data-testid="stColumn"] { min-width:0!important; flex:1 0 30%!important; }
+  .st-key-campus-quick button { min-height:4.25rem; gap:.25rem; }
+  .xili-hero .skyline { width:60%; mask-image:linear-gradient(to right, transparent, black 38%); }
+}
+@media(max-width:640px) {
+  [data-testid="stMainBlockContainer"] { padding-inline:1rem; }
+  .campus-location strong { font-size:clamp(.77rem,3.6vw,1.1rem); }
+  .campus-location span { font-size:.5rem; }
+  .xili-hero { min-height:132px; border-radius:18px; }
+  .xili-hero h1, .xili-hero h1 span { font-size:clamp(1.45rem,7.2vw,2rem); }
+  .xili-hero.en h1, .xili-hero.en h1 span { font-size:clamp(1.3rem,6vw,1.75rem); }
+  .xili-hero p { font-size:.82rem; margin-top:.45rem; }
+  .xili-hero .skyline { width:55%; height:92%; mask-image:linear-gradient(to right,transparent 2%,black 58%),linear-gradient(to bottom,transparent,black 20%); mask-composite:intersect; }
+  .st-key-campus-quick button p { font-size:.86rem; }
+}
+.xili-hero { margin-bottom:1.1rem; }
+.st-key-campus-header { border:0; }
+.campus-suggest-label { margin:.3rem 0 .75rem; }
+.xili-hero.en h1, .xili-hero.en h1 span { font-weight:600; }
+@media(max-width:360px) {
+  .st-key-campus-quick button { padding-inline:.1rem; }
+  .st-key-campus-quick button p { font-size:.8rem; }
+}

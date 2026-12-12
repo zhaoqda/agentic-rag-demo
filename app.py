@@ -112,14 +112,16 @@ if campus_guide:
         with language_col:
             st.button(tr("EN", "中文"), key="campus_language_button", on_click=switch_language,
                       help=tr("Switch to English", "切换为中文"), use_container_width=True)
+    from campus_quick import local_result, quick_access, show_hits
     if not conversation.turns:
+        skyline = base64.b64encode((ROOT / "assets/xili-campus.svg").read_bytes()).decode("ascii")
         title = tr("西丽小灵通", "Xili Help Desk")
         slogan = tr("西丽虽远，答案很近", "Life at Xili, one question away.")
         st.markdown(f"""
-<section class="campus-welcome {'campus-welcome-en' if english else ''}">
-  <img class="campus-radio" src="{radio_url}" alt="" width="100" height="100">
-  <h1>{title}</h1>
-  <p>{slogan}</p>
+<section class="xili-hero {'en' if english else ''}">
+  <img class="skyline" src="data:image/svg+xml;base64,{skyline}" alt="">
+  <div><h1>{title}<img class="xili-radio" src="{radio_url}" alt=""></h1>
+  <p>{slogan}</p></div>
 </section>
 """, unsafe_allow_html=True)
 if "model_session" not in st.session_state:
@@ -356,7 +358,7 @@ if blocked:
     st.info(tr("当前文档禁止模型调用。文件仍由应用服务器处理；下方可检索原文，不生成 AI 回答。此处只做关键词检索，不触发向量模型下载。禁止发送无法撤回此前已发送的内容。", "Model calls are disabled. You can still search the guide. Previously sent requests cannot be recalled."))
 
 if conversation.document and not pending and not too_large and conversation.document.passages:
-    lookup_area = st.sidebar if campus_guide and not blocked else st
+    lookup_area = st.sidebar if campus_guide else st
     with lookup_area.expander(tr("仅检索原文 · 不调用模型", "Search original text (no model calls)"), expanded=blocked):
         with st.form("original_passages"):
             local_query = st.text_input(tr("输入文档中的关键词", "Enter keywords"), max_chars=400)
@@ -399,6 +401,7 @@ with (settings_area if campus_guide else st.sidebar):
         st.caption(tr("校区模式逐条复核引用、校区和冲突。必要时再修正一次并重新复核，会增加耗时和费用。", "Campus mode reviews claims and citations. One correction and a fresh review may add time and cost."))
 
 configured = bool(service and service.configured)
+local_only = campus_guide and (blocked or not configured or st.session_state.get("guide_only", False))
 approved = bool(service and model_session.allowed(service, conversation.document_key))
 if configured and conversation.document and not pending and not too_large and not blocked:
     if not approved:
@@ -412,20 +415,20 @@ if configured and conversation.document and not pending and not too_large and no
         if revoke_area.button(tr("撤回发送许可", "Revoke permission")):
             model_session.revoke()
             st.rerun()
-if not configured:
-    st.info(tr("暂未连接问答服务，可从侧栏浏览校园指南。", "The answer service is not configured. Browse the guide in the sidebar.") if campus_guide else "尚未配置回答服务。可以先查看文档；已有问答仍可导出。")
+if not configured and not campus_guide:
+    st.info("尚未配置回答服务。可以先查看文档；已有问答仍可导出。")
 
 if campus_guide and conversation.document:
-    can_draft = configured and approved and not blocked and not preview_enabled
+    can_draft = approved and not local_only and not preview_enabled
     review_panel(conversation, source_checks, tr, english, service, model_session,
-                 web_enabled and not blocked and not preview_enabled, can_draft)
+                 web_enabled and not local_only and not preview_enabled, can_draft)
 
 scope = (conversation.document_key, service.fingerprint if service else None,
          include_history, mode, review_conditions, expand_evidence, agentic, web_enabled, english,
          (evidence_guidance, answer_guidance) if campus_guide else (),
          tuple((t.question, t.result.answer, t.result.status) for t in conversation.turns))
 flow = st.session_state.get("preview_flow")
-if flow and (flow.scope != scope or blocked or not approved or not configured or pending or too_large or not preview_enabled):
+if flow and (local_only or flow.scope != scope or blocked or not approved or not configured or pending or too_large or not preview_enabled):
     st.session_state.pop("preview_flow", None)
     flow = None
     st.info("发送范围或设置已变化，待发送请求已取消；已完成的请求无法撤回。")
@@ -451,29 +454,30 @@ if flow and flow.pending:
             st.session_state.pop("preview_flow", None)
             st.rerun()
 
-chat_disabled = bool(flow or pending or too_large or blocked or not configured
+chat_disabled = bool(flow or pending or too_large or ((blocked or not configured) and not local_only)
                      or (not approved and not campus_guide)
                      or not conversation.document or not conversation.document.passages)
 suggestion = None
-if campus_guide and not conversation.turns and not flow:
-    with st.container(key="campus-suggestions"):
-        st.markdown(f'<div class="campus-suggest-label">{tr("试试这些问题", "Try asking")}</div>', unsafe_allow_html=True)
-        for column, example in zip(st.columns(3), (tr("西丽哪里能健身？", "Where can I work out at Xili?"), tr("西丽哪里能自习？", "Where can I study at Xili?"), tr("校车怎么坐？", "How do I take the campus shuttle?"))):
-            with column:
-                if st.button(example, use_container_width=True, disabled=chat_disabled):
-                    suggestion = example
 if campus_guide:
-    with st.bottom:
+    with (st.bottom if conversation.turns else st.container(key="home-search")):
         with st.container(key="campus-composer", horizontal=True, vertical_alignment="center", gap=None):
-            if service:
-                with st.popover(editions[service.model][0], key="campus-mode-menu",
+            if service and not blocked:
+                label = tr("查原文", "Guide") if local_only else editions[service.model][0]
+                with st.popover(label, key="campus-mode-menu",
                                 help=tr("切换搜索与回答模型", "Switch search and answer model")):
+                    st.toggle(tr("仅查指南原文", "Guide search only"), key="guide_only")
                     st.radio(tr("搜索与回答模型", "Search and answer model"),
-                             list(options), format_func=model_label, key="campus_answer_service")
-                    st.caption(tr("先查校园指南，资料不足时可联网补查。",
+                             list(options), format_func=model_label, key="campus_answer_service",
+                             disabled=st.session_state.guide_only)
+                    if not configured:
+                        st.caption(tr("当前模型未配置，已改用指南检索。", "Model unavailable. Using guide search."))
+                    elif not local_only:
+                        st.caption(tr("先查校园指南，资料不足时可联网补查。",
                                   "Searches the campus guide first, with web lookup when needed."))
             question = st.chat_input(tr("问问西丽校园生活…", "Ask about campus life…"), max_chars=400, disabled=chat_disabled)
-        if configured:
+        if local_only:
+            st.caption(tr("当前仅查指南原文 · 不调用模型或联网搜索", "Guide search only · No AI or external search"))
+        elif configured:
             if english:
                 notice = f"By sending, you agree to {service.model} processing your question and relevant guide excerpts"
                 if include_history:
@@ -488,7 +492,25 @@ if campus_guide:
                 if web_enabled:
                     notice += "，必要时使用 Tavily 联网搜索"
                 st.caption(notice + "。请勿输入私人信息。")
+    if conversation.document and not flow and not pending:
+        quick_access(conversation.document, tr, english)
+if campus_guide and not conversation.turns and not flow:
+    with st.container(key="campus-suggestions"):
+        st.markdown(f'<div class="campus-suggest-label">{tr("试试这些问题", "Try asking")}</div>', unsafe_allow_html=True)
+        for column, example in zip(st.columns(3), (tr("晚上去哪儿自习？", "Where can I study late?"), tr("洗衣烘干收费吗？", "Is laundry free?"), tr("校车怎么预约？", "How do I book a shuttle?"))):
+            with column:
+                if st.button(example, use_container_width=True, disabled=chat_disabled):
+                    suggestion = example
+if campus_guide:
     question = question or suggestion
+    if local_only and question and question.strip() and not chat_disabled:
+        start = perf_counter()
+        result = local_result(conversation.document, question.strip())
+        conversation.turns.append(EvidenceTurn(question.strip(), result, "Guide", perf_counter() - start,
+                                               history_allowed=False))
+        st.rerun()
+    if local_only:
+        question = None
 else:
     question = st.chat_input("问一个问题，也可以接着上一轮追问…", max_chars=400, disabled=chat_disabled)
 if (question and not chat_disabled) or resume:
@@ -536,7 +558,12 @@ if (question and not chat_disabled) or resume:
         except PreviewRequired:
             paused = True
         except Exception as exc:
-            result = AnswerResult(str(exc), "error", reason_code="service_or_processing_error",
+            if campus_guide and isinstance(exc, (RuntimeError, ValueError, OSError, TimeoutError)):
+                result = local_result(conversation.document, question, failed=True)
+            elif campus_guide:
+                result = AnswerResult("本轮处理失败，请重试或使用速查。", "error", reason_code="processing_error")
+            else:
+                result = AnswerResult(str(exc), "error", reason_code="service_or_processing_error",
                                   next_step="根据错误提示检查服务或稍后重试；不会自动切换模型。")
         if paused:
             progress.update(label=tr("等待确认发送", "Waiting for confirmation"), state="complete", expanded=False)
@@ -578,7 +605,12 @@ for number, turn in enumerate(conversation.turns, 1):
             if result.reason_code == "answer_language":
                 displayed_answer = "We couldn't generate an English answer. Please try again."
             displayed_next_step = "Try a more specific question or check the source excerpts." if result.next_step else ""
-        if result.status == "answered":
+            if result.reason_code == "private_query":
+                displayed_answer = "Search terms may contain personal information. No request was sent to web search."
+                displayed_next_step = "Try public place or service names only."
+        if campus_guide and result.status == "guide":
+            show_hits(result, tr, english)
+        elif result.status == "answered":
             if campus_guide:
                 render_campus_answer(result)
             else:
@@ -587,7 +619,7 @@ for number, turn in enumerate(conversation.turns, 1):
             st.error(displayed_answer)
         else:
             st.info(displayed_answer)
-        if campus_guide and result.status in {"no_match", "insufficient"}:
+        if campus_guide and result.status in {"no_match", "insufficient"} and result.reason_code != "private_query":
             note = missing_info_note(result.retrieval_query or turn.question) if not english else ""
             if note:
                 st.caption(note)
@@ -620,6 +652,7 @@ for number, turn in enumerate(conversation.turns, 1):
                          "search": tr("继续补检", "Search again"), "stop": tr("停止并提示资料不足", "Insufficient evidence"),
                          "budget_exhausted": tr("达到补检上限", "Search limit reached"), "repeated_query": tr("补检词重复", "Repeated query"),
                          "invalid_plan": tr("证据判断格式异常", "Invalid evidence decision"), "web_search": tr("转为联网补检", "Search the web"),
+                         "private_query": tr("已拦截疑似私人信息", "Private search blocked"),
                          "web_unavailable": tr("联网服务暂时不可用", "Web search unavailable")}
             with st.expander(tr("检索过程", "Search process") + (duration if campus_guide else "")):
                 for index, step in enumerate(result.retrieval_steps, 1):

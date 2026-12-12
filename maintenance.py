@@ -31,7 +31,7 @@ def queue(turns, checks, closed, english, ratings=None):
         rating = (ratings or {}).get(number)
         report = result.status == "answered" and rating in {"wrong", "stale", "missing"}
         if not report and (result.status not in {"no_match", "insufficient"} or result.reason_code in {
-            "missing_personal_context", "web_unavailable"
+            "missing_personal_context", "web_unavailable", "private_query"
         }):
             continue
         query = result.retrieval_steps[0].query if result.retrieval_steps else turn.question
@@ -132,3 +132,6 @@ def reviewed_html(task, title, note, citations):
         heading = f"[{task.check.entry}] {heading}"
     return article(review_id(task.key), heading, note.strip(),
                    "Reviewed supplement · " + " | ".join(citations), date.today().isoformat())
+
+
+XILI_RELEASE = 3

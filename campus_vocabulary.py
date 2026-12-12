@@ -7,6 +7,7 @@ from unicodedata import normalize
 
 # Alternative expressions map to terms, never to answers or document IDs.
 CUES = (
+    (r"book.*(?:shuttle|campus bus)|(?:shuttle|campus bus).*reserv|预约.*(?:校车|班车)|(?:校车|班车).*预约", "怎么预约校车 西丽线预约及乘车"),
     (r"外卖|food delivery|takeout|takeaway|meal locker", "外卖柜 外卖定位"),
     (r"包裹|收件|快递|\b(?:packages?|parcels?|courier)\b", "快递 取件"),
     (r"早饭|午饭|晚饭|开饭|饭点|\b(?:breakfast|lunch|dinner|mealtimes?)\b", "食堂 营业时间 早餐 午餐 晚餐"),
@@ -14,7 +15,7 @@ CUES = (
     (r"访客|朋友来|\b(?:guests?|visitors?|visiting)\b", "访客 探访 公寓"),
     (r"烘衣|洗衣|\b(?:washers?|dryers?|laundry)\b", "洗衣房 烘干机 洗衣机"),
     (r"烧开水|煮饭|电煮锅|cook(?:ing|er)?\b|kettle|wattage", "违禁物品 电热壶 烹饪"),
-    (r"熬夜|通宵|背书|overnight|all.nighter", "通宵自习 图书馆"),
+    (r"熬夜|通宵|晚上.*自习|自习.*晚上|背书|overnight|all.nighter", "通宵自习 图书馆"),
     (r"晚归|回宿舍太晚|回寝|夜不归宿|curfew|late entry", "门禁 归宿"),
     (r"成绩证明|成绩单|transcripts?", "自助成绩打印机 成绩表"),
     (r"\b(?:wi-?fi|router|ethernet)\b", "宿舍 无线网络 WiFi"),
@@ -44,3 +45,6 @@ def keyword_hints(query):
         if re.search(pattern, text):
             hints.append(hint)
     return hints[:3]
+
+
+XILI_RELEASE = 3

@@ -1,16 +1,22 @@
 """Streamlit entry point for the Xili campus guide."""
 
-from importlib import reload
+from importlib import import_module, reload
 from pathlib import Path
 from runpy import run_path
 
-import campus_sources
-import campus_review_ui
-
-# A running Streamlit worker can retain older imports across a Git deployment.
-# Refresh only the outdated modules, once, in dependency order.
-for module in (campus_sources, campus_review_ui):
-    if getattr(module, "SOURCE_VIEW_VERSION", 1) < 2:
+# Streamlit may keep old imports when the repository updates in place.
+# Reload dependencies before their consumers, only on a version mismatch.
+for name in ("retrieval", "campus_knowledge", "campus_faq", "campus_vocabulary", "campus_ranking",
+             "campus_sources", "web_search", "claim_checks", "grounding", "rag_core",
+             "maintenance", "campus_quick"):
+    module = import_module(name)
+    stamp = Path(module.__file__).stat().st_mtime_ns
+    if getattr(module, "XILI_RELEASE", 0) < 3 or getattr(module, "_xili_stamp", stamp) != stamp:
         reload(module)
+    module._xili_stamp = stamp
+
+import campus_review_ui
+if getattr(campus_review_ui, "SOURCE_VIEW_VERSION", 1) < 2:
+    reload(campus_review_ui)
 
 run_path(str(Path(__file__).with_name("app.py")), init_globals={"CAMPUS_GUIDE": True})

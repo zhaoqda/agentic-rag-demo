@@ -167,7 +167,10 @@ def _retrieve_with_agent(retrieve, question, caller, source_limit, report, guida
                     raise ValueError("Invalid search query")
                 next_query = next_query.strip()
                 next_channel = "web" if action == "web_search" else "local"
-                if ((next_channel == "web" and web_used) or
+                from web_search import public_query
+                if next_channel == "web" and not public_query(next_query):
+                    action = "private_query"
+                elif ((next_channel == "web" and web_used) or
                         (next_channel == "local" and local_used >= _MAX_FOLLOWUP_SEARCHES)):
                     action = "budget_exhausted"
                 elif " ".join(next_query.casefold().split()) in {
@@ -207,7 +210,13 @@ def answer_document(document: Document, query: str, retriever=None, history=(), 
             "Keep Chinese characters out of claim text, including parentheses.\n"
         )
         evidence_guidance += "\nThe campus knowledge base is Chinese. Use Chinese terms for local supplementary retrieval.\n"
-        if re.search(r"[A-Za-z]", retrieval_query) and not re.search(r"[\u3400-\u9fff]", retrieval_query):
+        local_translation = ""
+        if strict_grounding and document.filename.lower().endswith(".html"):
+            from campus_faq import exact_english_query
+            local_translation = exact_english_query(retrieval_query)
+        if local_translation:
+            initial_query = local_translation
+        elif re.search(r"[A-Za-z]", retrieval_query) and not re.search(r"[\u3400-\u9fff]", retrieval_query):
             report("正在将英文问题转换为中文检索词…")
             translation_prompt = (
                 'Translate the question into a concise Chinese search query for the CUHK-Shenzhen Xili campus guide. '
@@ -220,7 +229,7 @@ def answer_document(document: Document, query: str, retriever=None, history=(), 
                 raise ValueError("English query translation failed. Please try again.")
             initial_query = translated.strip()
     if strict_grounding:
-        answer_guidance += ("\n每条结论的引文必须直接包含该结论所述的楼栋、时间、金额及适用限制。"
+        answer_guidance += ("\n每条结论的引文必须直接包含该结论所述的楼栋、楼层、时间、金额、功率及适用限制。"
                             "不同设施或来源分别引用；不能用仅相关但不支持结论的摘句。\n")
     steps = ()
     combined_raw = None
@@ -236,6 +245,11 @@ def answer_document(document: Document, query: str, retriever=None, history=(), 
             return AnswerResult("证据判断结果未通过格式检查。", "unverified", retrieval_query=retrieval_query,
                                 candidates=tuple(sources), reason_code="invalid_evidence_plan",
                                 next_step="查看候选原文，或重新提问。", retrieval_steps=steps,
+                                retrieved_sources=tuple(sources))
+        if decision == "private_query":
+            return AnswerResult("补检词可能包含个人信息，未发送给搜索服务。", "insufficient",
+                                retrieval_query=retrieval_query, candidates=tuple(sources), reason_code=decision,
+                                next_step="请仅使用公开地点和服务名称。", retrieval_steps=steps,
                                 retrieved_sources=tuple(sources))
         if decision == "web_unavailable":
             return AnswerResult("内置资料仍不足，联网搜索暂时不可用。", "insufficient",
@@ -332,3 +346,6 @@ def query_document(document: Document, query: str, retriever=None) -> Tuple[str,
 def rag_query(text: str, query: str, retriever=None) -> Tuple[str, List[str]]:
     answer, sources = query_document(text_document(text), query, retriever)
     return answer, [source.text for source in sources]
+
+
+XILI_RELEASE = 3

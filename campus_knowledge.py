@@ -129,4 +129,14 @@ def campus_source_details(text):
     if not source:
         match = re.search(r"来源[:：]\s*([^\n]+)", text)
         source = match.group(1).strip() if match else ""
-    return text.splitlines()[0], source, field("verified_at")
+    title = text.splitlines()[0]
+    checked = field("verified_at")
+    if not checked and title.startswith("【"):
+        # Legacy guide headings put the recording date after the last delimiter.
+        match = re.search(r"｜(?:核对于\s*)?(\d{4}-\d{2}-\d{2})】$", title)
+        if match:
+            checked = match[1]
+    return title, source, checked
+
+
+XILI_RELEASE = 3

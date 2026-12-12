@@ -19,7 +19,7 @@ def explicit_buildings(value):
     labels = {(match[1] or match[2]).translate(_DIGITS).upper() for match in _BUILDING.finditer(value)}
     # Campus labels such as 7B appear without 栋. Do not match A4 paper or 7pm.
     labels.update(label.upper() for label in re.findall(
-        r"(?<![a-z0-9-])([0-9]{1,2}[a-z])(?![a-z0-9])", value))
+        r"(?<![a-z0-9-])([0-9]{1,2}[a-e])(?![a-z0-9])", value))
     for pattern in (_BUILDING_LIST_EN, _BUILDING_LIST_ZH):
         for match in pattern.finditer(value):
             labels.update(number.translate(_DIGITS).upper()
@@ -48,10 +48,35 @@ def explicit_times(value):
 def unsupported_explicit_facts(claim, quote):
     """Return only explicit facts that cannot be located in the selected quote.
 
-    Deliberately avoid converting general numbers/dates/prices or guessing semantics.
+    Only compare recognized units, building labels, clock times and floor numbers.
     Cross-campus scope, omissions and negation are reviewed separately by the model.
     """
     return {
         "buildings": sorted(explicit_buildings(claim) - explicit_buildings(quote)),
         "times": sorted(explicit_times(claim) - explicit_times(quote)),
+        "quantities": sorted(quantities(claim) - quantities(quote)),
+        "floors": sorted(floors(claim) - floors(quote)),
     }
+
+
+def quantities(text):
+    """Normalize only explicit units. Do not infer prices from unrelated numbers."""
+    from decimal import Decimal
+    text = re.sub(r"(?<=\d),(?=\d{3}(?:\D|$))", "", _normalize(text))
+    currency = re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(?:元|块钱|rmb\b|cny\b|yuan\b)", text)
+    currency += re.findall(r"(?:¥|\brmb|\bcny)\s*(\d+(?:\.\d+)?)", text)
+    watts = re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(kw(?![a-z])|千瓦|瓦|watts?\b|w(?![a-z]))", text)
+    return ({("CNY", Decimal(n)) for n in currency} |
+            {("W", Decimal(n) * (1000 if unit in ("kw", "千瓦") else 1)) for n, unit in watts})
+
+
+def floors(value):
+    value = _normalize(value)
+    found = re.findall(r"(?<![\d十])([一二三四五六七八九]|\d{1,2})\s*(?:楼(?!栋|下)|层)", value)
+    found += re.findall(r"(?<![a-z0-9])(\d{1,2})(?:st|nd|rd|th)\s+floor", value)
+    found += re.findall(r"\bfloor\s+(\d{1,2})\b", value)
+    found += re.findall(r"(?<![a-z0-9])(\d{1,2})f(?![a-z0-9])", value)
+    return {n.translate(_DIGITS) for n in found}
+
+
+XILI_RELEASE = 3
