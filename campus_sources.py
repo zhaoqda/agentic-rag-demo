@@ -134,4 +134,7 @@ def assemble(guide=GUIDE_PATH, updates=()):
             return ""
         return match[1] + "".join(additions[match[2]]) + "</article>"
     html = re.sub(r'(<article\b[^>]*data-entry-id="([^"]+)"[^>]*>.*?)</article>', join, html, flags=re.S)
+    if guide == GUIDE_PATH and not updates:
+        from campus_knowledge import prepare_public_index
+        prepare_public_index([e.text for e in parse_guide(html)])
     return html.encode(), checks

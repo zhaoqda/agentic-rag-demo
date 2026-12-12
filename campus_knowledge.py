@@ -73,27 +73,50 @@ def rank_campus_texts(texts, query, limit):
     return rank_entries(texts, query, limit)
 
 
-def lexical_rank(texts, query, limit):
-    """Rank complete campus entries, favoring their title and common question patterns."""
-    from retrieval import simple_retrieve
+class GuideIndex:
+    def __init__(self, texts):
+        from retrieval import BM25Index
+        self.body = BM25Index(texts)
+        self.fields = []
+        for weight, extract in ((2, lambda t: t.partition("answer_steps")[0]),
+                                (3, lambda t: t.splitlines()[0])):
+            mapping = {}
+            for body in texts:
+                mapping.setdefault(extract(body), []).append(body)
+            self.fields.append((weight, BM25Index(mapping), mapping))
 
-    text_scores = dict(simple_retrieve(texts, query, k=len(texts)))
-    headers, titles = {}, {}
-    for body in texts:
-        header = body.partition("answer_steps")[0]
-        headers.setdefault(header, []).append(body)
-        titles.setdefault(body.splitlines()[0], []).append(body)
-    for header, score in simple_retrieve(list(headers), query, k=len(headers)):
-        for body in headers[header]:
-            text_scores[body] = text_scores.get(body, 0) + score * 2
-    for title, score in simple_retrieve(list(titles), query, k=len(titles)):
-        for body in titles[title]:
-            text_scores[body] = text_scores.get(body, 0) + score * 3
-    if "龙岗" in query:
-        for body in text_scores:
-            if body.startswith("【LG-"):
-                text_scores[body] *= 2
-    return sorted(text_scores.items(), key=lambda item: item[1], reverse=True)[:limit]
+    def search(self, query, limit):
+        scores = dict(self.body.search(query, len(self.body.texts)))
+        for weight, index, mapping in self.fields:
+            for field, score in index.search(query, len(mapping)):
+                for body in mapping[field]:
+                    scores[body] = scores.get(body, 0) + score * weight
+        if re.search("龙岗|longgang", query, re.I):
+            for body in scores:
+                if body.startswith("【LG-"):
+                    scores[body] *= 2
+        return sorted(scores.items(), key=lambda pair: -pair[1])[:limit]
+
+
+_public_index = None
+
+
+def prepare_public_index(texts):
+    """Only called for the bundled guide, never uploads or session annotations."""
+    global _public_index
+    if _public_index is None or _public_index.body.texts != tuple(texts):
+        _public_index = GuideIndex(texts)
+
+
+def index_for(texts):
+    current = _public_index
+    if current is not None and current.body.texts == tuple(texts):
+        return current
+    return GuideIndex(texts)
+
+
+def lexical_rank(texts, query, limit):
+    return index_for(texts).search(query, limit)
 
 
 def campus_source_details(text):

@@ -75,9 +75,8 @@ class HybridCampusRetriever:
         return rank_entries(texts, question, k, self)
 
 
-def candidates(texts, query, depth, hybrid):
-    from campus_knowledge import lexical_rank
-    lexical = lexical_rank(texts, query, depth)
+def candidates(texts, query, depth, hybrid, index):
+    lexical = index.search(query, depth)
     semantic = hybrid.semantic(texts, query, depth) if hybrid else []
     if not semantic:
         return lexical
@@ -114,8 +113,10 @@ def facets(query):
 def rank_entries(texts, query, limit, hybrid=None):
     if not texts or not query.strip() or limit <= 0:
         return []
+    from campus_knowledge import index_for
+    index = index_for(texts)
     depth = max(12, limit * 3)
-    ranked = rerank(candidates(texts, query, depth, hybrid), query)
+    ranked = rerank(candidates(texts, query, depth, hybrid, index), query)
     # Reserve up to two slots per detected topic without extra remote/model calls.
     # Full-query scope applies to each topic. Keep complete entries and deduplicate.
     selected = {}
@@ -123,9 +124,10 @@ def rank_entries(texts, query, limit, hybrid=None):
     from campus_faq import matched_faq
     for match in matched_faq(texts, query):
         selected[match] = scores.get(match, 0)
+    from campus_vocabulary import keyword_hints
     pools = []
-    for topic in facets(query):
-        pool = candidates(texts, topic, depth, None)
+    for topic in dict.fromkeys(keyword_hints(query) + facets(query)):
+        pool = index.search(topic, depth)
         pools.append(rerank(pool, query))
     for position in range(2 if limit >= 6 else 1):
         for pool in pools:

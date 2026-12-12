@@ -1,5 +1,6 @@
 """Retrieve linked originals, never a prewritten FAQ answer."""
 from datetime import date
+from functools import lru_cache
 from html import escape
 import json
 from pathlib import Path
@@ -28,6 +29,13 @@ def append_faq(guide, ids, additions):
             additions[refs[0]].append("<p>" + escape(body) + "</p>")
 
 
+@lru_cache(maxsize=1)
+def _patterns(payload):
+    return [(r["entries"], r.get("anchors", []),
+             [(v.casefold(), set(_tokens(v))) for v in (r["zh"], r["alias"], r["en"])])
+            for r in json.loads(payload)]
+
+
 def matched_faq(texts, query):
     """Use high-overlap question variants to nominate articles in this guide only."""
     by_id = {text.split(maxsplit=1)[0]: text for text in texts if text.strip()}
@@ -37,24 +45,23 @@ def matched_faq(texts, query):
     if not tokens:
         return []
     best, candidate = .76, []
-    rows = json.loads(FAQ.read_text(encoding="utf-8"))
+    rows = _patterns(FAQ.read_bytes())
     unique_hits = set()
     scoped = any(place in query.casefold() for place in ("龙岗", "longgang", "西校区"))
-    for row in rows:
-        targets = [by_id[ref] for ref in row["entries"] if ref in by_id]
+    for refs, anchors, variants in rows:
+        targets = [by_id[ref] for ref in refs if ref in by_id]
         if not targets:
             continue
         # A distinctive keyword helps short, colloquial requests. Avoid guessing
         # a single topic when several independent entries match.
-        for key in row.get("anchors", []):
+        for key in anchors:
             if (key.casefold() in tokens if key.isascii() else key in query):
                 unique_hits.add(targets[0])
-        for variant in (row["zh"], row["alias"], row["en"]):
+        for variant, other in variants:
             if query.strip().casefold() == variant.casefold():
                 return targets
             if scoped:
                 continue
-            other = set(_tokens(variant))
             common = len(tokens & other)
             if common < 2:
                 continue

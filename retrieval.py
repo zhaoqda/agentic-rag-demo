@@ -19,27 +19,37 @@ def _tokens(text: str) -> List[str]:
     return tokens
 
 
+class BM25Index:
+    """Corpus-only inverted index. Questions and search results are never cached."""
+
+    def __init__(self, chunks):
+        self.texts = tuple(chunks)
+        self.postings = {}
+        lengths = []
+        for i, text in enumerate(self.texts):
+            counts = Counter(_tokens(text))
+            lengths.append(sum(counts.values()))
+            for term, count in counts.items():
+                self.postings.setdefault(term, []).append((i, count))
+        average = sum(lengths) / len(lengths) if lengths else 0
+        for term, entries in self.postings.items():
+            df = len(entries)
+            idf = math.log(1 + (len(lengths) - df + .5) / (df + .5))
+            self.postings[term] = tuple(
+                (i, idf * count * 2.5 / (count + 1.5 * (.25 + .75 * lengths[i] / average)))
+                for i, count in entries
+            )
+
+    def search(self, query, k):
+        scores = Counter()
+        for term in sorted(set(_tokens(query))):
+            for i, weight in self.postings.get(term, ()):
+                scores[i] += weight
+        return [(self.texts[i], scores[i]) for i in sorted(scores, key=lambda i: (-scores[i], i))[:max(0, k)]]
+
+
 def simple_retrieve(chunks: List[str], query: str, k: int = 3) -> List[Tuple[str, float]]:
     """Rank matching passages with BM25. Scores are not confidence percentages."""
-    if k <= 0 or not chunks:
+    if k <= 0 or not chunks or not query.strip():
         return []
-    query_terms = set(_tokens(query))
-    if not query_terms:
-        return []
-    documents = [Counter(_tokens(chunk)) for chunk in chunks]
-    lengths = [sum(document.values()) for document in documents]
-    average_length = sum(lengths) / len(documents)
-    if average_length == 0:
-        return []
-    frequency = Counter(term for document in documents for term in document)
-    results = []
-    for chunk, document, length in zip(chunks, documents, lengths):
-        score = 0.0
-        for term in query_terms:
-            count = document.get(term, 0)
-            if count:
-                inverse_frequency = math.log(1 + (len(documents) - frequency[term] + 0.5) / (frequency[term] + 0.5))
-                score += inverse_frequency * count * 2.5 / (count + 1.5 * (0.25 + 0.75 * length / average_length))
-        if score > 0:
-            results.append((chunk, score))
-    return sorted(results, key=lambda item: item[1], reverse=True)[:k]
+    return BM25Index(chunks).search(query, k)
