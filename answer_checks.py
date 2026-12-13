@@ -39,6 +39,7 @@ def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_la
 最多六项；每项摘句必须真实存在，至少六个非空白字符。不要生成新的答案或推测缺失规则。
 '''
     if strict:
+        prompt += "已收录的住户直接记录能支持同一地点、范围的实际使用情况。校方没有写明不构成冲突，不应仅因此否决有出处的生活建议。不能把住户记录扩展为正式政策、所有场次或永久承诺。未询问价格时，推荐菜品不要求附上价格。\n"
         prompt = prompt.replace('{"complete":true,"issues":[]}',
             '{"complete":true,"issues":[],"verified":[{"claim_id":1,"source_id":1}]}')
         prompt += ("通过时必须按 claims 原顺序逐项返回 verified，包含每一项的 claim_id 和对应原始 source_id。"
@@ -94,3 +95,6 @@ def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_la
         return replace(result, answer='条件核对结果未通过格式或原文检查，暂不展示为可靠答案。',
             status='unverified', sources=(), candidates=tuple(sources), reason_code='review_invalid',
             next_step='查看候选原文，或重新提问。', review_status='invalid', reviewed_answer=result.answer)
+
+
+XILI_RELEASE = 4

@@ -7,7 +7,7 @@ from runpy import run_path
 # Streamlit may keep old imports when the repository updates in place.
 # Reload dependencies before their consumers, only on a version mismatch.
 for name in ("retrieval", "campus_knowledge", "campus_faq", "campus_vocabulary", "campus_ranking",
-             "campus_sources", "web_search", "claim_checks", "grounding", "rag_core",
+             "campus_sources", "web_search", "claim_checks", "grounding", "answer_checks", "rag_core", "campus_precision",
              "campus_quality", "maintenance", "campus_cards", "campus_answer_view", "campus_quick", "campus_plan", "campus_personal",
              "campus_live", "campus_notices", "campus_tools_ui"):
     module = import_module(name)

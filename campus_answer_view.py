@@ -87,7 +87,7 @@ def _row(text, ref="", lead=False, en=False, guide=False):
     caution = bool(_HINT.search(text))
     classes = "xa-row" + (" xa-lead" if lead else "")
     if not lead and (resident or caution):
-        classes += " xa-aside"
+        classes += " xa-aside" if caution else " xa-record"
         if not label:
             label = (("Resident report" if en else "住户记录") if resident
                      else ("Check first" if en else "需留意"))
@@ -111,7 +111,7 @@ def _guide(result, en):
     if re.search(r"收费|免费|free\b|fees?\b", query, re.I) and not re.search(
             r"哪里|在哪|怎么|where|how|weights", query, re.I):
         for i, sentence in enumerate(parts):
-            if re.match(r"收费方式|用电按|The guide does not confirm fees", sentence):
+            if re.match(r"用电按", sentence):
                 parts.insert(0, parts.pop(i))
                 break
     refs = "".join(f'<span class="xa-ref">[{i}]</span>' for i in range(1, len(result.sources)+1))
@@ -134,7 +134,8 @@ def _guide(result, en):
             items = re.split(r"(?=[①-⑩])", detail)
             lines = "".join(f'<div class="xa-body">{inline(s.strip())}</div>'
                             for s in items if s.strip())
-            rows.append(f'<div class="xa-row xa-aside"><div class="xa-label">{escape(label)}</div>{lines}</div>')
+            style = "xa-record" if label == "住户记录" else "xa-aside"
+            rows.append(f'<div class="xa-row {style}"><div class="xa-label">{escape(label)}</div>{lines}</div>')
     return "".join(rows)
 
 

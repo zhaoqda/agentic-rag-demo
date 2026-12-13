@@ -119,7 +119,7 @@ def focused_text(query, key, text, tr):
             slots = periods(line)
             if slots and (name != "5" or "仅为住户记录" in line):
                 prefix = (
-                    tr("住户记录，待确认", "Resident report only")
+                    tr("住户记录", "Resident report")
                     if name == "5"
                     else tr("指南时段", "Guide hours")
                 )
@@ -298,7 +298,7 @@ def _hours(entries, gym, now, tr):
                 card(
                     tr("5 栋 · 住户记录", "Building 5 · Resident report"),
                     " – ".join(times[0]),
-                    tr("小型健身房，开放时间待官方确认。", "Small gym. Hours are unconfirmed."),
+                    tr("小型健身房", "Small gym"),
                 )
             note(tr("出发前请先核对楼下公告。", "Check the posted notice before visiting."))
             return [key]
@@ -434,7 +434,7 @@ def _faq(entries, tr, english):
             f'<div class="xi-answer"><small>{tr("指南摘要", "Guide summary")} · {selected["recorded"]}</small>'
             f"<p>{escape(body)}</p></div>"
         )
-        if selected["supplement"] and not english:
+        if selected["supplement"] and not english and selected["supplement"] not in body and selected["id"] != 39:
             note(selected["source"] + " · " + selected["supplement"])
     else:
         note(tr("资料已更新，摘要待复核。", "The guide changed. Check the original text."))

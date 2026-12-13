@@ -84,7 +84,7 @@ class GuideTests(unittest.TestCase):
     def test_local_caveats_and_notes_are_visible(self):
         hit = local_result(self.doc, "Is laundry free?").sources[0]
         self.assertIn("收费方式文件未写明", excerpt(hit.text))
-        self.assertIn("尚未核实", excerpt(hit.text))
+        self.assertIn("洗衣和烘干都不另收费", excerpt(hit.text))
 
     def test_no_model_and_no_history_leak(self):
         with patch.dict(os.environ, {"TENCENT_API_KEY":"", "MODEL_SERVICES_JSON":"", "MODEL_SERVICES_CONFIG":""}), patch("requests.post") as post:
@@ -105,7 +105,7 @@ class GuideTests(unittest.TestCase):
         with patch.dict(os.environ, {"TENCENT_API_KEY":"test", "TENCENT_API_BASE_URL":"https://example.invalid/v1",
                                       "MODEL_SERVICES_JSON":"", "MODEL_SERVICES_CONFIG":""}), patch("model_services.ModelSession.call", side_effect=RuntimeError("provider private failure")):
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
-            app.chat_input[0].set_value("洗衣烘干要钱吗").run()
+            app.chat_input[0].set_value("7C洗衣房的洗衣机是什么品牌").run()
             self.assertFalse(app.exception)
             result = app.session_state.conversation.turns[0].result
             self.assertEqual(result.reason_code, "service_fallback")

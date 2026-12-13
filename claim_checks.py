@@ -140,9 +140,15 @@ def scope_issue(claim, quote, source, query=""):
     if "XC-STUDY-001" in ids and re.search(r"24\s*(?:小时|h)|全天|通宵|overnight|around the clock", c):
         if not re.search(r"(?:一|1)\s*[楼层]|first floor|floor 1\b|\b1(?:st floor|f)\b", c):
             return "floor"
-    if "XC-LAUNDRY-001" in ids and not uncertain and re.search(r"免费|不收费|不用钱|\bfree\b|no charge", c):
+    if "XC-LAUNDRY-001" in ids and re.search(
+            r"免费|不(?:另)?收费|不用钱|未收费|\bfree\b|no (?:extra )?charge", c):
+        # Resident observations support actual usage, not a universal policy.
         if re.search(r"未核实|未确认|没有收费|不确定|未写明", _normalize(source.text)):
-            return "fee"
+            attributed = re.search(r"住户|居民|\bresidents?\b", c)
+            evidence = re.search(r"不另收费|不收费|未收费|免费|no (?:extra )?charge", q)
+            blanket = re.search(r"全校|永久|一律|所有楼|校方规定|校方承诺|always|university policy|all buildings", c)
+            if blanket or not (attributed and evidence):
+                return "fee"
     if "XC-SHUTTLE-003" in ids and explicit_times(c):
         if "6d" in c and not uncertain and re.search(r"9:35|10:20", c):
             return "conflict"

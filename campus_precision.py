@@ -21,9 +21,13 @@ def canonical(text):
 _VARIANTS = {
     3: ("电费有免费额度吗", "水电费怎么交", "电费怎么交"),
     4: ("宿舍限电多少瓦", "宿舍功率上限是多少", "宿舍可以用电热壶吗", "Can I bring a kettle?"),
-    5: ("洗衣烘干收费吗", "洗衣机收费吗", "烘干机收费吗", "洗衣房收费吗", "Is laundry free?"),
+    5: ("洗衣烘干收费吗", "洗衣机收费吗", "烘干机收费吗", "洗衣房收费吗", "洗衣烘干免费吗",
+        "洗衣烘干要钱吗", "洗衣机和烘干机收费吗", "Is laundry free?", "Is drying free?"),
     6: ("宿舍要买路由器吗", "Do I need a router?"),
     9: ("西丽食堂在哪里", "西丽有哪些食堂"),
+    10: ("食堂有什么好吃的", "食堂有啥好吃的", "西丽食堂有什么好吃的", "食堂有什么推荐",
+         "食堂哪家好吃又实惠", "食堂推荐", "What’s good at the canteen?", "What's good at the canteen?",
+         "What should I eat at the canteen?"),
     11: ("食堂几点开饭", "食堂几点关门", "食堂晚餐几点结束", "When is dinner served?"),
     19: ("离学校最近的地铁站是哪个", "最近的地铁站是哪个"),
     22: ("西丽哪里能健身", "西丽有哪些健身房", "西丽校内有哪些健身房", "Where are the gyms on campus?"),
@@ -76,9 +80,13 @@ def guide_answer(document, query, english=False):
         if "3" in explicit_buildings(q):
             body += ("\n\nResidents report different hours. Check the posted notice."
                      if english else "\n\n住户记录与官方时段有出入，临时调整请看现场公告。")
-    if not english and row["supplement"] and row["id"] != 39:
+    if (not english and row["supplement"] and row["id"] != 39
+            and row["supplement"] not in body):
         body += "\n\n" + row["source"] + " · " + row["supplement"]
     sources = tuple(SourceChunk(index[k].text, document.filename,
                                 index[k].pages, index[k].locations) for k in row["entries"])
     return AnswerResult(body, "guide", sources=sources, retrieval_query=query,
                         reason_code="matched_guide_note")
+
+
+XILI_RELEASE = 4

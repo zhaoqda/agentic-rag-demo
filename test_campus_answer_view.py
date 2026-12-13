@@ -34,15 +34,16 @@ class AnswerViewTests(unittest.TestCase):
             self.assertEqual(html.count('class="xa-slots"'), 1, q)
             self.assertIn("19:30" if "食堂" in q or "dinner" in q else "19:00", html)
         html = answer_html(guide_answer(self.doc, "5栋健身房开放时间"))
-        self.assertIn("住户记录，待确认", html)
+        self.assertIn("住户记录", html)
 
     def test_fee_leads_and_report_remains_separate(self):
-        for q, term, resident in (("洗衣烘干收费吗", "收费方式未写明", "住户经验"),
-                                  ("Is laundry free?", "does not confirm fees", "resident recalls")):
+        for q, term, resident in (("洗衣烘干收费吗", "不另收费", "住户记录"),
+                                  ("Is laundry free?", "no extra charge", "Residents report")):
             html = answer_html(guide_answer(self.doc, q, q.isascii()), q.isascii())
             self.assertLess(html.index(term), html.index("7C"))
             self.assertIn(resident, html)
-            self.assertIn('xa-aside', html)
+            self.assertNotIn('xa-aside', html)
+            self.assertEqual(html.count(resident), 1)
 
     def test_generated_keeps_source_order_and_escapes_markup(self):
         quote = "A campus statement."

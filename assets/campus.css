@@ -274,6 +274,12 @@ body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
 }
 .campus-answer .xa-fact {font-weight:660; color:#593780}
 .campus-answer .xa-label {font-size:.9rem; color:#583481; font-weight:680; line-height:1.5; margin:0 0 .15rem}
+.campus-answer .xa-record {
+  margin-top:.8rem; padding:.62rem .88rem; border-radius:12px;
+  background:#f6f3fb; color:#41364e;
+}
+.campus-answer .xa-record .xa-label {color:#614582; font-size:.84rem}
+.campus-answer .xa-record .xa-body {line-height:1.7}
 .campus-answer .xa-aside {
   padding:.68rem .9rem; margin-top:.9rem; border-radius:4px 12px 12px 4px;
   border-left:3px solid #d7ac5d; color:#5b4831; background:#fdf8ef;

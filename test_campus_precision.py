@@ -42,12 +42,12 @@ class CampusPrecisionTests(unittest.TestCase):
 
     def test_qualified_results(self):
         for q, positive, negative in [
-            ("洗衣烘干收费吗", "未核实", "一律免费"),
+            ("洗衣烘干收费吗", "按住户记录，洗衣和烘干都不另收费", "一律免费"),
             ("电费有免费额度吗", "额度内免费", "水电全免"),
             ("宿舍可以用电热壶吗", "禁用", "2200W"),
             ("哪里能通宵自习", "一楼", "整栋通宵"),
             ("Where can I print?", "floor", "floor 5"),
-            ("Is laundry free?", "does not confirm", "always free"),
+            ("Is laundry free?", "Residents report no extra charge", "always free"),
         ]:
             result = guide_answer(self.doc, q, q.isascii())
             self.assertIn(positive, result.answer)
@@ -61,7 +61,7 @@ class CampusPrecisionTests(unittest.TestCase):
             self.assertIn("19:00–22:00", result.answer)
             self.assertNotRegex(result.answer, r"(?<!1)9:00–22:00")
         result = guide_answer(self.doc, "When does the gym close? · Building 5", True)
-        self.assertIn("Resident report only", result.answer)
+        self.assertIn("Resident report", result.answer)
         for q in ["13栋健身房开放时间", "7B健身房明天几点开门", "龙岗3栋健身房开放时间", "3B健身房几点开门"]:
             self.assertIsNone(guide_answer(self.doc, q))
 

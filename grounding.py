@@ -131,4 +131,66 @@ def validate_answer(raw, sources, retrieval_query, *, citation_language="zh", st
         return reject()
 
 
-XILI_RELEASE = 4
+# A price can be omitted from a recommendation, never from a price/budget request.
+_PRICE_QUERY = re.compile(
+    r"多少钱|收费|费用|价格|价钱|标价|预算|便宜|实惠|性价比|贵|划算|免费|元|块|[¥￥$]|\d|"
+    r"\b(?:prices?|costs?|how much|budget|cheap|under|afford\w*|free|discount|yuan|rmb)\b", re.I)
+_DISH_PRICE = re.compile(
+    r"(?P<dish>.+?)(?:[,，、]|[（(]|\s+)\s*(?:约|售价|单价|价格|标价|about|for)?\s*"
+    r"(?:[¥￥]\s*\d+(?:\.\d+)?|\d+(?:\.\d+)?\s*(?:元|块钱|yuan|rmb|cny))"
+    r"(?:一份|/份|左右)?[）)]?[。.！!]?\s*$", re.I)
+
+
+def recover_details(raw, sources, query, *, language, review):
+    """Salvage only independent facts. All remaining claims must pass validation again.
+
+    This runs after strict validation rejects an explicit fact. Never drop a
+    claim without a subsequent semantic review of the remaining answer.
+    """
+    from claim_checks import unsupported_explicit_facts
+    try:
+        value = parse_object(raw)
+    except (ValueError, TypeError, AttributeError):
+        return None
+    claims = value.get("claims")
+    if value.get("answerable") is not True or not isinstance(claims, list) or not 1 <= len(claims) <= 6:
+        return None
+
+    def check(items):
+        return validate_answer(json.dumps({"answerable": True, "claims": items}, ensure_ascii=False),
+                               sources, query, citation_language=language, strict_grounding=True)
+
+    kept = []
+    for claim in claims:
+        single = check([claim])
+        if single.status == "answered":
+            kept.append(claim)
+            continue
+        if single.reason_code != "unsupported_explicit_fact":
+            return None
+        text, quote = claim["text"], claim["quote"]
+        source = sources[claim["source_id"] - 1]
+        missing = unsupported_explicit_facts(text, quote)
+        if any(unit == "CNY" for unit, _ in missing["quantities"]) and _PRICE_QUERY.search(query):
+            return None
+        # Only remove trailing amounts on menu entries, never a negation, a
+        # spending limit, an eligibility condition or a fee on another service.
+        m = _DISH_PRICE.fullmatch(text)
+        if (m and not source.url and set(source.locations) & {"XC-FOOD-003", "XC-FOOD-004", "XC-FOOD-005"}
+                and any(unit == "CNY" for unit, _ in missing["quantities"])):
+            name = m["dish"].strip()
+            literal = re.sub(r"^(?:可以试试|推荐|可以选|试试|Try )", "", name, flags=re.I)
+            revised = dict(claim, text=name + ("." if language == "en" else "。"))
+            # Allow an inserted possessive between a stall name and a dish.
+            present = literal in quote or ("的" in literal and literal.replace("的", "", 1) in quote)
+            if len(literal) >= 2 and present and check([revised]).status == "answered":
+                kept.append(revised)
+                continue
+        if not review:
+            return None
+    if not kept or kept == claims:
+        return None
+    result = check(kept)
+    return result if result.status == "answered" else None
+
+XILI_RELEASE = 5

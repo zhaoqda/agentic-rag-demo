@@ -37,12 +37,12 @@
       "热水",
       "供水"
     ],
-    "guide_summary": "指南说明热水刷专用卡、按流量扣费。余额不足到一楼宿管处充值。",
-    "supplement": "住户反馈平时全天有热水。未见正式供水时刻表，深夜能否充值也未确认。",
-    "source": "住户经验",
+    "guide_summary": "按住户记录，宿舍平时全天供应热水。热水按流量扣费，使用专用卡。余额不足时，到一楼宿管处充值。",
+    "supplement": "宿舍平时全天供应热水。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
-    "summary_en": "Hot water is metered on a separate card. Top up with dorm staff on the ground floor. Residents report all-day availability, but there is no confirmed timetable.",
-    "revision": "b05134792a9c9df0ec6154c5e1e5acf06a3fc20027279e98bc49421c84def3cd"
+    "summary_en": "Residents report all-day hot water. Use the metered hot water card and top it up with dorm staff on the ground floor.",
+    "revision": "e2e64b14e55cd554c4753175ce8c1aad4dae1b217fe6b5201f9b6b5642a46e10"
   },
   {
     "id": 3,
@@ -58,11 +58,11 @@
       "电费"
     ],
     "guide_summary": "水电由同住者分摊，按物业公布方式缴纳。用电按房间人数核定额度，额度内免费，超额补缴。水费免费额度未确认。热水卡另计。",
-    "supplement": "住户近期在前台办理水电缴费。小程序缴费是否已上线，请先问前台。",
-    "source": "住户经验",
+    "supplement": "水电费可到物业前台缴纳。小程序缴费的开通时间以物业通知为准。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
-    "summary_en": "Roommates share utilities. The electricity allowance depends on occupancy. Excess use is charged. A free water allowance is unconfirmed. Check payment options at reception.",
-    "revision": "62d7c4096ab2778ab087e4916aa9e4910a369295672a09cba79398dfffd863b9"
+    "summary_en": "Residents pay at reception. Roommates split the bill. Electricity is free within the room’s occupancy-based allowance. Excess use costs extra. A free water allowance is unconfirmed.",
+    "revision": "c27ba4163b2cb0607fb19c30a09a6fcd39ec22ac29857987be8432fe2d088c06"
   },
   {
     "id": 4,
@@ -107,15 +107,15 @@
       "烘干",
       "洗衣"
     ],
-    "guide_summary": "指南确认 7C 八楼设公共洗衣房，配有洗衣机和烘干机。收费方式未写明。",
-    "supplement": "有住户记得使用时没有收费，尚未核实。请查看机器标识或问楼栋前台。",
-    "source": "住户经验",
+    "guide_summary": "按住户记录，洗衣和烘干都不另收费。公共洗衣房在 7C 八楼。",
+    "supplement": "洗衣和烘干都不另收费。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "anchors": [
       "烘干机"
     ],
-    "summary_en": "Building 7C has washers and dryers on floor 8. A resident recalls no charge. The guide does not confirm fees, so check the machine or ask reception.",
-    "revision": "38f12f948b0210b7f2f1d331178f284fd98a69b02c67594bb7f15853e8508648"
+    "summary_en": "Residents report no extra charge for washing or drying. The laundry room is on floor 8 of Building 7C.",
+    "revision": "5e2aaf7c34bef507bc17cf7064919ebc35492665c7bd446c9ae8858832094cc7"
   },
   {
     "id": 6,
@@ -132,15 +132,15 @@
       "router"
     ],
     "guide_summary": "连接 CUHK(SZ)，用大学统一身份信息登录。使用有线网络需自备网线。",
-    "supplement": "一般不必另买路由器。住户曾在认证后自动重连，首次仍要登录。",
-    "source": "住户经验",
+    "supplement": "一般不用另买路由器。首次登录后，设备通常可以自动重连。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "anchors": [
       "路由器",
       "router"
     ],
     "summary_en": "Connect to CUHK(SZ) and sign in with your university account. Residents generally use Wi-Fi without an extra router. Bring a cable for wired access.",
-    "revision": "359a14d26e3aa67861f5da367f78acedad109296361bf0a67a3d1427f864a521"
+    "revision": "fc09da82317206621e33be3ca6dbdbcfa0f89bcacd14d678db2f43da5d64e58e"
   },
   {
     "id": 7,
@@ -224,12 +224,12 @@
       "轻食",
       "猪脚饭"
     ],
-    "guide_summary": "预算紧可看东区小碗菜或重庆小面。想吃清淡的可以选环球轻食，按重量计价。东区港式烧卤的隆江猪脚饭在菜单照片中标价 18 元，现价看档口。",
-    "supplement": "有住户推荐猪脚饭。口味因人而异，按预算和偏好挑，不给档口排第一。",
-    "source": "住户经验",
+    "guide_summary": "想吃实惠的，试试东区小碗菜或成都味道的重庆小面。想吃清淡一点，两边食堂都有环球轻食，可以自己搭配。想吃饱，西区古法干蒸有免费米饭和例汤。",
+    "supplement": "喜欢烧味的话，可以试试东区港式烧卤的隆江猪脚饭。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
-    "summary_en": "Try small dishes or Chongqing noodles in the east. Light meals are sold by weight. Check the price displayed at the stall.",
-    "revision": "4d5c99546a90bfc07f9770e71e389449b803da44cc7b17dc58fdda722f41ed2c"
+    "summary_en": "For a budget meal, try small dishes or Chongqing noodles in the east canteen. Both canteens have a light meal counter where you can mix and match. The steamed dishes stall in the west includes rice and soup. Residents recommend the pork knuckle rice at the Cantonese roast meat stall in the east.",
+    "revision": "c8f874edce07fce5af7412259b451f81205e93dfe42e08e75176a595ed0b98d2"
   },
   {
     "id": 11,
@@ -270,15 +270,15 @@
       "宵夜"
     ],
     "guide_summary": "两处食堂晚餐到 19:30。指南提到长岭陂附近有肯德基，未确认深夜时段。",
-    "supplement": "晚上 22:00 后先看能送到宿舍区的外卖。住户还会查附近烧烤、7-Eleven 或罗森，出门前看当天营业状态，不保证通宵。",
-    "source": "住户经验",
+    "supplement": "晚上 22:00 后可以点外卖，或看看附近的烧烤店、7-Eleven 和罗森。出门前看一下当天营业时间。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "anchors": [
       "宵夜",
       "夜宵"
     ],
     "summary_en": "Canteen dinner ends at 19:30. Residents suggest checking delivery apps or convenience stores for late meals. Verify opening hours before going out.",
-    "revision": "83c4f68fa9c513f5544db014872148e7b9afefefc9b778a45fb1d7c4d8091054"
+    "revision": "8fd407370cc43472b558dfa6d13bc12be912c0ec303331de03a0996534fc6fe5"
   },
   {
     "id": 13,
@@ -329,7 +329,7 @@
       "塘朗城聚餐"
     ],
     "summary_en": "Tanglang City and Baoneng Global Mall are near Tanglang Station. Check current restaurant listings and hours before you go.",
-    "revision": "7fdaf4630f4cae6fb6fcafe651ef50250e0c3819857f631211c04d5deda10fb8"
+    "revision": "b186c9ebb110ed6fcfdc987263baafff59adb6a7c11527fd968ad9d15c48771b"
   },
   {
     "id": 15,
@@ -347,11 +347,11 @@
       "优惠"
     ],
     "guide_summary": "国际校区指南确认微信支付。大学城西校区食堂另有电子校园卡师生价，不能套用到国际校区的东、西区食堂。",
-    "supplement": "有住户在国际校区食堂用过支付宝，未遇到学生折扣。未逐一核对档口，不能据此断言只收两种付款方式或全部没有优惠。",
-    "source": "住户经验",
+    "supplement": "住户在国际校区食堂也用支付宝付款，结账时按原价支付。具体优惠看各档口。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "summary_en": "WeChat Pay is documented. Residents have used Alipay. University Town West Campus discounts may differ, so ask the stall.",
-    "revision": "063576622e7ed276d0891e0f5e218065fcabefc71eb5aca4890214190395e12c"
+    "revision": "3ea71dbed9aa0b7731cc47534c46b87cbb52ad6f592e37e5b91678b91bee59c0"
   },
   {
     "id": 16,
@@ -373,7 +373,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Book the Xili shuttle or take the metro from Changlingpi. The guide gives an example transfer from Line 5 to Line 14. Check a live route before leaving.",
-    "revision": "727363ce5c067428b2e2529ef70502f328264fa220a260c40fd7fd58083bd96c"
+    "revision": "1b01e7e8598797fbac475e1a63c30a3129197bca7fff2e0f793a701ae11b1143"
   },
   {
     "id": 17,
@@ -416,7 +416,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Check the last metro and transfer times. A taxi is an alternative if trains have stopped.",
-    "revision": "f430c074249d24f7975dcfa5b7e614a7b8807e2531d17d84e7ba5477303c60a0"
+    "revision": "e93c6349c281f9f02addca7158ec1b44a7abe1204c7330ed61da2eb493ede0eb"
   },
   {
     "id": 19,
@@ -433,11 +433,11 @@
       "长岭陂站"
     ],
     "guide_summary": "最近的是 5 号线长岭陂站，A2 口到校区约 600 米。",
-    "supplement": "住户从宿舍步行到长岭陂站约 10 分钟，楼栋和步速会影响用时。",
-    "source": "住户经验",
+    "supplement": "从宿舍步行到长岭陂站约 10 分钟，视楼栋和步速而定。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
-    "summary_en": "Changlingpi on Line 5 is the closest station. Exit A2 is about 600 metres from campus.",
-    "revision": "1ccf7df859e0fcac5d7eaef943796dcaaafc6b569a4a82adeeef721d19333ee8"
+    "summary_en": "Changlingpi on Line 5 is the closest station. Exit A2 is about 600 metres from campus. Residents usually walk there in about 10 minutes.",
+    "revision": "b49f5d8bc634d4912a802c5ebe97366ea7174d44a9c2148eea096752c536ad2d"
   },
   {
     "id": 20,
@@ -453,11 +453,11 @@
       "充电"
     ],
     "guide_summary": "指南确认校门口有共享单车和自行车停放点。代步工具停在指定停车棚，楼内禁止停放或给电动车充电，禁止把电池带进公寓。请向物业核实室外充电点及费用。",
-    "supplement": "住户反馈校内不便找共享单车，平时在校外骑电动车。校内能否骑行、室外充电是否收费，应向物业确认。",
-    "source": "住户经验",
+    "supplement": "校门外更容易找到共享单车。住户平时在校外骑电动车，校内骑行规定和室外充电费用可向物业查询。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "summary_en": "Use designated parking. Do not park or charge e-bikes indoors or bring batteries into dorms. Ask property staff about outdoor charging locations and fees.",
-    "revision": "c7bc39469e5bdce6fb22498778264bb17c0c4df4250027ff7591ff33dfdeeac5"
+    "revision": "c13d37fd6ccef8a4b3690d839b431b2eaccb08b7e801cdb92ff191e0705f77f6"
   },
   {
     "id": 21,
@@ -474,11 +474,11 @@
       "打车"
     ],
     "guide_summary": "回宿舍可定位「深圳大学城国际校区（一期）X 栋宿舍区楼下」。",
-    "supplement": "住户也常约在深圳大学城国际校区 2 栋图书馆楼下。先和司机确认车辆能到哪里。",
-    "source": "住户经验",
+    "supplement": "也可以约在深圳大学城国际校区 2 栋图书馆楼下，叫车后和司机确认上车点。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "summary_en": "For a dorm drop-off, search for the international campus and select your actual residence building. Check the pin before booking.",
-    "revision": "f4a25800c074ea3908c26aee88d14865c373d66171643736fc4011ef86d586d8"
+    "revision": "52d7565deb0b799cadf968d1f0d98481568c0d3f4614afd53b9994079ff62ae3"
   },
   {
     "id": 22,
@@ -493,12 +493,12 @@
       "有氧",
       "楼栋"
     ],
-    "guide_summary": "指南列出 3 栋楼下和 7B 楼下。5 栋小型健身房来自住户记录，未获官方文件确认。更精确的房号未收录。",
+    "guide_summary": "指南列出 3 栋楼下和 7B 楼下。住户记录还提到 5 栋有一间小型健身房。",
     "supplement": "",
     "source": "指南",
     "recorded": "2026-12-10",
-    "summary_en": "The guide lists gyms in Buildings 3 and 7B. Residents also report a small gym in Building 5. Its official status is unconfirmed.",
-    "revision": "38755961fa5009bad1ad67f76b567c3dcf7d289e9c4e8759a95d9f9a00ea4c6c"
+    "summary_en": "The guide lists gyms in Buildings 3 and 7B. Residents also report a small gym in Building 5.",
+    "revision": "8d14818ddb004518b6e4cd33f69b2a9c91df6c7bb38a9a0cdfb90f735e101700"
   },
   {
     "id": 23,
@@ -513,12 +513,12 @@
       "开放时间",
       "分段"
     ],
-    "guide_summary": "官方附件列出的 3 栋、7B 有氧训练房时段为 10:00–12:00、15:00–17:00、19:00–22:00。住户对 3 栋另有连续开放的记录，与附件有差异。5 栋 09:00–22:00 仅为住户记录。",
+    "guide_summary": "官方附件列出的 3 栋、7B 有氧训练房时段为 10:00–12:00、15:00–17:00、19:00–22:00。住户对 3 栋另有连续开放的记录，与附件有差异，优先参考上面的官方时段。按住户记录，5 栋小型健身房开放时间为 09:00–22:00。",
     "supplement": "",
     "source": "指南",
     "recorded": "2026-12-10",
-    "summary_en": "Buildings 3 and 7B list three sessions, 10:00–12:00, 15:00–17:00 and 19:00–22:00. Residents give different hours for Building 3. For Building 5, 09:00–22:00 is a resident report only.",
-    "revision": "01872a94e62656878a3093c8b9b560c42893e58aa6fdc7398ba62aa7455f5411"
+    "summary_en": "Buildings 3 and 7B list three sessions, 10:00–12:00, 15:00–17:00 and 19:00–22:00. Residents give different hours for Building 3, so use the official sessions above. Residents report hours of 09:00–22:00 for Building 5.",
+    "revision": "a2b2e9bee3bad61f6869fa9de087b59005daa34d3e1c0725a6ddbaabe10c9dae"
   },
   {
     "id": 24,
@@ -537,9 +537,9 @@
       "深蹲",
       "squat"
     ],
-    "guide_summary": "指南中 3 栋的现场记录仅提到有氧器械。其他房间的力量器械分布尚待确认。",
-    "supplement": "住户反映校内有少量自由重量、卧推架和深蹲架。具体楼栋未核实，不要据此把器械分配给某栋。",
-    "source": "住户经验",
+    "guide_summary": "3 栋的现场记录只提到有氧器械。",
+    "supplement": "校内有自由重量、卧推架和深蹲架，数量较少。记录中没有标明器械所在的楼栋。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "anchors": [
       "卧推",
@@ -547,7 +547,7 @@
       "squat"
     ],
     "summary_en": "Residents report limited free weights, bench presses and squat racks. Their exact location is unconfirmed. The Building 3 report mentions cardio equipment only.",
-    "revision": "b94544275fbf8b28342505eaf32e8ce29fcdc7534c8506c30a87fedc5e67ef96"
+    "revision": "798c3483da7859f7b88cfa7b51a7fa4c413587edebea7ad3e057ee9d1c29679d"
   },
   {
     "id": 25,
@@ -591,7 +591,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "For basketball, the notice directs players to the outdoor court at 6C. Check 7A for badminton. Residents report table tennis downstairs at Building 1.",
-    "revision": "b4dd1a26cd289768d0c1875542f3bf836e0a314d3a7bf309a9b0c1e8fa2a4b77"
+    "revision": "d12d6ea1d9b3dac28e02e5ace869856129d14cccac24ef9b52c3638dcb801fcd"
   },
   {
     "id": 27,
@@ -608,11 +608,11 @@
       "收费"
     ],
     "guide_summary": "7A 室内体育馆用学校通知里的预约表核对场次，留意课程、训练占用。大学城西校区的公共体育场地另有付费规则。",
-    "supplement": "住户曾通过官方 QQ 群里的小程序表格预约校内体育馆，体验为免费。以对应场次为准，不能推断所有球场都需预约或都免费。",
-    "source": "住户经验",
+    "supplement": "从官方 QQ 群进入小程序，填写预约表。住户预约过的校内体育馆场次免费，其他场次看预约页。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
-    "summary_en": "Check the 7A sports hall booking form for available sessions. Classes and training take priority. A resident reported free access for one booking. Confirm fees for yours.",
-    "revision": "6c4a6b5da260a4d83cfd90a1ba4c92276a0bd5e8b45094f9043ece9b67408d0b"
+    "summary_en": "Check the 7A sports hall booking form for available sessions. Classes and training take priority. Residents booked free sessions through the mini program in the official QQ group. Fees depend on the session.",
+    "revision": "e11bfe202af7e0a4a1684a67ae98ad0b00ecab5a190e68a5e4df9f9a26026311"
   },
   {
     "id": 28,
@@ -634,7 +634,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Try the library in Building 2, shared study areas on floor 8 of dorm buildings or temporary spaces in 6A. Check the latest room notice.",
-    "revision": "0d9625d01b9cb58b0ba7f395c0bda3b7478799f83a14412bb8176beea4417275"
+    "revision": "783aafd0e3d300026c6879a87bdd6b5b699fede7cf3d9569109c2f672b27b2b4"
   },
   {
     "id": 29,
@@ -653,11 +653,11 @@
       "自习"
     ],
     "guide_summary": "明确 24 小时开放的是 2 栋图书馆一楼。该馆其他开放公共区域和 1 栋学生活动中心为 07:30–22:00。宿舍八楼与 6A 的通宵权限未确认。",
-    "supplement": "住户在图书馆、6A 自习区域和公寓八楼公共区见过插座，具体座位不保证有电源。",
-    "source": "住户经验",
+    "supplement": "图书馆、6A 自习区和公寓八楼公共区都有带插座的座位。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "summary_en": "Only the first floor of the Building 2 library is confirmed open 24 hours. Residents have seen outlets, but availability varies by seat.",
-    "revision": "33be884f5779aad9f7a206b3df177e985aa00c5f6f4b84769034f470b27e56d8"
+    "revision": "771d305b1b4df84b1470360273b9f7954c25f9c9d1bb025dfdcb92a40f5349ce"
   },
   {
     "id": 30,
@@ -675,10 +675,10 @@
     ],
     "guide_summary": "6A 部分研讨空间可用于面试和小组讨论，须通过学校通知里的研讨室预约表提前预约。公寓八楼公共空间一般免预约，但不保证独享。",
     "supplement": "可以先在学校官方 QQ 群找预约表入口。",
-    "source": "住户经验",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "summary_en": "Reserve an eligible room in 6A using the seminar room form in the university notice. Shared dorm study spaces do not guarantee privacy.",
-    "revision": "3d5f907e7cb37c6c2a8e6e8c976d9aae1cd9311526fff5f3aeccdfb770cfdc92"
+    "revision": "3a1d121ea374d9427fe6777e3e6c8d24a56e85b6af0f7f49efca0cf2f2bd98a6"
   },
   {
     "id": 31,
@@ -698,15 +698,15 @@
       "scan"
     ],
     "guide_summary": "推荐 6A 教学楼二楼、六楼大学云打印，支持复印、扫描，扫描免费。七楼是成绩与证明打印机。宿舍区还有 4 栋楼下人工打印店等选择。",
-    "supplement": "住户觉得宿舍区打印偏贵，普通资料可优先比较大学云打印价格。",
-    "source": "住户经验",
+    "supplement": "宿舍区打印价格偏高，普通资料优先考虑大学云打印。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "anchors": [
       "扫描",
       "scan"
     ],
     "summary_en": "University cloud printers on floors 2 and 6 of Building 6A support printing, copying and free scanning. Floor 7 is for transcripts and certificates.",
-    "revision": "daae9760c8aaf46f6eb9ccfb31cb0513f1769031a1b8081a4b3383c0bd426bc2"
+    "revision": "5f32275ce566aa81139bb45d819849faaaf7874d82d0e05b90ff3d4177ac341f"
   },
   {
     "id": 32,
@@ -744,11 +744,11 @@
       "充值"
     ],
     "guide_summary": "先分清卡种。大学城西校区电子一卡通可从「深圳大学城校园服务」服务号或「深圳大学城校园一卡通」小程序进入校园卡登录，按学校指引激活。充值后无法退费。",
-    "supplement": "本校实体校园卡遇到问题可先向前台咨询办理渠道，不保证前台能直接发卡或充值。",
-    "source": "住户经验",
+    "supplement": "本校实体校园卡遇到问题，可以先向前台咨询办理渠道。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "summary_en": "For the University Town West Campus e-card, follow the campus service account or card mini program instructions. Top-ups are non-refundable. Your university physical card is separate.",
-    "revision": "596638e49e7c1e2ae5e5124e10fe6152da2c2bd2c6d746e88ed6e1d19e3953e9"
+    "revision": "9d55c810e3601b3f0d349b1df62e09dd93a4d12f441c124a2f2b81eb3ccbbcdd"
   },
   {
     "id": 34,
@@ -787,11 +787,11 @@
       "生鲜"
     ],
     "guide_summary": "公寓楼下有便利店。生鲜可以看钱大妈京基·御景峯店，想集中采购可以去塘朗站附近的塘朗城或宝能环球汇。",
-    "supplement": "住户还提到长岭陂站附近可查百果园，具体分店和营业情况出发前再确认。",
-    "source": "住户经验",
+    "supplement": "买水果也可以看看长岭陂站附近的百果园。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "summary_en": "Look downstairs for convenience stores. For a larger grocery run, try the malls near Tanglang Station.",
-    "revision": "3583efd1283715c36705a63ed7e8b1f20798d220343e6968b6631d978024ca7a"
+    "revision": "9ceee471129deae663f74fbd994c6e077216771a9ba71c84b04d1561a0c19f53"
   },
   {
     "id": 36,
@@ -851,15 +851,15 @@
       "理发店"
     ],
     "guide_summary": "可从塘朗站周边商圈开始查找。眼镜店和电脑维修点缺少经核实的具体门店，出发前确认服务范围。",
-    "supplement": "有住户建议理发时搜一下优剪，尚未确认最近分店。",
-    "source": "住户经验",
+    "supplement": "理发可以搜一下附近的优剪。",
+    "source": "住户记录",
     "recorded": "2026-12-10",
     "anchors": [
       "配眼镜",
       "理发店"
     ],
     "summary_en": "Try the shopping areas near Tanglang Station. Specific optical shops and computer repair services still need confirmation.",
-    "revision": "c5753afd5440f593f798f0b80b325dfb894b1c840f00c917b31d359a725cfe42"
+    "revision": "2282b0051e30208121cdb38c0df99a6d7764fc3b04eff7e8b8d03e3327458ca5"
   },
   {
     "id": 39,
@@ -881,7 +881,7 @@
     "source": "轻松说法，仅供语气参考",
     "recorded": "2026-12-10",
     "summary_en": "The guide has no complete comparison. Try asking about one service, such as library access, sports facilities or transport.",
-    "revision": "3b84a5b16ece179e4cb5bbe86a20f386f978138c4ccde12833ea73e5421bfcb7"
+    "revision": "c915b930547c6393c4be39d68ac57ae2580097851fcce80db1181e7e4cee3c8d"
   },
   {
     "id": 40,
@@ -912,6 +912,6 @@
       "床帘"
     ],
     "summary_en": "Measure the bed before buying curtains. Top up the hot water card early. In the west, collect food at 7B and parcels at 7C. Check outdoor charging arrangements before buying an e-bike. For overnight study, use the first floor of the Building 2 library.",
-    "revision": "15bc6ad2e460a2d3a767897731da82c8f7349f4e29e4dd4ab1b0b61924da744b"
+    "revision": "ed7167ce53794d4c0de1086605d0de48e4d33af2a3acf878edeca649ba32c468"
   }
 ]

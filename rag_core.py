@@ -12,7 +12,7 @@ from typing import List, Tuple
 from retrieval import simple_retrieve
 from documents import Document, SourceChunk, chunk_document, text_document, unique_chunks
 
-from grounding import AnswerResult, RetrievalStep, parse_object, validate_answer
+from grounding import AnswerResult, RetrievalStep, parse_object, validate_answer, recover_details
 
 load_dotenv()
 
@@ -230,7 +230,7 @@ def answer_document(document: Document, query: str, retriever=None, history=(), 
             initial_query = translated.strip()
     if strict_grounding:
         answer_guidance += ("\n每条结论的引文必须直接包含该结论所述的楼栋、楼层、时间、金额、功率及适用限制。"
-                            "不同设施或来源分别引用。按楼栋分别说明，保留分段时刻及具体楼层。住户记录必须标明身份，冲突不得直接当作官方结论。不能用仅相关但不支持结论的摘句。\n")
+                            "不同设施或来源分别引用。按楼栋分别说明，保留分段时刻及具体楼层。住户记录可直接支持相应范围的日常体验，注明住户来源，冲突不得直接当作官方结论。仅推荐菜品时不必附价格。不能用仅相关但不支持结论的摘句。\n")
     steps = ()
     combined_raw = None
     if agentic:
@@ -305,8 +305,19 @@ conflicting_sources（规则冲突）、insufficient_evidence（候选证据不�
         prompt = prompt.replace("最多 6 条简短结论", "最多 4 条简短结论")
     chunk_ids = source_fingerprints(sources)
     from answer_checks import explain_refusal, check_conditions
-    result = (validate_answer(combined_raw, sources, retrieval_query, citation_language=answer_language, strict_grounding=strict_grounding)
-              if combined_raw else None)
+    def checked_draft(payload):
+        result = validate_answer(payload, sources, retrieval_query, citation_language=answer_language,
+                                 strict_grounding=strict_grounding)
+        if strict_grounding and result.reason_code == "unsupported_explicit_fact":
+            partial = recover_details(payload, sources, retrieval_query, language=answer_language,
+                                      review=review_conditions)
+            if partial:
+                return partial
+        return result
+
+    result = checked_draft(combined_raw) if combined_raw else None
+    if result is not None and result.reason_code == "unsupported_explicit_fact":
+        prompt += "\n上次草稿的数字或地点缺少对应摘句。保留有依据的部分，去掉未询问且无依据的细节，如菜品价格。不可省略用户要求的条件。"
     if result is None or result.status != "answered":
         report("正在根据候选原文生成回答…")
         # A combined answer in the wrong language already counts as the first attempt.
@@ -315,17 +326,17 @@ conflicting_sources（规则冲突）、insufficient_evidence（候选证据不�
             if retry_language:
                 prompt += "\nRewrite all claim text in English only. Copy each quote in its original language."
             raw = caller(prompt, "answer", chunk_ids)
-            result = explain_refusal(raw, validate_answer(raw, sources, retrieval_query, citation_language=answer_language, strict_grounding=strict_grounding))
+            result = explain_refusal(raw, checked_draft(raw))
             if retry_language or result.reason_code != "answer_language":
                 break
             retry_language = True
     report("正在检查来源编号和原文摘句…")
     repaired_scope = False
-    if strict_grounding and result.reason_code == "scope_mismatch":
+    if strict_grounding and (result.reason_code == "scope_mismatch" or
+                             (result.reason_code == "unsupported_explicit_fact" and not combined_raw)):
         report("正在核对地点、时段和来源范围…")
-        retry = prompt + "\n逐条核对楼栋、楼层、方向与时间，保留分段时刻。注明住户记录和冲突。不要拼接不同记录，无法核实则返回 answerable=false。"
-        result = validate_answer(caller(retry, "answer", chunk_ids), sources, retrieval_query,
-                                 citation_language=answer_language, strict_grounding=True)
+        retry = prompt + "\n逐条核对楼栋、楼层、方向与时间，保留分段时刻。去掉非必要且无证据的细节，如推荐菜品的价格。注明住户记录和冲突。不要拼接不同记录，无法核实则返回 answerable=false。"
+        result = checked_draft(caller(retry, "answer", chunk_ids))
         repaired_scope = True
     if review_conditions and result.status == "answered":
         report("正在核对与本问题相关的办理条件…")
