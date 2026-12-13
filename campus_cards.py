@@ -1,10 +1,10 @@
 """Shared, escaped presentation primitives for bilingual guide panels."""
 
 from html import escape
-import streamlit as st
 
 
 def card(label, headline, detail="", tone=""):
+    import streamlit as st
     st.html(
         f'<div class="xi-card {tone}"><small>{escape(label)}</small>'
         f"<strong>{escape(headline)}</strong><div>{escape(detail)}</div></div>"
@@ -12,6 +12,7 @@ def card(label, headline, detail="", tone=""):
 
 
 def lines(rows):
+    import streamlit as st
     html = "".join(
         f'<div class="xi-line {"current" if current else ""}">'
         f"<span>{escape(left)}</span><b>{escape(right)}</b></div>"
@@ -21,10 +22,12 @@ def lines(rows):
 
 
 def note(text):
+    import streamlit as st
     st.html(f'<div class="xi-note">{escape(text)}</div>')
 
 
 def switch(label, items, key, default=0):
+    import streamlit as st
     return st.segmented_control(
         label,
         range(len(items)),
@@ -38,6 +41,7 @@ def switch(label, items, key, default=0):
 
 
 def sources(entries, keys, tr):
+    import streamlit as st
     from campus_knowledge import campus_source_details
     from campus_quick import excerpt
 

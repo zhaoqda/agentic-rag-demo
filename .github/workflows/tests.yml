@@ -68,9 +68,11 @@ jobs:
           XILI_MAINTENANCE_DB: postgresql://postgres:disposable_ci_only@localhost:5432/xili_ci
         run: |
           python - <<'PY'
+          from maintenance_cycle import run
           from evolution_store import Store
           from evolution_policy import Signal
           for i in range(3):
               Store().record(Signal("food","coverage"),"general",False)
           assert Store().summary()["groups"] == [("food","coverage",3)]
+          assert not run(Store())["audit"]["errors"]
           PY
