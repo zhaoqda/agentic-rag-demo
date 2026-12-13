@@ -251,7 +251,8 @@ body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
 .campus-cite { color: var(--campus-purple); font-size: .72em; font-weight: 600; white-space: nowrap; }
 
 /* The home search participates in normal layout. Only follow-up chat is pinned. */
-[data-testid="stMainBlockContainer"] { max-width: 70rem; padding-inline: clamp(1rem, 6vw, 5rem); padding-bottom: 2rem; }
+/* The cloud sidebar changes the usable width without resizing the window. */
+[data-testid="stMainBlockContainer"] { container: campus / inline-size; max-width: 70rem; padding-inline: clamp(1rem, 6vw, 5rem); padding-bottom: 2rem; }
 .xili-hero {
   position: relative; isolation: isolate; overflow: hidden; border-radius: 24px;
   background: #f3effb; min-height: clamp(160px, 16vw, 218px);
@@ -286,15 +287,30 @@ body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
   .st-key-campus-quick button { transition:transform .18s, background .18s; }
   .st-key-campus-quick button:hover { transform:translateY(-3px); }
 }
-@media(max-width:800px) {
+@container campus (max-width: 735px) {
   .st-key-campus-quick [data-testid="stHorizontalBlock"] { flex-direction:row; flex-wrap:wrap; gap:.5rem; }
   .st-key-campus-quick [data-testid="stColumn"] { min-width:0!important; flex:1 0 30%!important; }
   .st-key-campus-quick button { min-height:4.25rem; gap:.25rem; }
   .xili-hero .skyline { width:60%; mask-image:linear-gradient(to right, transparent, black 38%); }
+  .campus-location strong { white-space:nowrap; font-size:clamp(.77rem,3.8cqi,1.5rem); }
+  .campus-location span { font-size:clamp(.5rem,1.22cqi,.66rem); }
+  .xili-hero h1,.xili-hero h1 span { font-size:clamp(1.45rem,6.15cqi,2.55rem); }
+  .xili-hero.en h1,.xili-hero.en h1 span { font-size:clamp(1.3rem,5.3cqi,2.28rem); }
+  .xili-hero p {font-size:clamp(.8rem,2.35cqi,.98rem)}
+  .st-key-campus-header [data-testid="stHorizontalBlock"] { gap:.45rem; flex-wrap:nowrap }
+  .st-key-campus-header [data-testid="stColumn"] {min-width:0!important}
+  .st-key-campus-header [data-testid="stColumn"]:nth-child(1) {flex:5 1 0!important}
+  .st-key-campus-header [data-testid="stColumn"]:nth-child(2) {flex:2 1 0!important}
+  .st-key-campus-header [data-testid="stColumn"]:nth-child(3) {flex:1.3 1 0!important}
+  .st-key-campus-quick button {padding-inline:.22rem}
+  .st-key-campus-quick button p {font-size:.91rem}
+  .st-key-xili-tools [data-testid="stButton"] button p {font-size:.8rem}
+  .st-key-campus-suggestions button {padding-inline:.3rem}
+  .st-key-campus-suggestions button p {font-size:.88rem}
 }
 @media(max-width:640px) {
   [data-testid="stMainBlockContainer"] { padding-inline:1rem; }
-  .campus-location strong { font-size:clamp(.77rem,3.6vw,1.1rem); }
+  .campus-location strong { font-size:clamp(.77rem,3.6cqi,1.1rem); }
   .campus-location span { font-size:.5rem; }
   .xili-hero { min-height:132px; border-radius:18px; }
   .xili-hero h1, .xili-hero h1 span { font-size:clamp(1.45rem,7.2vw,2rem); }
