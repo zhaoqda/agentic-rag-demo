@@ -2,6 +2,8 @@
 
 On 14 December 2026 we compared five models on Tencent TokenHub. We kept DeepSeek V4.1 Flash as the everyday writer and assigned HY4 Flash to the existing review step. Both were fast on these short prompts. The writer gave concise replies, while the reviewer identified both planted errors. The results do not establish a general accuracy ranking.
 
+A [larger comparison with 48 questions](xili48.md) follows this pilot.
+
 ## Test design
 
 We sent three synthetic, single-source questions to each model. Each model also checked the same three fixed drafts independently. These examples are fictional and must never be treated as campus guidance.

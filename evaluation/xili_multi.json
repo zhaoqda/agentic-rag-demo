@@ -1,0 +1,22 @@
+[
+  ["我住7C，室友帮拿包裹，我去取外卖，能在同一栋碰头吗？", ["XC-EXPRESS-001","XC-FOOD-002"]],
+  ["周日去龙岗和周一回西丽的车分别几点？从哪儿预约？", ["XC-SHUTTLE-003","XC-SHUTTLE-001","XC-SHUTTLE-004"]],
+  ["7C想找个不用预订的讨论区，和6A面试研讨室规则一样吗？", ["XC-SPACE-001","XC-SPACE-002"]],
+  ["工作日从西丽去龙岗，末班没赶上，地铁怎么换？", ["XC-SHUTTLE-002","XC-TRAFFIC-001"]],
+  ["学校里想通宵看书，宿舍几点前要回去，有例外吗？", ["XC-STUDY-001","XC-DORM-002"]],
+  ["公寓和图书馆都有自习室，预约和开放条件分别是什么？", ["XC-SPACE-001","XC-STUDY-001"]],
+  ["西区吃晚饭最晚到几点，餐费能不能刷校园卡，附近哪里能拿外卖？", ["XC-FOOD-001","XC-FOOD-006","XC-FOOD-002"]],
+  ["住7C，衣服烘干后顺便借把伞，要去几楼和哪个前台？", ["XC-LAUNDRY-001","XC-SHOP-001"]],
+  ["6A想打印在读证明、再复印一份普通资料，分别去哪层？", ["XC-PRINT-003","XC-PRINT-002"]],
+  ["公寓能不能用电热壶？不能的话去哪里接热水喝？", ["XC-DORM-003","XC-WATER-001"]],
+  ["去龙岗的校际车和大学城一元小巴都是在6D上车吗？", ["XC-SHUTTLE-004","XC-TRAFFIC-004"]],
+  ["办入住后登记住址和报修用的是同一个小程序吗？", ["XC-DORM-012","XC-FIX-002"]],
+  ["周末想练器械再打篮球，7B和7A分别怎么安排？", ["XC-SPORT-001","XC-SPORT-002"]],
+  ["晚上11点半还能吃到西区食堂的饭吗？长岭陂附近有没有肯德基？", ["XC-FOOD-001","XC-LIFE-001"]],
+  ["Where do I collect parcels and food deliveries if I live in 7C?", ["XC-EXPRESS-001","XC-FOOD-002"]],
+  ["Can I study overnight in the library without missing my dorm curfew?", ["XC-STUDY-001","XC-DORM-002"]],
+  ["Is my academic transcript printed on the same floor as regular documents in 6A?", ["XC-PRINT-003","XC-PRINT-002"]],
+  ["How do I book the weekend bus to Longgang and when does it leave?", ["XC-SHUTTLE-003","XC-SHUTTLE-004"]],
+  ["Can I borrow an umbrella after picking up laundry at 7C?", ["XC-SHOP-001","XC-LAUNDRY-001"]],
+  ["Is the weight room in the same building as the badminton court?", ["XC-SPORT-001","XC-SPORT-002"]]
+]
