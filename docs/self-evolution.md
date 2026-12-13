@@ -1,4 +1,4 @@
-# Xili Help Desk · Self-Evolving Agentic RAG System
+# Xili Help Desk · Self-Evolving Adaptive Agentic RAG System
 
 自迭代的范围是经过审核的问法、证据检索和回归样本。系统不重新训练模型，学生反馈不能改写校园事实，也不能改动代码。正式源码以 `main` 为准。数据库里的动态匹配有版本号，独立于 Git 发布。
 

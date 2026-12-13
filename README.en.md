@@ -4,7 +4,7 @@
 
 <h1 align="center">Xili Help Desk · 西丽小灵通</h1>
 
-<p align="center"><strong>A Self-Evolving Agentic RAG System for Xili Campus</strong></p>
+<p align="center"><strong>A Self-Evolving Adaptive Agentic RAG System for Xili Campus</strong></p>
 
 <p align="center"><strong>Life at Xili, one question away.</strong><br>
 A bilingual guide to campus life, maintained by students at The Chinese University of Hong Kong, Shenzhen.</p>
@@ -39,7 +39,7 @@ A weekend shuttle schedule illustrates the problem. An [official record](campus/
 
 When should the assistant keep searching? How can feedback improve the next lookup?
 
-- **When answering**, the agent can use the available evidence, search the guide again, look for public information online or stop. Code limits the number of attempts and checks source IDs, quotes and explicit facts. In the default TokenHub setup, DeepSeek Flash or Kimi Pro drafts the answer and HY4 Flash reviews its claims. Shortcuts and eligible FAQs can read the guide directly.
+- **When answering**, the agent can use the available evidence, search the guide again, look for public information online or stop. The system adapts search and repair limits to the question type and checks source IDs, quotes and explicit facts. In the default TokenHub setup, DeepSeek Flash or Kimi Pro drafts the answer and HY4 Flash reviews its claims. Shortcuts and eligible FAQs can read the guide directly.
 - **After feedback**, opt-in counts can trigger a test of pre-approved phrasings. Only mappings that improve evidence coverage and pass regression checks can go live. They can be rolled back. Maintainers still verify new facts, prices and policies. Feedback never trains the model or rewrites notices.
 
 [Architecture and setup](docs/architecture.md) · [Feedback controls](docs/self-evolution.md) · [Project history](docs/history.md)
