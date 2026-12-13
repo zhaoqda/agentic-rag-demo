@@ -515,9 +515,20 @@ if campus_guide:
         if not chosen:
             st.session_state.pop("clarifying",None)
             route(question,st.session_state.profile,english,tr)
-        if local_only and include_history and conversation.turns:
+        if include_history and conversation.turns and (local_only or
+                conversation.turns[-1].result.reason_code == "matched_guide_note"):
             question=contextual_followup(question,conversation.turns[-1].question)
         question=contextual(question,st.session_state.profile,en=english)
+    if question and not chat_disabled and not flow and not resume:
+        from campus_precision import guide_answer
+        start = perf_counter()
+        note_result = guide_answer(conversation.document, question, english)
+        if note_result:
+            refs = {s.locations[0] for s in note_result.sources}
+            matched = tuple(check for check in source_checks if check.entry in refs)
+            conversation.turns.append(EvidenceTurn(question, note_result, "Guide", perf_counter() - start,
+                                                   history_allowed=False, checks=matched))
+            st.rerun()
     if local_only and question and question.strip() and not chat_disabled:
         start = perf_counter()
         result = local_result(conversation.document, question.strip())
@@ -659,7 +670,7 @@ for number, turn in enumerate(conversation.turns, 1):
                 compare(turn.checks, english, tr)
         if campus_guide and result.sources:
             render_campus_source_list(result)
-        if campus_guide and result.status == "answered":
+        if campus_guide and (result.status == "answered" or result.reason_code == "matched_guide_note"):
             from campus_feedback import render_feedback
             render_feedback(number, tr)
         if result.retrieval_steps:

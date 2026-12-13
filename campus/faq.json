@@ -22,7 +22,7 @@
       "curfew"
     ],
     "summary_en": "Return by midnight. Tell the campus office in advance if you need an exception. The guide gives no fixed door-lock time.",
-    "revision": "7936aa6f35af4f2a2c265d7d578ff49ee6a86e1221ec818890e95c2e4e08a74e"
+    "revision": "38a3cf9b2078c0d3f58d2a3ab98ae62226ad1a6f55dafc9c2aa4d61f99849b12"
   },
   {
     "id": 2,
@@ -42,7 +42,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Hot water is metered on a separate card. Top up with dorm staff on the ground floor. Residents report all-day availability, but there is no confirmed timetable.",
-    "revision": "64271c1d5e8a80b809552baf0db5837115b49501607bd6801f121710280af11e"
+    "revision": "b05134792a9c9df0ec6154c5e1e5acf06a3fc20027279e98bc49421c84def3cd"
   },
   {
     "id": 3,
@@ -62,7 +62,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Roommates share utilities. The electricity allowance depends on occupancy. Excess use is charged. A free water allowance is unconfirmed. Check payment options at reception.",
-    "revision": "8e020dd3439efaaa5952f60b0337b2c4dcc850560602cba98c0af9e6462bd923"
+    "revision": "62d7c4096ab2778ab087e4916aa9e4910a369295672a09cba79398dfffd863b9"
   },
   {
     "id": 4,
@@ -90,7 +90,7 @@
       "kettle"
     ],
     "summary_en": "The guide sets limits of 1,200 W per appliance and 2,500 W combined. Banned items, including kettles and rice cookers, remain prohibited at any wattage.",
-    "revision": "e18568563a4846b28996ed2215022adb814206ebc77826a5115677095bbf85b0"
+    "revision": "aed933e0b9cfa9be915600056a20bf520f22e066311f94fb2a0c9250a76c635f"
   },
   {
     "id": 5,
@@ -115,7 +115,7 @@
       "烘干机"
     ],
     "summary_en": "Building 7C has washers and dryers on floor 8. A resident recalls no charge. The guide does not confirm fees, so check the machine or ask reception.",
-    "revision": "80ee0b70485845c32e505aadd6563364d978eaf8ccf45579e9e83907211c1216"
+    "revision": "38f12f948b0210b7f2f1d331178f284fd98a69b02c67594bb7f15853e8508648"
   },
   {
     "id": 6,
@@ -140,7 +140,7 @@
       "router"
     ],
     "summary_en": "Connect to CUHK(SZ) and sign in with your university account. Residents generally use Wi-Fi without an extra router. Bring a cable for wired access.",
-    "revision": "ede0fdfe3b6c63a4d4d5bc7928007766c25eedee2fab92ba8aac2eb0db925cb2"
+    "revision": "359a14d26e3aa67861f5da367f78acedad109296361bf0a67a3d1427f864a521"
   },
   {
     "id": 7,
@@ -162,7 +162,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Ask at the ground-floor property desk or submit the location, a description and photos in the property service mini program. Check progress under My Reports.",
-    "revision": "f0dca3b777efe65f2ec1fc30edb5bba6103e59f84923aa411bc0f7ef8782a8e4"
+    "revision": "e44a1bb48333e4122c1d249857d1b0cfcee216772c654143690d47c68f16d81e"
   },
   {
     "id": 8,
@@ -183,7 +183,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Campus and dorm entry have separate rules. Dorm visits require office approval, roommate consent and registration at reception. Visiting hours are 07:00–23:00. Room access restrictions apply and overnight stays are generally prohibited.",
-    "revision": "76936d6323d0e3fc1cb94e4c5e241cbea8f3786940a8792a4d060be4863fbedd"
+    "revision": "80d49875067bff103d6ab95708337939fddda927d2b7f9d9f6a9fe720d424151"
   },
   {
     "id": 9,
@@ -206,7 +206,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Try Building 3 in the east or the first floor of Building 7A in the west. Both have light meal options.",
-    "revision": "c5b5b9359d11aaf59aa33063ff48fa65708f6cc7c1f34f6448e157c747c9ba85"
+    "revision": "4d2e34a3e33767e4a71ec646deab29988cceec6ed662d64865156093a16ae0b1"
   },
   {
     "id": 10,
@@ -229,7 +229,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Try small dishes or Chongqing noodles in the east. Light meals are sold by weight. Check the price displayed at the stall.",
-    "revision": "600c8e04546bb286722ff1a9dc6e5d2e4c3313c6d72751fc110be8c76c2e53e0"
+    "revision": "4d5c99546a90bfc07f9770e71e389449b803da44cc7b17dc58fdda722f41ed2c"
   },
   {
     "id": 11,
@@ -250,7 +250,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Both canteens serve breakfast 07:00–10:00, lunch 11:00–13:00 and dinner 17:30–19:30. Holiday hours may vary.",
-    "revision": "3dd92e7bc5cdfeedda412d54994d470fc47d40f20f20b79d50106a0dfe5d3163"
+    "revision": "7ba8a9ba7747e46c92bd8c42b72c09e4f272816cf408d88fd8c91f1b628950e2"
   },
   {
     "id": 12,
@@ -278,7 +278,7 @@
       "夜宵"
     ],
     "summary_en": "Canteen dinner ends at 19:30. Residents suggest checking delivery apps or convenience stores for late meals. Verify opening hours before going out.",
-    "revision": "fcae6b5415681a682eb8d254d4484c4b62e375f165c147e05cdceff64e03b0d9"
+    "revision": "83c4f68fa9c513f5544db014872148e7b9afefefc9b778a45fb1d7c4d8091054"
   },
   {
     "id": 13,
@@ -299,7 +299,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "For food delivery, choose the Building 3 locker for Buildings 3 and 4, or the 7B locker for 7B and 7C. Parcel pickup is separate.",
-    "revision": "cb6160097d10b7d27aa51b56c125f38f14abcb108fb3ab6a40793d915b79c1f6"
+    "revision": "790862a242c539560bec230b329cad69bbe3dee5fe0d9a55172ffe279c55e1f2"
   },
   {
     "id": 14,
@@ -329,7 +329,7 @@
       "塘朗城聚餐"
     ],
     "summary_en": "Tanglang City and Baoneng Global Mall are near Tanglang Station. Check current restaurant listings and hours before you go.",
-    "revision": "5b312234f1e94c26d035e18df0613a2e7ed263c5f4385820e7ce1f3e9aa98cce"
+    "revision": "7fdaf4630f4cae6fb6fcafe651ef50250e0c3819857f631211c04d5deda10fb8"
   },
   {
     "id": 15,
@@ -351,7 +351,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "WeChat Pay is documented. Residents have used Alipay. University Town West Campus discounts may differ, so ask the stall.",
-    "revision": "6a843227a804967af10b1c816bdb5f38242e5d7b869b262344aa94e963c1fba7"
+    "revision": "063576622e7ed276d0891e0f5e218065fcabefc71eb5aca4890214190395e12c"
   },
   {
     "id": 16,
@@ -373,7 +373,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Book the Xili shuttle or take the metro from Changlingpi. The guide gives an example transfer from Line 5 to Line 14. Check a live route before leaving.",
-    "revision": "7ad0d9f39176353497d6314e7f38aed82d72429c66f3e514b1677659e821b988"
+    "revision": "727363ce5c067428b2e2529ef70502f328264fa220a260c40fd7fd58083bd96c"
   },
   {
     "id": 17,
@@ -394,7 +394,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Book the Xili route in the mini program linked in the school notice and show the QR code. Board by Buildings 3 and 4, or check the stop at 6D for 7C residents.",
-    "revision": "768d486ea99645bbc0568d6109f58475d76d4a1861c3eee9cdc9077c7cfd4dfd"
+    "revision": "32fda0792eb975c0103bd1b1fc73d7df8f83d9fc067ab6563cc33cc1e8e90da4"
   },
   {
     "id": 18,
@@ -416,7 +416,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Check the last metro and transfer times. A taxi is an alternative if trains have stopped.",
-    "revision": "5cb8cba9450ff096c905134b2f6be0ad77ce1fe6c36c90cdb9f1c4bfcaa92a7b"
+    "revision": "f430c074249d24f7975dcfa5b7e614a7b8807e2531d17d84e7ba5477303c60a0"
   },
   {
     "id": 19,
@@ -437,7 +437,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Changlingpi on Line 5 is the closest station. Exit A2 is about 600 metres from campus.",
-    "revision": "e71529d3e0fd3c487ab4f9eb461f501f2a6f7f8aa12005981fefe5b31b2b4c1a"
+    "revision": "1ccf7df859e0fcac5d7eaef943796dcaaafc6b569a4a82adeeef721d19333ee8"
   },
   {
     "id": 20,
@@ -457,7 +457,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Use designated parking. Do not park or charge e-bikes indoors or bring batteries into dorms. Ask property staff about outdoor charging locations and fees.",
-    "revision": "8e24a04939903afc96768708a21cbe1af0005c7df90545416ccfb4c17b71241d"
+    "revision": "c7bc39469e5bdce6fb22498778264bb17c0c4df4250027ff7591ff33dfdeeac5"
   },
   {
     "id": 21,
@@ -478,7 +478,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "For a dorm drop-off, search for the international campus and select your actual residence building. Check the pin before booking.",
-    "revision": "84cdda6e13751ff95d48858eb5277afd0057c4223e32cbd6801d3dfd83f4111c"
+    "revision": "f4a25800c074ea3908c26aee88d14865c373d66171643736fc4011ef86d586d8"
   },
   {
     "id": 22,
@@ -498,7 +498,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "The guide lists gyms in Buildings 3 and 7B. Residents also report a small gym in Building 5. Its official status is unconfirmed.",
-    "revision": "56f1d42a65374749b0f3d492b8730ecf43b77001c1539c02030627fb32ec40a8"
+    "revision": "38755961fa5009bad1ad67f76b567c3dcf7d289e9c4e8759a95d9f9a00ea4c6c"
   },
   {
     "id": 23,
@@ -517,8 +517,8 @@
     "supplement": "",
     "source": "指南",
     "recorded": "2026-12-10",
-    "summary_en": "The listed hours for Buildings 3 and 7B are 10:00–12:00, 15:00–17:00 and 19:00–22:00. Reports about Building 3 differ. Building 5 hours are resident-reported only.",
-    "revision": "3d2476da5bc4286f24ec3127716969c084168afc5e5341099d266e9946aa212c"
+    "summary_en": "Buildings 3 and 7B list three sessions, 10:00–12:00, 15:00–17:00 and 19:00–22:00. Residents give different hours for Building 3. For Building 5, 09:00–22:00 is a resident report only.",
+    "revision": "01872a94e62656878a3093c8b9b560c42893e58aa6fdc7398ba62aa7455f5411"
   },
   {
     "id": 24,
@@ -547,7 +547,7 @@
       "squat"
     ],
     "summary_en": "Residents report limited free weights, bench presses and squat racks. Their exact location is unconfirmed. The Building 3 report mentions cardio equipment only.",
-    "revision": "116b8d8f4ce7360a9591871762d6f3fbb3d145fd6ea434e3685c1b9574addaff"
+    "revision": "b94544275fbf8b28342505eaf32e8ce29fcdc7534c8506c30a87fedc5e67ef96"
   },
   {
     "id": 25,
@@ -569,7 +569,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "The guide lists ALLA GYM24h and ALL IN GYM in the Tanglang area. University Town Sports Center also has paid facilities. Check current prices directly.",
-    "revision": "aca8e3edb8efd1a23a479e03ad52f1c46510ad9b4df630473099ce85d06e74c4"
+    "revision": "6c12e3cd458c5b8cda8528f0bc532ff4bcc7a1e807cfac5c28521078e3316089"
   },
   {
     "id": 26,
@@ -591,7 +591,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "For basketball, the notice directs players to the outdoor court at 6C. Check 7A for badminton. Residents report table tennis downstairs at Building 1.",
-    "revision": "563838e850db45e2f9744fdea20bd34634c6e54584267dde7313a4ec138f43ad"
+    "revision": "b4dd1a26cd289768d0c1875542f3bf836e0a314d3a7bf309a9b0c1e8fa2a4b77"
   },
   {
     "id": 27,
@@ -612,7 +612,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Check the 7A sports hall booking form for available sessions. Classes and training take priority. A resident reported free access for one booking. Confirm fees for yours.",
-    "revision": "4773ae9230410b8854d3f5dd9726a97ef61d09414b9d100b9128e72c329a6e7a"
+    "revision": "6c4a6b5da260a4d83cfd90a1ba4c92276a0bd5e8b45094f9043ece9b67408d0b"
   },
   {
     "id": 28,
@@ -634,7 +634,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Try the library in Building 2, shared study areas on floor 8 of dorm buildings or temporary spaces in 6A. Check the latest room notice.",
-    "revision": "9a7978ef92e335c37bb3aa5ea4d0f6c622cf8bc3abdbab489451332337cd8716"
+    "revision": "0d9625d01b9cb58b0ba7f395c0bda3b7478799f83a14412bb8176beea4417275"
   },
   {
     "id": 29,
@@ -657,7 +657,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Only the first floor of the Building 2 library is confirmed open 24 hours. Residents have seen outlets, but availability varies by seat.",
-    "revision": "b36c33781652fbfd7e456a3a1200f815d4db1d8b97ceb5c3782107d2f62d07df"
+    "revision": "33be884f5779aad9f7a206b3df177e985aa00c5f6f4b84769034f470b27e56d8"
   },
   {
     "id": 30,
@@ -678,7 +678,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Reserve an eligible room in 6A using the seminar room form in the university notice. Shared dorm study spaces do not guarantee privacy.",
-    "revision": "863268a170ef1763dd9393da2f685c469333ac7733652d790370eb83a9e1b67d"
+    "revision": "3d5f907e7cb37c6c2a8e6e8c976d9aae1cd9311526fff5f3aeccdfb770cfdc92"
   },
   {
     "id": 31,
@@ -706,7 +706,7 @@
       "scan"
     ],
     "summary_en": "University cloud printers on floors 2 and 6 of Building 6A support printing, copying and free scanning. Floor 7 is for transcripts and certificates.",
-    "revision": "e37831b5a776610e992468d3972cd1a64389c9250cefc9cc649f2a78f4f8dfa7"
+    "revision": "daae9760c8aaf46f6eb9ccfb31cb0513f1769031a1b8081a4b3383c0bd426bc2"
   },
   {
     "id": 32,
@@ -726,7 +726,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "The University Town West Campus library admits visitors under public access rules. Check borrowing and access rules separately at each university.",
-    "revision": "e0ec94b71a9c2ca8f43d4285ab22274f224a0b0792818be0f78a62916ad92860"
+    "revision": "721f453ca053c377ae5f2a133066a57225cc12a62c20d24c9eff9b7a0d862e92"
   },
   {
     "id": 33,
@@ -748,7 +748,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "For the University Town West Campus e-card, follow the campus service account or card mini program instructions. Top-ups are non-refundable. Your university physical card is separate.",
-    "revision": "9bed15412ca1543333955e76d39490f6db376876f7d0ae75b7ff96a43eaa301d"
+    "revision": "596638e49e7c1e2ae5e5124e10fe6152da2c2bd2c6d746e88ed6e1d19e3953e9"
   },
   {
     "id": 34,
@@ -768,7 +768,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "Enter your actual building, floor and room in the parcel address. Collect in Building 3 in the east or 7C in the west. Check the pickup message.",
-    "revision": "b0ca8f97bdae56e27d7ba5130e2e67428328cbae24eaf715a78ec5fd9d3a85fc"
+    "revision": "76c55a0ba992b7a249bec47bd8e3137b32c8655ce72a2d6240de4c3c51c1fb26"
   },
   {
     "id": 35,
@@ -791,7 +791,7 @@
     "source": "住户经验",
     "recorded": "2026-12-10",
     "summary_en": "Look downstairs for convenience stores. For a larger grocery run, try the malls near Tanglang Station.",
-    "revision": "0c8023dab80c695317a1325234da0b086f7f949897d562580ea7480fecc62fc7"
+    "revision": "3583efd1283715c36705a63ed7e8b1f20798d220343e6968b6631d978024ca7a"
   },
   {
     "id": 36,
@@ -811,7 +811,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "The guide lists Room 102 in Building 4, weekdays 08:00–12:00 and 13:00–17:00. Check current notices. Do not wait for opening hours in an emergency.",
-    "revision": "483a90caefa7fe42b406671ee3661d98d039ab70485bfe790541d6a0ac45b902"
+    "revision": "b50c06a7a480bd11604f32152447ee4fd20a2a2f97f2e4f4c8b4c9d9bf6ac5e6"
   },
   {
     "id": 37,
@@ -833,7 +833,7 @@
     "source": "指南",
     "recorded": "2026-12-10",
     "summary_en": "The guide does not confirm medicine sales or insurance registration. Ask the clinic before visiting and verify eligible providers separately.",
-    "revision": "6ea0f24ed64a09be42b320e2f6fec78f1de03635e1ddc10378b02c0ed4ec403e"
+    "revision": "f961c2ddc8c5d5c4113fe4187ddb4bd1a68b1dce978a7d446b63f7e40a3da914"
   },
   {
     "id": 38,
@@ -859,7 +859,7 @@
       "理发店"
     ],
     "summary_en": "Try the shopping areas near Tanglang Station. Specific optical shops and computer repair services still need confirmation.",
-    "revision": "ff5037c243ecedafd64f02e08f94bf8f09ac75488c0d55abd6f2b73c724c1907"
+    "revision": "c5753afd5440f593f798f0b80b325dfb894b1c840f00c917b31d359a725cfe42"
   },
   {
     "id": 39,
@@ -881,7 +881,7 @@
     "source": "轻松说法，仅供语气参考",
     "recorded": "2026-12-10",
     "summary_en": "The guide has no complete comparison. Try asking about one service, such as library access, sports facilities or transport.",
-    "revision": "8616ebd4cce8e7fa8fe89c272664f99c0cf63d4bdd3a51b0b162b1a8204ad239"
+    "revision": "3b84a5b16ece179e4cb5bbe86a20f386f978138c4ccde12833ea73e5421bfcb7"
   },
   {
     "id": 40,
@@ -911,7 +911,7 @@
       "全包围",
       "床帘"
     ],
-    "summary_en": "Measure your bed before buying curtains. Residents suggest full-coverage curtains and topping up the hot-water card early. In the west, food goes to 7B and parcels to 7C.",
-    "revision": "ff096b99b198676db82e624842f7c0c8b79ed8a20370ef36530880ff2cdbb9e2"
+    "summary_en": "Measure the bed before buying curtains. Top up the hot water card early. In the west, collect food at 7B and parcels at 7C. Check outdoor charging arrangements before buying an e-bike. For overnight study, use the first floor of the Building 2 library.",
+    "revision": "15bc6ad2e460a2d3a767897731da82c8f7349f4e29e4dd4ab1b0b61924da744b"
   }
 ]

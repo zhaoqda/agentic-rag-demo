@@ -79,4 +79,69 @@ def floors(value):
     return {n.translate(_DIGITS) for n in found}
 
 
-XILI_RELEASE = 3
+
+# Clock endpoints alone cannot establish a continuous opening period.
+_CLOCK_PART = r"(?:[01]?\d|2[0-3]):[0-5]\d(?:\s*[ap]\.?m\.?)?|(?:1[0-2]|[1-9])\s*[ap]\.?m\.?|(?:[01]?\d|2[0-3])点(?:半|[0-5]?\d分)?"
+_RANGE = re.compile(rf"(?<![\d:])({_CLOCK_PART})\s*(?:[-–—~至到]|to|until)\s*({_CLOCK_PART})(?!\d)", re.I)
+
+
+def intervals(text):
+    pairs = set()
+    for m in _RANGE.finditer(_normalize(text)):
+        start, end = explicit_times(m[1]), explicit_times(m[2])
+        if start and end:
+            pairs.add((next(iter(start)), next(iter(end))))
+    return pairs
+
+
+def scope_issue(claim, quote, source):
+    """Reject specific contradictions even when all isolated numbers are present.
+
+    Restrict campus policy checks to identified originals. Do not infer anything
+    from absent fields. A model must still assess completeness and context.
+    """
+    c, q = _normalize(claim), _normalize(quote)
+    ids = set(source.locations)
+    uncertain = re.search(r"未核实|未确认|不确定|住户|转述|据说|未经证实|有差异|待核实|不保证|冲突|不一致|resident|unconfirmed|unverified|not confirmed|not verified|conflict|tentative", c)
+    if re.search(r"西丽|xili", c) and re.search(r"龙岗|longgang", q) and not re.search(r"西丽|xili", q):
+        if not re.search(r"龙岗|longgang|无法|不能|未确认|cannot", c):
+            return "campus"
+    if any(x.startswith("LG-") for x in ids) and re.search(r"西丽|xili", c) and not re.search(r"龙岗|longgang", c):
+        return "campus"
+    if ("XC-SPORT-001" in ids or "XC-FOOD-001" in ids or "XC-HEALTH-001" in ids) and intervals(c) - intervals(q):
+        return "interval"
+    if "XC-SPORT-001" in ids:
+        buildings = explicit_buildings(c)
+        if "5" in buildings and (not uncertain or re.search(r"官方确认|officially confirmed", c)):
+            return "provenance"
+        # Use each building's own schedule, never the neighbouring row on a long quote.
+        listed = {}
+        for line in source.text.splitlines():
+            m = re.match(r"^\s*(3\s*栋|7B)\s*楼下", line, re.I)
+            if m and intervals(line):
+                listed["3" if m[1].startswith("3") else "7B"] = line
+        for b in buildings.intersection(listed):
+            if not uncertain and (explicit_times(c) - explicit_times(listed[b])
+                                  or intervals(c) - intervals(listed[b])):
+                return "gym_schedule"
+        if not uncertain and re.search(r"全天|连续开放|24\s*(?:小时|hours?)|nonstop", c):
+            return "continuous"
+    if "XC-STUDY-001" in ids and re.search(r"24\s*(?:小时|h)|全天|通宵|overnight|around the clock", c):
+        if not re.search(r"(?:一|1)\s*[楼层]|first floor|floor 1\b|\b1(?:st floor|f)\b", c):
+            return "floor"
+    if "XC-LAUNDRY-001" in ids and not uncertain and re.search(r"免费|不收费|不用钱|\bfree\b|no charge", c):
+        if re.search(r"未核实|未确认|没有收费|不确定|未写明", _normalize(source.text)):
+            return "fee"
+    if "XC-SHUTTLE-003" in ids and explicit_times(c):
+        if "6d" in c and not uncertain and re.search(r"9:35|10:20", c):
+            return "conflict"
+        for a,b,route in (("西丽|xili", "龙岗|longgang", "西丽 → 龙岗"),
+                          ("龙岗|longgang", "西丽|xili", "龙岗 → 西丽")):
+            if re.search(rf"(?:{a})\s*(?:→|->|到|去|至|to)\s*(?:{b})", c):
+                schedule = next((s for s in source.text.splitlines() if s.strip().startswith(route)), "")
+                if schedule and explicit_times(c) - explicit_times(schedule) and not uncertain:
+                    return "direction"
+    return ""
+
+
+XILI_RELEASE = 4

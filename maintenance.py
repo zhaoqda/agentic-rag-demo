@@ -28,7 +28,7 @@ def queue(turns, checks, closed, english, ratings=None):
     for number, turn in enumerate(turns, 1):
         result = turn.result
         rating = (ratings or {}).get(number)
-        report = result.status == "answered" and rating in {"wrong", "stale", "missing"}
+        report = (result.status == "answered" or getattr(result, "reason_code", "") == "matched_guide_note") and rating in {"wrong", "stale", "missing"}
         local_miss=result.status=="guide" and not result.sources and result.reason_code=="guide_only"
         if not report and not local_miss and (result.status not in {"no_match", "insufficient"} or result.reason_code in {
             "missing_personal_context", "web_unavailable", "private_query"

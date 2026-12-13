@@ -170,6 +170,12 @@ def local_result(document, query, failed=False):
 def show_hits(result, tr, english):
     import streamlit as st
 
+    if result.reason_code == "matched_guide_note":
+        st.caption(tr("指南摘要 · 已核对条目版本", "Guide summary · Source version matched"))
+        st.write(result.answer)
+        st.caption(tr("对应原文", "Source entries") + "  " +
+                   "  ".join(f"[{i}]" for i in range(1, len(result.sources) + 1)))
+        return
     if result.reason_code == "service_fallback":
         st.warning(
             tr("本轮问答未完成，下面是指南原文。", "The AI request failed. Showing original guide matches.")
@@ -185,21 +191,6 @@ def show_hits(result, tr, english):
     )
     if focus:
         card(tr("指南速查 · 见原文 [1]", "Quick guide · See [1]"), focus)
-    if english and not focus:
-        available = {s.locations[0]: s.text for s in result.sources if s.locations}
-        top = result.sources[0].locations[0]
-        words = set(re.findall(r"[a-z]{3,}", result.retrieval_query.lower()))
-        rows = [
-            r
-            for r in json.loads(FAQ.read_text(encoding="utf-8"))
-            if r["entries"][0] == top and reading_note(r, available, True)
-        ]
-        if rows:
-            row = max(
-                rows, key=lambda r: len(words.intersection(re.findall(r"[a-z]{3,}", r["en"].lower())))
-            )
-            st.caption("Related FAQ · " + row["en"])
-            st.write(reading_note(row, available, True))
     st.caption(
         tr(
             "相关原文 · 按匹配度排列，未生成 AI 答案",

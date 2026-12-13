@@ -13,7 +13,7 @@ LABELS = {
 def feedback_rows(turns, ratings, include_text=False):
     for number, turn in enumerate(turns, 1):
         rating = ratings.get(number)
-        if turn.result.status != "answered" or rating not in LABELS:
+        if (turn.result.status != "answered" and turn.result.reason_code != "matched_guide_note") or rating not in LABELS:
             continue
         row = {"turn": number, "feedback": rating, "model": turn.model,
                "seconds": turn.elapsed_seconds,

@@ -230,7 +230,7 @@ def answer_document(document: Document, query: str, retriever=None, history=(), 
             initial_query = translated.strip()
     if strict_grounding:
         answer_guidance += ("\n每条结论的引文必须直接包含该结论所述的楼栋、楼层、时间、金额、功率及适用限制。"
-                            "不同设施或来源分别引用；不能用仅相关但不支持结论的摘句。\n")
+                            "不同设施或来源分别引用。按楼栋分别说明，保留分段时刻及具体楼层。住户记录必须标明身份，冲突不得直接当作官方结论。不能用仅相关但不支持结论的摘句。\n")
     steps = ()
     combined_raw = None
     if agentic:
@@ -320,10 +320,17 @@ conflicting_sources（规则冲突）、insufficient_evidence（候选证据不�
                 break
             retry_language = True
     report("正在检查来源编号和原文摘句…")
+    repaired_scope = False
+    if strict_grounding and result.reason_code == "scope_mismatch":
+        report("正在核对地点、时段和来源范围…")
+        retry = prompt + "\n逐条核对楼栋、楼层、方向与时间，保留分段时刻。注明住户记录和冲突。不要拼接不同记录，无法核实则返回 answerable=false。"
+        result = validate_answer(caller(retry, "answer", chunk_ids), sources, retrieval_query,
+                                 citation_language=answer_language, strict_grounding=True)
+        repaired_scope = True
     if review_conditions and result.status == "answered":
         report("正在核对与本问题相关的办理条件…")
         result = check_conditions(result, sources, retrieval_query, caller, chunk_ids, answer_language=answer_language, strict=strict_grounding)
-        if strict_grounding and result.review_status == "flagged":
+        if strict_grounding and not repaired_scope and result.review_status == "flagged":
             # One bounded correction, using exactly the same retrieved evidence. Never release
             # the corrected draft unless it passes the local checks AND a fresh model review.
             report("复核发现问题，正在依据原文修正一次…")

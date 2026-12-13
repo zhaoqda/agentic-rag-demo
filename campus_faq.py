@@ -78,7 +78,10 @@ def faq_revision(row, entries):
     from hashlib import sha256
     parts = [row["zh"], row["en"], row["guide_summary"], row["supplement"]]
     parts.extend(entries.get(key, "") for key in row["entries"])
-    return sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
+    evidence = sha256(json.dumps(parts, ensure_ascii=False).encode()).hexdigest()
+    # The English note, alternate wording and ordered references also affect what readers see.
+    payload = "\n".join((evidence, row["summary_en"], row["alias"], ",".join(row["entries"])))
+    return sha256(payload.encode()).hexdigest()
 
 
 def reading_note(row, entries, english):
