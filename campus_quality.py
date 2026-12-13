@@ -14,6 +14,7 @@ TOPICS = {
     "study": ("自习与预约", "Study", r"图书馆|自习|面试|研讨|library|study|interview"),
     "network": ("网络服务", "Network", r"上网|校园网|网络|wi-?fi|internet"),
     "printing": ("打印服务", "Printing", r"打印|复印|扫描|print|scan"),
+    "shopping": ("购物", "Shopping", r"水果|超市|日用品|groceries|grocery"),
     "other": ("其他待核对", "Other", r".*"),
 }
 

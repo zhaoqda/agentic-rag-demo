@@ -2,23 +2,27 @@
 
 # 西丽小灵通 · Xili Help Desk
 
-**Campus Help Desk with Agentic RAG** — 香港中文大学（深圳）西丽校区学生共建的校园生活问答助手。
+**Self-Evolving Agentic RAG System** — 香港中文大学（深圳）西丽校区学生共建的校园生活问答助手。
 
 > 西丽虽远，答案很近。Life at Xili, one question away.
 
 ## 西丽速查与双语问答
 
-本分支新增校车、食堂、取件取餐、自习、健身和 40 条双语常见问题。速查直接读取内置资料。问答框可切换到「仅查指南原文」，没有模型密钥也能用。点击查看[使用方法、知识库维护和实测数据](docs/xili-next.md)。
+支持校车、食堂、取件取餐、自习、健身和 40 条双语常见问题。速查直接读取内置资料。问答框可切换到「仅查指南原文」，没有模型密钥也能用。点击查看[使用方法、知识库维护和实测数据](docs/xili-next.md)。
 
 [六项新能力与测试方法](docs/campus-assistant.md) · 试试问“明早九点去龙岗上课，想先吃早餐”，或打开「读公告」对照新旧通知。
 
-下方链接指向当前发布版，可能与开发分支不同。试用本分支请运行 `python -m streamlit run xili_app.py`。
+下方链接指向当前发布版，可能与 main 不同。试用最新源码请运行 `python -m streamlit run xili_app.py`。
 
 ## 回答准确性与评测
 
 [检索、复核与评测说明](docs/campus-accuracy-phase1.md) · 校园模式默认取最多 6 条候选，按问题主题、校区和来源重排。高级设置可选混合检索。模型复核默认开启，每条结论必须能找到对应摘句，复核仍可能误判。
 
 在回答下方选择「评价这条回答」。错误、过期和不完整的评价会进入侧栏「知识库维护」，仅在本次会话中可见。导出评价默认不带问答原文。用户评价不直接改写指南。
+
+### 自迭代维护
+
+[运行说明、实测方法与回滚](docs/self-evolution.md) · 另点「匿名分享这条反馈」可贡献分类计数。系统按来源和日期调整排序，定位常见错误，测试预审问法，保存回归样本，并按反馈回退。侧栏「共建动态」展示匿名趋势。[定时巡检](https://github.com/zhaoqda/agentic-rag-demo/actions/workflows/maintenance.yml)汇总来源变化供团队复查，不自动修改校园政策。
 
 ## 使用入口
 
@@ -32,7 +36,7 @@
 
 <a href="https://zhaoqda.github.io/agentic-rag-demo/"><img src="assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
 
-[校园知识库](campus/guide.html) · [开发提交记录](https://github.com/zhaoqda/agentic-rag-demo/commits/xili-campus/) · [课程项目说明](docs/course-project.md)
+[校园知识库](campus/guide.html) · [开发提交记录](https://github.com/zhaoqda/agentic-rag-demo/commits/main/) · [课程项目说明](docs/course-project.md)
 
 [问答与补检代码](rag_core.py) · [多文档核对](campus_sources.py) · [知识库维护](maintenance.py) · [Skill](.agents/skills/campus-help-desk/SKILL.md) · [MCP](campus_mcp.py)
 
@@ -321,7 +325,7 @@ TAVILY_API_KEY=YOUR_TAVILY_KEY
 
 未配置模型时仍可浏览校园指南和本地关键词检索；未配置 Tavily 时只做内部检索。模型和搜索服务使用各自的密钥，二者通过程序独立调用。其他兼容模型服务的配置可参考 [model_services.example.json](model_services.example.json) 与 [DeepSeek 接入说明](docs/deepseek-setup.md)。
 
-**云端部署**：Streamlit Community Cloud 选择 `zhaoqda/agentic-rag-demo`、`xili-campus` 分支和 `xili_app.py` 主文件，使用 Python 3.13，在 Secrets 内设置上述环境变量。更新分支后由平台部署。线上应用：[xili-xiaolingtong.streamlit.app](https://xili-xiaolingtong.streamlit.app/)。
+**云端部署**：Streamlit Community Cloud 选择 `zhaoqda/agentic-rag-demo`、`main` 分支和 `xili_app.py` 主文件，使用 Python 3.13，在 Secrets 内设置上述环境变量。更新分支后由平台部署。线上应用：[xili-xiaolingtong.streamlit.app](https://xili-xiaolingtong.streamlit.app/)。
 
 ## 9. 测试、评测与可核查的结果
 
@@ -348,7 +352,7 @@ python -m unittest test_agentic_rag test_campus_guide_v25 test_campus_skill test
 
 - **内容维护**：将居民提供的信息录入采集模板，核实后通过独立条目更新 HTML；保持唯一 ID 和日期，保留限制条件。
 - **需求维护**：在小组沟通中记录症状、原始问题、预期结果及截图。开发时让 Coding Agent 先复现，再修改最相关模块。
-- **代码协作**：以 `xili-campus` 为线上当前分支。提交前跑相关测试，保留简洁 commit message，不提交真实密钥。
+- **代码协作**：项目改动直接提交 `main`。提交前跑相关测试，保留简洁 commit message，不提交真实密钥。
 - **后续评测**：建设独立的校园测试集，记录检索召回、回答完整性、引用正确性、拒答和响应耗时。
 - **后续产品化**：持续更新资料与冲突版本、评估权限保护、会话持久化、访问限流及费用监控。
 

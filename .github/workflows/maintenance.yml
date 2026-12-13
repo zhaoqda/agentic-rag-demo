@@ -1,0 +1,52 @@
+name: Guide maintenance
+on:
+  schedule:
+    - cron: "17 20 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: guide-maintenance
+  cancel-in-progress: false
+jobs:
+  audit:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install maintenance dependencies
+        run: python -m pip install requests python-dotenv pypdf python-docx 'psycopg[binary]>=3.2,<4'
+      - name: Restore public page fingerprints only
+        if: vars.XILI_SHARED_STORE != 'true'
+        uses: actions/cache@v4
+        with:
+          path: .xili-state/maintenance.sqlite3
+          key: watch-v1-${{ github.run_id }}
+          restore-keys: watch-v1-
+      - name: Recheck routes and watch public sources
+        env:
+          TAVILY_API_KEY: ${{ secrets.TAVILY_API_KEY }}
+          XILI_MAINTENANCE_DB: ${{ vars.XILI_SHARED_STORE == 'true' && secrets.XILI_MAINTENANCE_DB || '' }}
+          SHARED: ${{ vars.XILI_SHARED_STORE }}
+        run: |
+          if [ "$SHARED" = true ] && [ -z "$XILI_MAINTENANCE_DB" ]; then exit 1; fi
+          python maintenance_cycle.py --monitor --web --output review.json
+          python - <<'PY'
+          import json, os
+          r = json.load(open("review.json"))
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
+              print("### Daily Xili review", file=f)
+              print("External search:",r["discovery"]," · check failures:",len(r["unavailable"])," · review items:",len(r["review"])," · conflicts:",len(r["audit"]["conflicts"]),file=f)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: guide-review
+          path: review.json
+          retention-days: 14

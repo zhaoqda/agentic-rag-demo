@@ -408,6 +408,8 @@ if not configured and not campus_guide:
 
 if campus_guide and conversation.document:
     can_draft = approved and not local_only and not preview_enabled
+    from evolution_ui import dashboard
+    dashboard(tr)
     review_panel(conversation, source_checks, tr, english, service, model_session,
                  web_enabled and not local_only and not preview_enabled, can_draft)
 
@@ -506,11 +508,17 @@ if campus_guide:
         from campus_precision import guide_answer
         start = perf_counter()
         note_result = guide_answer(conversation.document, question, english)
+        route_version = ""
+        if not note_result and not st.session_state.get("reviewed_entries"):
+            from campus_evolution import route
+            learned = route(conversation.document, question, english)
+            if learned:
+                note_result, route_version = learned
         if note_result:
             refs = {s.locations[0] for s in note_result.sources}
             matched = tuple(check for check in source_checks if check.entry in refs)
             conversation.turns.append(EvidenceTurn(question, note_result, "Guide", perf_counter() - start,
-                                                   history_allowed=False, checks=matched))
+                                                   history_allowed=False, checks=matched, route_version=route_version))
             st.rerun()
     if local_only and question and question.strip() and not chat_disabled:
         start = perf_counter()
@@ -654,7 +662,12 @@ for number, turn in enumerate(conversation.turns, 1):
             render_campus_source_list(result)
         if campus_guide and (result.status == "answered" or result.reason_code == "matched_guide_note"):
             from campus_feedback import render_feedback
-            render_feedback(number, tr)
+            render_feedback(number, tr, turn)
+        elif campus_guide and (result.status in ("insufficient", "unverified", "no_match") or
+                               (result.status == "guide" and result.reason_code == "guide_only")):
+            from evolution_ui import share
+            with st.expander(tr("反馈缺失的信息", "Report a gap")):
+                share(number, turn, "missing", tr)
         if result.retrieval_steps:
             decisions = {"answer": tr("进入回答核验", "Generate and verify answer"),
                          "search": tr("继续补检", "Search again"), "stop": tr("停止并提示资料不足", "Insufficient evidence"),

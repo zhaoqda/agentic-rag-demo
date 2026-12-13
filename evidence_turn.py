@@ -7,3 +7,4 @@ from conversation import Turn
 @dataclass(frozen=True)
 class EvidenceTurn(Turn):
     checks: tuple = ()
+    route_version: str = ""

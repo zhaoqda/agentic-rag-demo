@@ -10,6 +10,7 @@ from retrieval import _tokens
 def rerank(rows, query, today=None):
     """Small bounded adjustments within the retrieved pool. Keep conflicting rows."""
     from campus_knowledge import campus_source_details
+    from evolution_policy import reliability, source_kind
     today = today or date.today()
     terms = set(_tokens(query))
     xili = bool(re.search(r"西丽|xili", query, re.I))
@@ -27,14 +28,8 @@ def rerank(rows, query, today=None):
             factor *= 1.12 if nearby else .92
         # A guide entry may combine official and resident records. Boost availability
         # of primary evidence only; the critic must check attribution per claim.
-        if re.search(r"官方|《深圳大学城国际校区信息汇总|Official notice", source, re.I):
-            factor *= 1.04
-        try:
-            age = (today - date.fromisoformat(checked)).days
-        except ValueError:
-            age = -1
-        if 0 <= age < 365:
-            factor *= 1 + .03 * (1 - age / 365)
+        prior = reliability(source_kind(source), checked, title, today)
+        factor *= 1 + .0007 * prior
         output.append((text, score * factor))
     return sorted(output, key=lambda pair: -pair[1])
 

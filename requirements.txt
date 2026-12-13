@@ -10,3 +10,6 @@ sentence-transformers==5.7.0
 rapidocr==3.10.1
 onnxruntime>=1.23.0,<2
 pypdfium2==5.15.2
+
+# Optional durable feedback store (SQLite needs no extra package)
+psycopg[binary]>=3.2,<4

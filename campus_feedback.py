@@ -1,4 +1,4 @@
-"""Session-only feedback. No background reporting or automatic knowledge edits."""
+"""Private by default. Sharing aggregate signals requires a separate click."""
 import json
 import re
 
@@ -24,7 +24,7 @@ def feedback_rows(turns, ratings, include_text=False):
         yield row
 
 
-def render_feedback(number, tr):
+def render_feedback(number, tr, turn=None):
     import streamlit as st
     key = f"rating_{number}"
     ratings = st.session_state.setdefault("campus_ratings", {})
@@ -41,8 +41,10 @@ def render_feedback(number, tr):
         st.selectbox(tr("评价", "Feedback"), options, key=key,
                      index=options.index(ratings.get(number)), on_change=save,
                      format_func=lambda k: tr(*LABELS[k]) if k else tr("未评价", "Not rated"))
-        st.caption(tr("仅保存在本次会话。问题反馈可在侧栏人工复核，不会自动发送。",
-                      "Session only. Flagged answers go to private review, with no automatic reporting."))
+        st.caption(tr("默认只在本次会话保存。", "Private to this session by default."))
+        if turn:
+            from evolution_ui import share
+            share(number, turn, ratings.get(number), tr)
 
 
 def render_export(turns, ratings, tr):
