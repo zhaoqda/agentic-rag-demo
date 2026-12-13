@@ -13,13 +13,17 @@ import requests
 
 from campus_evolution import catalog, confirm_case, recheck, replay_cases, version
 from campus_quality import priority
+from campus_knowledge import parse_guide
+from campus_sources import assemble
 from documents import SourceChunk
 from evaluation.guide_health import audit
 from evolution_store import Store, phase, transition
 from web_search import search_web
 
-# These fixed endpoints are printed in the built-in guide. Do not follow links in a notice.
-PAGES = {"study": "https://library.cuhk.edu.cn/zh-hans", "printing": "https://iprint.cuhk.edu.cn"}
+# Monitor public notices rather than the print portal's login shell.
+# Never follow a URL taken from feedback or notice text.
+PAGES = {"study": "https://library.cuhk.edu.cn/zh-hans/general",
+         "printing": "https://itso.cuhk.edu.cn/page/318"}
 SEARCH = {
     "bus": "香港中文大学 深圳 西丽 校区 穿梭巴士 最新时刻 通知",
     "food": "深圳大学城 国际校区 食堂 营业时间 通告",
@@ -99,8 +103,28 @@ def record_page(store, group, src):
             "excerpt": text[:500], "decision": "review_required"}
 
 
+def compare_guide(store):
+    """Detect silent changes, including removals. Keep only hashes of public entries."""
+    html, _ = assemble()
+    current = {e.entry_id: sha256(e.text.encode()).hexdigest()
+               for e in parse_guide(html.decode("utf8"))}
+    if not current:
+        raise ValueError("Empty guide")
+    with store.transaction() as sql:
+        sql("CREATE TABLE IF NOT EXISTS xili_snapshot (entry TEXT PRIMARY KEY, fingerprint TEXT)")
+        old = dict(sql("SELECT entry,fingerprint FROM xili_snapshot"))
+        sql("DELETE FROM xili_snapshot")
+        for key, stamp in current.items():
+            sql("INSERT INTO xili_snapshot VALUES(?,?)", (key, stamp))
+    return {"baseline": not old, "tracked": len(current),
+            "added": sorted(current.keys()-old.keys()) if old else [],
+            "removed": sorted(old.keys()-current.keys()),
+            "changed": sorted(k for k in current.keys() & old.keys() if old[k] != current[k])}
+
+
 def run(store, monitor=False, web=False):
     health = audit()
+    guide_changes = compare_guide(store) if not health["errors"] else None
     decisions = recheck(store)
     stats = store.summary()
     scores = {k: 0 for k in SEARCH}
@@ -129,7 +153,7 @@ def run(store, monitor=False, web=False):
     else:
         mode = "missing_key" if web else "off"
     cases = replay_cases(store)
-    return {"case_misses": sum(not item["covered"] for item in cases),
+    return {"guide_changes": guide_changes, "case_misses": sum(not item["covered"] for item in cases),
             "audit": health, "route_checks": decisions, "discovery": mode,
             "unavailable": errors, "review": [x for x in changes if x],
             "case_count": len(stats["cases"])}

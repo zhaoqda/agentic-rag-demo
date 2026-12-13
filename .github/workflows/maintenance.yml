@@ -42,6 +42,9 @@ jobs:
           r = json.load(open("review.json"))
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as f:
               print("### Daily Xili review", file=f)
+              print("Snapshot:", r["guide_changes"], file=f)
+              if r["unavailable"]:
+                  print("Unavailable sources:", ", ".join(r["unavailable"]), file=f)
               print("External search:",r["discovery"]," · check failures:",len(r["unavailable"])," · review items:",len(r["review"])," · conflicts:",len(r["audit"]["conflicts"]),file=f)
           PY
       - uses: actions/upload-artifact@v4

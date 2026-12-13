@@ -18,7 +18,7 @@ from evidence_turn import EvidenceTurn
 from evolution_policy import Signal, diagnose, reliability, variants
 from evolution_store import Store
 from grounding import AnswerResult
-from maintenance_cycle import record_page, run
+from maintenance_cycle import compare_guide, record_page, run
 
 
 class EvolutionTests(unittest.TestCase):
@@ -144,6 +144,18 @@ class EvolutionTests(unittest.TestCase):
     def test_database_failure_preserves_fallback(self):
         with patch.object(Store, "status", side_effect=OSError("offline")):
             self.assertIsNone(route(self.doc, self.query, False))
+
+    def test_snapshot_detects_changes_and_removals_without_web(self):
+        initial = compare_guide(self.store)
+        self.assertTrue(initial["baseline"])
+        self.assertGreater(initial["tracked"], 40)
+        with self.store.transaction() as sql:
+            sql("UPDATE xili_snapshot SET fingerprint='old' WHERE entry='XC-FOOD-005'")
+            sql("INSERT INTO xili_snapshot VALUES('XC-OLD-001','old')")
+        delta = compare_guide(self.store)
+        self.assertEqual(delta["removed"], ["XC-OLD-001"])
+        self.assertEqual(delta["changed"], ["XC-FOOD-005"])
+        self.assertFalse(compare_guide(self.store)["changed"])
 
     def test_public_changes_are_quarantined(self):
         src = SourceChunk("Text number one", "public", url="https://cuhk.edu.cn.example.org/notice")
