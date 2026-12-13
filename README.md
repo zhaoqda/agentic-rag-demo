@@ -4,6 +4,8 @@
 
 <h1 align="center">西丽小灵通 · Xili Help Desk</h1>
 
+<p align="center"><strong>A Self-Evolving Agentic RAG System for Xili Campus</strong></p>
+
 <p align="center"><strong>西丽虽远，答案很近。</strong><br>
 香港中文大学（深圳）西丽校区学生共建的双语生活指南</p>
 
@@ -56,7 +58,7 @@ flowchart TD
     H -->|"有问题"| J["限次修正并重查，存疑内容不展示"]
 ```
 
-这套系统在回答时判断证据是否足够，在回答后利用反馈改进检索。我们把这两部分合称为 **Self-Evolving Agentic RAG System**。
+系统如何判断该不该继续查？下一次遇到相似的问题，它又能从这次反馈中学到什么？
 
 - **回答时**，Agent 根据证据选择直接作答、继续查指南、搜索公开网页或停止。程序限制调用次数，核对来源编号、摘句和关键数字。默认腾讯云配置由 DeepSeek Flash 或 Kimi Pro 主答，HY4 Flash 复核结论与条件。
 - **收到反馈后**，只有主动分享的分类统计才会参与跨会话改进。系统对预先审核过的同义问法做回归测试，通过后才启用，效果变差时可回退。新规定、价格和时间仍由维护者核实。反馈不会直接改写指南或训练模型。
