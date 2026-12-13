@@ -71,6 +71,8 @@ Guide search, quick lookups and trip planning work without an API key. See [serv
 
 ## Contribute
 
+[Correct the guide](https://github.com/zhaoqda/agentic-rag-demo/issues/new?template=guide-correction.md) · [Report an answer or app issue](https://github.com/zhaoqda/agentic-rag-demo/issues/new?template=answer-quality.md)
+
 - Report an error using the feedback control or [contribute a correction](CONTRIBUTING.md) with a public source, scope and date.
 - Connect an assistant to the [read-only MCP server](campus_mcp.py). The [campus skill](.agents/skills/campus-help-desk/SKILL.md) defines how the app evaluates evidence and writes answers.
 - Browse the [guide](campus/guide.html), [bilingual FAQs](campus/faq.json) and [automated checks](.github/workflows/tests.yml).

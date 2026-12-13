@@ -94,6 +94,8 @@ python -m streamlit run xili_app.py
 
 ## 参与项目
 
+[更正指南](https://github.com/zhaoqda/agentic-rag-demo/issues/new?template=guide-correction.md) · [反馈回答或功能问题](https://github.com/zhaoqda/agentic-rag-demo/issues/new?template=answer-quality.md)
+
 - **纠正一条信息**　可在回答下方评价，或按[贡献指南](CONTRIBUTING.md)提供公开出处、适用范围和日期。
 - **接入自己的助手**　[只读 MCP 服务](campus_mcp.py)支持按关键词搜索、按编号读取原文。[校园问答 Skill](.agents/skills/campus-help-desk/SKILL.md)定义证据判断与回答规则。
 - **了解项目**　[手机与速查指南](docs/xili-next.md) · [产品使用说明](docs/campus-assistant.md) · [知识库](campus/guide.html) · [双语 FAQ](campus/faq.json) · [测试工作流](.github/workflows/tests.yml)
