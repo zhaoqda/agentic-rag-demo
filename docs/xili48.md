@@ -18,7 +18,7 @@ Each of five models answered 48 different questions once, then independently rev
 
 For the 40 answerable questions, a usable answer had to pass the app's citation, scope, language and explicit-fact checks and address the question correctly. The first four columns partition these 40. The eight insufficient-evidence cases count an explicit stop or a validated answer that correctly states the uncertainty. The challenge subset includes the final 16 answerable cases and all eight insufficient ones. It overlaps the other columns.
 
-I evaluated the core meaning of each validated answer against the question and the supplied facts. Equivalent wording and concise answers count. When the question explicitly requires multiple facts, repeating a yes or no without them fails. The semantic labels are assistant judgments on this run only. They are not independent ratings by residents. Validation failures were counted separately without assuming all blocked drafts were wrong.
+An AI assistant assessed the meaning of each validated answer against the question and the supplied facts. Equivalent wording and concise answers count. When the question explicitly requires multiple facts, repeating a yes or no without them fails. The semantic labels reflect this run only. Residents did not independently rate the answers. Validation failures were counted separately without assuming all blocked drafts were wrong.
 
 ## Independent review
 
