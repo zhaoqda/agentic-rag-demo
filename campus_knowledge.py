@@ -1,5 +1,7 @@
 """Read text and image descriptions from the shared campus guide."""
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from html.parser import HTMLParser
 from pathlib import Path
@@ -69,26 +71,54 @@ def load_entries():
 
 
 def rank_campus_texts(texts, query, limit):
-    """Rank complete campus entries, favoring their title and common question patterns."""
-    from retrieval import simple_retrieve
+    from campus_ranking import rank_entries
+    return rank_entries(texts, query, limit)
 
-    text_scores = dict(simple_retrieve(texts, query, k=len(texts)))
-    headers, titles = {}, {}
-    for body in texts:
-        header = body.partition("answer_steps")[0]
-        headers.setdefault(header, []).append(body)
-        titles.setdefault(body.splitlines()[0], []).append(body)
-    for header, score in simple_retrieve(list(headers), query, k=len(headers)):
-        for body in headers[header]:
-            text_scores[body] = text_scores.get(body, 0) + score * 2
-    for title, score in simple_retrieve(list(titles), query, k=len(titles)):
-        for body in titles[title]:
-            text_scores[body] = text_scores.get(body, 0) + score * 3
-    if "龙岗" in query:
-        for body in text_scores:
-            if body.startswith("【LG-"):
-                text_scores[body] *= 2
-    return sorted(text_scores.items(), key=lambda item: item[1], reverse=True)[:limit]
+
+class GuideIndex:
+    def __init__(self, texts):
+        from retrieval import BM25Index
+        self.body = BM25Index(texts)
+        self.fields = []
+        for weight, extract in ((2, lambda t: t.partition("answer_steps")[0]),
+                                (3, lambda t: t.splitlines()[0])):
+            mapping = {}
+            for body in texts:
+                mapping.setdefault(extract(body), []).append(body)
+            self.fields.append((weight, BM25Index(mapping), mapping))
+
+    def search(self, query, limit):
+        scores = dict(self.body.search(query, len(self.body.texts)))
+        for weight, index, mapping in self.fields:
+            for field, score in index.search(query, len(mapping)):
+                for body in mapping[field]:
+                    scores[body] = scores.get(body, 0) + score * weight
+        if re.search("龙岗|longgang", query, re.I):
+            for body in scores:
+                if body.startswith("【LG-"):
+                    scores[body] *= 2
+        return sorted(scores.items(), key=lambda pair: -pair[1])[:limit]
+
+
+_public_index = None
+
+
+def prepare_public_index(texts):
+    """Only called for the bundled guide, never uploads or session annotations."""
+    global _public_index
+    if _public_index is None or _public_index.body.texts != tuple(texts):
+        _public_index = GuideIndex(texts)
+
+
+def index_for(texts):
+    current = _checked_index.get() or _public_index
+    if current is not None and current.body.texts == tuple(texts):
+        return current
+    return GuideIndex(texts)
+
+
+def lexical_rank(texts, query, limit):
+    return index_for(texts).search(query, limit)
 
 
 def campus_source_details(text):
@@ -101,4 +131,26 @@ def campus_source_details(text):
     if not source:
         match = re.search(r"来源[:：]\s*([^\n]+)", text)
         source = match.group(1).strip() if match else ""
-    return text.splitlines()[0], source, field("verified_at")
+    title = text.splitlines()[0]
+    checked = field("verified_at")
+    if not checked and title.startswith("【"):
+        # Legacy guide headings put the recording date after the last delimiter.
+        match = re.search(r"｜(?:核对于\s*)?(\d{4}-\d{2}-\d{2})】$", title)
+        if match:
+            checked = match[1]
+    return title, source, checked
+
+
+XILI_RELEASE = 3
+
+
+_checked_index = ContextVar("review_index", default=None)
+
+
+@contextmanager
+def temporary_index(texts):
+    token = _checked_index.set(GuideIndex(texts))
+    try:
+        yield
+    finally:
+        _checked_index.reset(token)

@@ -3,8 +3,7 @@ from collections import Counter
 from dataclasses import dataclass
 from datetime import date
 import json
-import re
-import unicodedata
+from campus_quality import normalized_question, priority, topic
 
 from campus_sources import Check, article, digest, review_id
 from documents import SourceChunk
@@ -18,25 +17,32 @@ class Task:
     count: int
     query: str
     check: Check | None = None
+    feedback: str = ""
 
 
-def queue(turns, checks, closed, english):
+def queue(turns, checks, closed, english, ratings=None):
     counts = Counter()
     titles = {}
     queries = {}
-    for turn in turns:
+    flagged = {}
+    for number, turn in enumerate(turns, 1):
         result = turn.result
-        if result.status not in {"no_match", "insufficient"} or result.reason_code in {
-            "missing_personal_context", "web_unavailable"
-        }:
+        rating = (ratings or {}).get(number)
+        report = (result.status == "answered" or getattr(result, "reason_code", "") == "matched_guide_note") and rating in {"wrong", "stale", "missing"}
+        local_miss=result.status=="guide" and not result.sources and result.reason_code=="guide_only"
+        if not report and not local_miss and (result.status not in {"no_match", "insufficient"} or result.reason_code in {
+            "missing_personal_context", "web_unavailable", "private_query"
+        }):
             continue
         query = result.retrieval_steps[0].query if result.retrieval_steps else turn.question
-        normal = unicodedata.normalize("NFKC", query).casefold()
-        key = digest(re.sub(r"[\s?？。!！]+", "", normal))
+        key = digest(normalized_question(query))
+        if report:
+            key = digest(key + rating)
+            flagged[key] = rating
         counts[key] += 1
         titles[key] = turn.question
         queries[key] = query
-    tasks = [Task(k, titles[k], n, queries[k]) for k, n in counts.most_common()]
+    tasks = [Task(k, titles[k], n, queries[k], feedback=flagged.get(k, "")) for k, n in counts.most_common()]
     for check in checks:
         if check.conflict:
             hits = [t for t in turns if check in getattr(t, "checks", ())]
@@ -44,7 +50,8 @@ def queue(turns, checks, closed, english):
             if hits and hits[-1].result.retrieval_steps:
                 query = hits[-1].result.retrieval_steps[0].query
             tasks.append(Task(check.key, check.field if english else check.zh, len(hits), query, check))
-    return sorted((t for t in tasks if t.key not in closed), key=lambda t: -t.count)
+    return sorted((t for t in tasks if t.key not in closed),
+                  key=lambda t: -priority(topic(t.query),t.count))
 
 
 def evidence_for(task, document):
@@ -125,3 +132,6 @@ def reviewed_html(task, title, note, citations):
         heading = f"[{task.check.entry}] {heading}"
     return article(review_id(task.key), heading, note.strip(),
                    "Reviewed supplement · " + " | ".join(citations), date.today().isoformat())
+
+
+XILI_RELEASE = 3

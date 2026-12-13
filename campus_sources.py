@@ -11,6 +11,9 @@ import re
 from campus_knowledge import GUIDE_PATH, parse_guide
 from documents import read_document
 
+SOURCE_VIEW_VERSION = 2
+
+
 KINDS = {
     "official": ("官方附件", "Official notice"),
     "resident": ("住户记录", "Resident report"),
@@ -103,6 +106,8 @@ def assemble(guide=GUIDE_PATH, updates=()):
     facts = read_facts([p for p in files if p.suffix == ".json"], ids)
     checks = []
     additions = defaultdict(list)
+    from campus_faq import append_faq
+    append_faq(guide, ids, additions)
     linked = set()
     for item in entries:
         if not item.entry_id.startswith("REV-"):
@@ -129,4 +134,10 @@ def assemble(guide=GUIDE_PATH, updates=()):
             return ""
         return match[1] + "".join(additions[match[2]]) + "</article>"
     html = re.sub(r'(<article\b[^>]*data-entry-id="([^"]+)"[^>]*>.*?)</article>', join, html, flags=re.S)
+    if guide == GUIDE_PATH and not updates:
+        from campus_knowledge import prepare_public_index
+        prepare_public_index([e.text for e in parse_guide(html)])
     return html.encode(), checks
+
+
+XILI_RELEASE = 3

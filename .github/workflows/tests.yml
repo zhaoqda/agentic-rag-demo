@@ -30,6 +30,9 @@ jobs:
       - name: Run unit tests
         run: python -m unittest discover -v
 
+      - name: Check bilingual guide and timetable integrity
+        run: python -m evaluation.guide_health
+
       - name: Check Python syntax
         run: >-
           python -m py_compile app.py conversation.py documents.py grounding.py

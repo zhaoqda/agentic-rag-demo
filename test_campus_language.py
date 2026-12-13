@@ -74,6 +74,7 @@ class CampusLanguageTests(unittest.TestCase):
             response('{"query":"龙岗图书馆在哪里？"}'),
             response('{"action":"answer"}'),
             response(answer),
+            response('{"complete":true,"issues":[],"verified":[{"claim_id":1,"source_id":1}]}'),
         ]) as post:
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
             next(b for b in app.button if b.label == "EN").click().run()
@@ -90,11 +91,21 @@ class CampusLanguageTests(unittest.TestCase):
             self.assertIn("[Source 1]", turn.result.answer)
             self.assertIn(quote, turn.result.sources[0].text)
             self.assertEqual([r["phase"] for r in app.session_state.model_session.records],
-                             ["translate_query", "assess_evidence", "answer"])
+                             ["translate_query", "assess_evidence", "answer", "review"])
+            app.selectbox(key="rating_1").set_value("wrong").run()
+            self.assertFalse(app.exception)
+            self.assertEqual(app.session_state.campus_ratings, {1: "wrong"})
+            self.assertEqual(post.call_count, 4)
             next(b for b in app.button if b.label == "中文").click().run()
             self.assertFalse(app.exception)
             self.assertTrue(any(b.label == "EN" for b in app.button))
             self.assertEqual(len(app.session_state.conversation.turns), 1)
+            self.assertEqual(app.selectbox(key="rating_1").value, "wrong")
+            app.checkbox(key="clear_confirm").check().run()
+            next(b for b in app.button if b.label == "清空对话").click().run()
+            self.assertFalse(app.exception)
+            self.assertNotIn("campus_ratings", app.session_state)
+            self.assertEqual(post.call_count, 4)
 
     def test_mode_switch_routes_future_questions_and_keeps_history(self):
         settings = {
