@@ -110,7 +110,7 @@ def validate_answer(raw, sources, retrieval_query, *, citation_language="zh", st
                         "The cited excerpt does not support a location, time, price or wattage in the answer.",
                         "unverified", retrieval_query=retrieval_query, candidates=tuple(sources),
                         reason_code="unsupported_explicit_fact")
-                if scope_issue(text, quote, sources[number - 1]):
+                if scope_issue(text, quote, sources[number - 1], retrieval_query):
                     return AnswerResult(
                         "摘句未能支持结论中的地点、开放范围或确认程度，请核对原文。"
                         if citation_language == "zh" else

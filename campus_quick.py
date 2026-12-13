@@ -109,12 +109,10 @@ def focused_text(query, key, text, tr):
                 + tr("（按表，余座待查）", " (scheduled, check seats)")
             )
     if key == "XC-SPORT-001" and re.search(r"健身房|gym", q):
-        options = [
-            ("3", r"3\s*栋|三栋|building 3", "3 栋楼下"),
-            ("7B", r"7b", "7B 楼下"),
-            ("5", r"5\s*栋|五栋|building 5", "5 栋小型"),
-        ]
-        selected = [(name, start) for name, pattern, start in options if re.search(pattern, q)]
+        from claim_checks import explicit_buildings
+        names = explicit_buildings(q)
+        starts = {"3": "3 栋楼下", "7B": "7B 楼下", "5": "5 栋小型"}
+        selected = [(b, starts[b]) for b in names if b in starts] if len(names) == 1 else []
         if len(selected) == 1 and re.search(r"几点|开放|开门|关门|hours|close|open", q):
             name, start = selected[0]
             line = next((x for x in body.splitlines() if x.startswith(start)), "")

@@ -97,7 +97,7 @@ def clarify(q, profile, en):
     if (
         re.search(r"健身房|\bgym\b", q)
         and re.search(r"几点|关门|营业|开放|开门|hours|close|open", q)
-        and not re.search(r"[357]|三栋|五栋|七栋|全部|校外|各|分别|所有|all |off.campus|商业", q)
+        and not re.search(r"\d+\s*[a-z]?\s*栋|三栋|五栋|七栋|7b|building\s+\d+|龙岗|longgang|附近|周边|nearby|全部|校外|各|分别|所有|all |off.campus|商业", q)
     ):
         return tr("想查哪间健身房？", "Which gym?"), tr(
             ["3 栋", "7B 栋", "5 栋", "全部对比"], ["Building 3", "Building 7B", "Building 5", "All gyms"]

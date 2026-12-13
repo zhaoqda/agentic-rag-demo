@@ -33,6 +33,18 @@ _VARIANTS = {
 }
 
 
+def _gym_hours(q):
+    """Remove exactly one supported building, then match the whole question."""
+    pattern = r"(?<![0-9a-z])(?:building\s+(?:3|5|7b)(?![0-9a-z])|(?:3|5|三|五)\s*栋|7b(?![a-z0-9])(?:\s*栋)?)"
+    rest, count = re.subn(pattern, " ", q)
+    if count != 1:
+        return False
+    rest = canonical(rest.strip(" ·"))
+    return bool(re.fullmatch(
+        r"(?:西丽(?:校区)?)?\s*健身房\s*(?:开放时间|几点(?:开门|关门|开放|开门和关门))"
+        r"|(?:when|what time) does (?:the )?gym (?:open|close)|(?:the )?gym hours", rest))
+
+
 def guide_answer(document, query, english=False):
     if not FAQ.is_file() or not document.filename.lower().endswith(".html"):
         return None
@@ -41,6 +53,9 @@ def guide_answer(document, query, english=False):
     matched = [r for r in rows if q in {
         canonical(v) for v in (r["zh"], r["en"], *_VARIANTS.get(r["id"], ()))
     }]
+    gym = _gym_hours(q)
+    if gym:
+        matched = [r for r in rows if r["id"] == 23 and r["entries"] == ["XC-SPORT-001"]]
     if len(matched) != 1:
         return None
     row = matched[0]
@@ -51,6 +66,16 @@ def guide_answer(document, query, english=False):
     body = reading_note(row, entries, english)
     if not body or any("REV-" in text for text in entries.values()):
         return None
+    if gym:
+        from campus_quick import focused_text
+        from claim_checks import explicit_buildings
+        body = focused_text(q, "XC-SPORT-001", entries["XC-SPORT-001"],
+                            lambda zh, en: en if english else zh)
+        if not body:
+            return None
+        if "3" in explicit_buildings(q):
+            body += ("\n\nResidents report different hours. Check the posted notice."
+                     if english else "\n\n住户记录与官方时段有出入，临时调整请看现场公告。")
     if not english and row["supplement"] and row["id"] != 39:
         body += "\n\n" + row["source"] + " · " + row["supplement"]
     sources = tuple(SourceChunk(index[k].text, document.filename,

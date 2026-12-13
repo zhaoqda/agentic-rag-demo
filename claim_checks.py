@@ -94,7 +94,7 @@ def intervals(text):
     return pairs
 
 
-def scope_issue(claim, quote, source):
+def scope_issue(claim, quote, source, query=""):
     """Reject specific contradictions even when all isolated numbers are present.
 
     Restrict campus policy checks to identified originals. Do not infer anything
@@ -110,8 +110,19 @@ def scope_issue(claim, quote, source):
         return "campus"
     if ("XC-SPORT-001" in ids or "XC-FOOD-001" in ids or "XC-HEALTH-001" in ids) and intervals(c) - intervals(q):
         return "interval"
+    if "XC-FOOD-001" in ids and explicit_times(c):
+        meals = [label for label, word in (("早餐", "breakfast"), ("午餐", "lunch"), ("晚餐", "dinner"))
+                 if label in c or word in c]
+        if len(meals) == 1:
+            slot = re.search(meals[0] + r"\s*([0-9][^;；。\n]+)", source.text)
+            if slot and intervals(slot[1]) and explicit_times(c) - explicit_times(slot[1]):
+                return "meal"
     if "XC-SPORT-001" in ids:
         buildings = explicit_buildings(c)
+        if not buildings and explicit_times(c):
+            buildings = explicit_buildings(query)
+            if not buildings and not uncertain and len(explicit_buildings(source.text)) > 1:
+                return "ambiguous_gym"
         if "5" in buildings and (not uncertain or re.search(r"官方确认|officially confirmed", c)):
             return "provenance"
         # Use each building's own schedule, never the neighbouring row on a long quote.
@@ -144,4 +155,4 @@ def scope_issue(claim, quote, source):
     return ""
 
 
-XILI_RELEASE = 4
+XILI_RELEASE = 5

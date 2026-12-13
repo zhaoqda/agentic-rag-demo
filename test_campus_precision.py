@@ -5,6 +5,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
+from evaluation.answer_scope import INVALID, SUPPORTED
 from campus_faq import FAQ, reading_note
 from campus_precision import guide_answer
 from campus_sources import assemble
@@ -52,35 +53,37 @@ class CampusPrecisionTests(unittest.TestCase):
             self.assertIn(positive, result.answer)
             self.assertNotIn(negative, result.answer)
 
-    def checked(self, key, text):
+    def test_building_hours_after_clarification(self):
+        from campus_personal import clarify
+        self.assertTrue(clarify("健身房下午3点开放吗", {}, False))
+        for q in ["7B健身房几点关门", "健身房几点关门？ · 7B 栋", "3栋健身房开放时间"]:
+            result = guide_answer(self.doc, q)
+            self.assertIn("19:00–22:00", result.answer)
+            self.assertNotRegex(result.answer, r"(?<!1)9:00–22:00")
+        result = guide_answer(self.doc, "When does the gym close? · Building 5", True)
+        self.assertIn("Resident report only", result.answer)
+        for q in ["13栋健身房开放时间", "7B健身房明天几点开门", "龙岗3栋健身房开放时间", "3B健身房几点开门"]:
+            self.assertIsNone(guide_answer(self.doc, q))
+
+    def test_implicit_building(self):
+        for t, status in [("It opens at 09:00.", "scope_mismatch"), ("It opens at 10:00.", "answered")]:
+            r = self.checked("XC-SPORT-001", t, "When does the 7B gym open?")
+            self.assertIn(status, [r.reason_code, r.status])
+
+    def checked(self, key, text, query="show details"):
         full = self.entries[key]
         quote = full.partition("answer_steps")[2].partition("\nsource")[0].strip()
         raw = json.dumps({"answerable": True, "claims": [{"text": text, "quote": quote, "source_id": 1}]})
         source = SourceChunk(full, "campus.html", locations=(key,))
-        return validate_answer(raw, [source], "show details", strict_grounding=True)
+        return validate_answer(raw, [source], query, strict_grounding=True)
 
     def test_wrong_relationships_despite_matching_numbers(self):
-        for key, claim in [
-            ("XC-SPORT-001", "7B 健身房 09:00–22:00 开放。"),
-            ("XC-SPORT-001", "Building 3 is open 10:00–22:00."),
-            ("XC-SPORT-001", "5 栋健身房已获官方确认。"),
-            ("XC-STUDY-001", "整座图书馆 24 小时开放。"),
-            ("XC-LAUNDRY-001", "Laundry is free."),
-            ("XC-SHUTTLE-003", "西丽到龙岗 21:00 始发。"),
-            ("XC-SHUTTLE-003", "西丽到龙岗 6D 到站为 10:20。"),
-            ("XC-FOOD-001", "Lunch runs from 07:00 to 19:30."),
-        ]:
+        for key, claim in INVALID:
             with self.subTest(claim=claim):
                 self.assertEqual(self.checked(key, claim).reason_code, "scope_mismatch")
 
     def test_supported_claims_remain_available(self):
-        for key, claim in [
-            ("XC-SPORT-001", "7B 的上午时段为 10:00–12:00。"),
-            ("XC-SPORT-001", "Building 5 hours are resident reports only."),
-            ("XC-STUDY-001", "图书馆一楼 24 小时开放。"),
-            ("XC-SHUTTLE-003", "龙岗到西丽 21:00 始发。"),
-            ("XC-FOOD-001", "Lunch runs from 11:00 to 13:00."),
-        ]:
+        for key, claim in SUPPORTED:
             with self.subTest(claim=claim):
                 self.assertEqual(self.checked(key, claim).status, "answered")
 
