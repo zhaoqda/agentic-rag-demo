@@ -1,7 +1,6 @@
 import base64
 import os
 import re
-from html import escape
 from pathlib import Path
 from time import perf_counter
 
@@ -138,35 +137,16 @@ except ValueError as exc:
 service = None
 
 
-def render_campus_answer(result):
-    # Only program-generated citation suffixes define claim boundaries.
-    parts = re.split(r"(?<=\])\n\n", result.answer.strip())
-    rows = []
-    for i, part in enumerate(parts):
-        citation = re.search(r"\s*\[(?:来源|Source\s*)(\d+)\]$", part)
-        body = part[:citation.start()] if citation else part
-        tag = ""
-        if i:
-            label = re.match(r"^([^：:\n]{1,28})(?:：\s*|: +)(.+)$", body, re.S)
-            if label:
-                tag = f'<strong class="campus-detail-label">{escape(label[1])}</strong>'
-                body = label[2]
-        text = re.sub(r"\*\*([^*\n]+)\*\*", r"<strong>\1</strong>", escape(body))
-        ref = f' <sup class="campus-cite">[{citation[1]}]</sup>' if citation else ""
-        if i == 0:
-            rows.append(f'<p class="campus-answer-lead">{text}{ref}</p>')
-        else:
-            rows.append(f'<li>{tag}{text}{ref}</li>')
-    lead, *details = rows
-    detail_list = '<ul class="campus-answer-details">' + "".join(details) + "</ul>" if details else ""
-    st.html(f'<div class="campus-answer">{lead}{detail_list}</div>')
-
-
 def render_campus_source_list(result):
     sources = result.sources
     from campus_knowledge import campus_source_details
 
     with st.expander(tr(f"参考来源 · {len(sources)}", f"Sources · {len(sources)}")):
+        if result.reason_code == "matched_guide_note":
+            st.caption(tr("指南摘要 · 已核对条目版本", "Guide summary · Source version matched"))
+        if result.review_status == "passed":
+            st.caption(tr("模型已复核事实与条件，重要信息仍请以原文为准。",
+                          "Model review passed. Check the original for important details."))
         for i, source in enumerate(sources, 1):
             if i > 1:
                 st.divider()
@@ -634,13 +614,14 @@ for number, turn in enumerate(conversation.turns, 1):
             if result.reason_code == "private_query":
                 displayed_answer = "Search terms may contain personal information. No request was sent to web search."
                 displayed_next_step = "Try public place or service names only."
-        if campus_guide and result.status == "guide":
+        if campus_guide and (result.status == "answered" or
+                             (result.status == "guide" and result.reason_code == "matched_guide_note")):
+            from campus_answer_view import answer_html
+            st.html(answer_html(result, english))
+        elif campus_guide and result.status == "guide":
             show_hits(result, tr, english)
         elif result.status == "answered":
-            if campus_guide:
-                render_campus_answer(result)
-            else:
-                st.write(displayed_answer)
+            st.write(displayed_answer)
         elif result.status in {"error", "unverified"}:
             st.error(displayed_answer)
         else:
@@ -651,7 +632,7 @@ for number, turn in enumerate(conversation.turns, 1):
                 st.caption(note)
         if displayed_next_step:
             st.caption(tr("下一步：", "Next: ") + displayed_next_step)
-        if result.review_status == "passed":
+        if result.review_status == "passed" and not campus_guide:
             st.caption(tr("事实与条件复核通过；这是模型判断，重要信息仍请结合原文确认。", "Claim and condition review passed; check the original source for important facts."))
         if result.review_notes:
             with st.expander(tr("条件核对发现", "Review findings")):
@@ -663,10 +644,8 @@ for number, turn in enumerate(conversation.turns, 1):
         if not campus_guide:
             st.caption(f"第 {number} 轮 · {turn.mode}{duration}")
         if campus_guide and getattr(turn, "checks", ()):
-            heading = tr("多文档核对", "Cross-check sources")
-            if any(item.conflict for item in turn.checks):
-                heading += tr(" · 记录有差异", " · Records differ")
-            with st.expander(heading):
+            from campus_answer_view import comparison_label
+            with st.expander(comparison_label(turn.checks, english)):
                 compare(turn.checks, english, tr)
         if campus_guide and result.sources:
             render_campus_source_list(result)

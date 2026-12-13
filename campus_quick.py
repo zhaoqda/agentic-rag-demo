@@ -168,12 +168,6 @@ def local_result(document, query, failed=False):
 def show_hits(result, tr, english):
     import streamlit as st
 
-    if result.reason_code == "matched_guide_note":
-        st.caption(tr("指南摘要 · 已核对条目版本", "Guide summary · Source version matched"))
-        st.write(result.answer)
-        st.caption(tr("对应原文", "Source entries") + "  " +
-                   "  ".join(f"[{i}]" for i in range(1, len(result.sources) + 1)))
-        return
     if result.reason_code == "service_fallback":
         st.warning(
             tr("本轮问答未完成，下面是指南原文。", "The AI request failed. Showing original guide matches.")

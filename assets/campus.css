@@ -234,21 +234,76 @@ body:has([data-testid="stExpanderIconSpinner"]) [data-testid="stChatInput"] {
   [data-testid="stMain"] [data-testid="stExpanderIconSpinner"] { animation: none; }
 }
 
-/* Answer typography follows the verified claims in their original order. */
-.campus-answer { max-width: 72ch; color: var(--campus-deep); overflow-wrap: anywhere; }
-[data-testid="stChatMessage"] .campus-answer-lead {
-  margin: 0;
-  padding-inline-start: .8rem;
-  border-inline-start: 3px solid var(--campus-gold);
-  font-size: clamp(1.1rem, 1rem + .35vw, 1.35rem);
-  line-height: 1.55;
-  font-weight: 650;
+/* Keep content primary. Actions stay quiet until a source or review is opened. */
+[data-testid="stChatMessage"]:has(.campus-answer) {
+  background:#fff; border-color:#e8e1ef; box-shadow:0 5px 22px #43235e06;
+  align-items:flex-start; padding:clamp(.9rem,2.4vw,1.5rem);
 }
-.campus-answer-details { margin: .95rem 0 .25rem; padding-inline-start: 1.2rem; }
-.campus-answer-details li { margin: .55rem 0; padding-inline-start: .15rem; line-height: 1.65; }
-.campus-answer-details li::marker { color: #a78cb6; }
-.campus-detail-label { display: block; color: var(--campus-purple); font-weight: 650; }
-.campus-cite { color: var(--campus-purple); font-size: .72em; font-weight: 600; white-space: nowrap; }
+[data-testid="stChatMessage"]:has(.campus-answer) [data-testid="stChatMessageContent"] {min-width:0}
+[data-testid="stChatMessage"]:has(.campus-answer) [data-testid="stVerticalBlock"]:has(.campus-answer) {gap:.38rem}
+[data-testid="stChatMessage"]:has(.campus-answer) [data-testid="stExpander"] details {
+  border:0; border-radius:0; border-top:1px solid #eee9f3; background:transparent;
+}
+[data-testid="stChatMessage"]:has(.campus-answer) [data-testid="stExpander"] summary {
+  padding:.42rem .15rem; min-height:2.2rem; color:#69597a;
+}
+[data-testid="stChatMessage"]:has(.campus-answer) [data-testid="stExpander"] summary p {
+  font-weight:550; font-size:.88rem; line-height:1.55;
+}
+[data-testid="stChatMessage"]:has(.campus-answer) [data-testid="stExpander"] summary:hover {color:#512977;background:#fbf9fd}
+.campus-answer {
+  container:reply / inline-size; width:100%; max-width:100%; min-width:0; overflow-wrap:anywhere;
+  padding:0 0 .7rem; color:var(--campus-deep); font-variant-numeric:tabular-nums;
+}
+.campus-answer .xa-meta {display:flex; gap:.32rem; flex-wrap:wrap; align-items:center; margin:0 0 .62rem}
+.campus-answer .xa-meta > span:first-child {font-size:.79rem; font-weight:600; color:#725e87; margin-right:.25rem}
+.campus-answer .xa-ref {
+  display:inline-block; vertical-align:.08em; font-weight:560; font-size:.74rem; line-height:1.55;
+  padding:.04rem .38rem; background:#f2edf8; color:#69408c; border-radius:6px; white-space:nowrap;
+}
+.campus-answer .xa-web {color:#26645e; background:#e9f5f2}
+.campus-answer .xa-body .xa-ref {margin-inline-start:.45rem}
+.campus-answer .xa-row {margin-top:.72rem; color:#443b50}
+.campus-answer .xa-body {
+  font-size:1rem; font-weight:400; max-width:80ch; line-height:1.78; white-space:pre-line; text-wrap:pretty;
+}
+.campus-answer .xa-lead {margin:0; color:#30203f}
+.campus-answer .xa-lead .xa-body {font-size:1.19rem; font-weight:640; line-height:1.62}
+.campus-answer .xa-continuation {
+  display:block; margin-top:.4rem; font-size:1rem; font-weight:400; line-height:1.78; color:#443b50;
+}
+.campus-answer .xa-fact {font-weight:660; color:#593780}
+.campus-answer .xa-label {font-size:.9rem; color:#583481; font-weight:680; line-height:1.5; margin:0 0 .15rem}
+.campus-answer .xa-aside {
+  padding:.68rem .9rem; margin-top:.9rem; border-radius:4px 12px 12px 4px;
+  border-left:3px solid #d7ac5d; color:#5b4831; background:#fdf8ef;
+}
+.campus-answer .xa-aside .xa-label {color:#885914; font-size:.83rem}
+.campus-answer .xa-aside .xa-body {font-size:.96rem;line-height:1.7}
+.campus-answer .xa-aside .xa-fact {color:inherit}
+.campus-answer .xa-aside .xa-body + .xa-body {margin-top:.34rem}
+.campus-answer .xa-row:not(.xa-lead):not(.xa-aside):not(:has(.xa-label)) {
+  padding-inline-start:1rem; position:relative;
+}
+.campus-answer .xa-row:not(.xa-lead):not(.xa-aside):not(:has(.xa-label))::before {
+  content:"";width:.35rem;height:.35rem;position:absolute;left:.08rem;top:.72rem;border-radius:50%;background:#aa90c5;
+}
+.campus-answer .xa-slots {
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:.75rem;
+  background:#f7f4fb; border-radius:13px; padding:.9rem .1rem;
+}
+.campus-answer .xa-slots > div {text-align:center; display:flex; flex-direction:column; gap:.2rem; justify-content:center}
+.campus-answer .xa-slots > div + div {border-inline-start:1px solid #ded4eb}
+.campus-answer .xa-slots span {font-size:.84rem;font-weight:530;color:#766488;line-height:1.45}
+.campus-answer .xa-slots b {font-size:1.07rem;font-weight:670;line-height:1.45;color:#503072;white-space:nowrap}
+@container reply (max-width: 28rem) {
+  .campus-answer .xa-lead .xa-body {font-size:1.08rem}
+  .campus-answer .xa-slots {grid-template-columns:1fr; padding:.2rem .82rem}
+  .campus-answer .xa-slots > div {flex-direction:row;justify-content:space-between;align-items:center;padding:.48rem 0}
+  .campus-answer .xa-slots > div + div {border-inline-start:0;border-top:1px solid #e8e0f0}
+  .campus-answer .xa-slots b:only-child {margin:auto}
+  .campus-answer .xa-slots b {font-size:1rem}
+}
 
 /* The home search participates in normal layout. Only follow-up chat is pinned. */
 /* The cloud sidebar changes the usable width without resizing the window. */
