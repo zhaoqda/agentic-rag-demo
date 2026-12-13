@@ -1,4 +1,4 @@
-"""Optional same-service review; model judgment is not a semantic guarantee."""
+"""Optional evidence review; model judgment is not a semantic guarantee."""
 import json
 import re
 from dataclasses import replace
@@ -25,7 +25,7 @@ def explain_refusal(raw, result):
     return replace(result, answer='模型判断：' + explanation, reason_code=code, next_step=action)
 
 
-def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_language="zh", strict=False):
+def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_language="zh", strict=False, policy=""):
     prompt = '''检查文档回答是否遗漏影响用户行动的条件，或与原文矛盾。只能依据提供的候选原文。
 逐条核对 claims 的 text、source_id、quote 是否语义一致；quote 必须直接支撑完整结论。
 核对所问校区、楼栋、时间、地点、价格、适用对象、来源类别、日期、否定和不确定性。
@@ -46,6 +46,7 @@ def check_conditions(result, sources, query, model_call, chunk_ids, *, answer_la
                    "示例只展示一项，按实际数量和编号填写。无法确认时不得通过。\n")
     if answer_language == 'en':
         prompt += 'Write each issue reason in English; keep the quote in its original language.\n'
+    prompt += policy
     claims = [{"claim_id": i, "text": c.text, "source_id": c.source_id, "quote": c.quote}
               for i, c in enumerate(getattr(result, "claim_evidence", ()), 1)]
     prompt += json.dumps({'claims': claims, 'question': query, 'answer': re.sub(r'\[(?:来源|Source\s*)\d+\]', '', result.answer),

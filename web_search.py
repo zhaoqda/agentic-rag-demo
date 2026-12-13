@@ -22,7 +22,7 @@ def public_query(query):
         r"|\d{3,4}(?:房间|号房|寝室)|(?:sk|tvly)-[a-z0-9_-]{8,}|https?://", compact)
 
 
-def search_web(query, limit=3):
+def search_web(query, limit=5):
     """Return provider excerpts, with original URL and search date, without fetching pages."""
     if not public_query(query):
         raise RuntimeError("请仅使用公开地点和服务名称搜索，移除个人信息。")
@@ -55,6 +55,7 @@ def search_web(query, limit=3):
             continue
         try:
             parsed = urlsplit(url)
+            _ = parsed.port
             if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password:
                 continue
         except ValueError:
@@ -73,3 +74,23 @@ def search_web(query, limit=3):
 
 
 XILI_RELEASE = 3
+
+
+def ranked_web_hits(hits, seen_urls, seen_text):
+    """Deduplicate across hops, retaining provider order within a trust tier."""
+    from urllib.parse import parse_qsl, urlencode
+    fresh = []
+    for hit in hits:
+        u = urlsplit(hit.url)
+        host = (u.hostname or "").lower()
+        params = sorted((k, v) for k, v in parse_qsl(u.query, keep_blank_values=True)
+                        if not k.lower().startswith("utm_") and k.lower() not in {"gclid", "fbclid"})
+        key = (host, u.port, u.path.rstrip("/"), urlencode(params))
+        body = " ".join(hit.text.split()).casefold()
+        if key in seen_urls or body in seen_text:
+            continue
+        seen_urls.add(key)
+        seen_text.add(body)
+        fresh.append(hit)
+    return sorted(fresh, key=lambda s: not (urlsplit(s.url).hostname or "").endswith(
+        (".edu.cn", ".gov.cn", ".edu.hk", ".gov.hk")))

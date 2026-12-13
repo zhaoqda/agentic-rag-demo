@@ -15,6 +15,7 @@ SOURCE_VIEW_VERSION = 2
 
 
 KINDS = {
+    "official_notice": ("校方生效通知", "Effective campus notice"),
     "official": ("官方附件", "Official notice"),
     "resident": ("住户记录", "Resident report"),
     "previous": ("旧版资料", "Earlier version"),
@@ -120,7 +121,9 @@ def assemble(guide=GUIDE_PATH, updates=()):
     # Include companion fields for context even when only one source covers them.
     compared = {entry for (entry, _), rows in facts.items() if len(rows) > 1}
     for (entry, field), rows in facts.items():
-        rows.sort(key=lambda r: (r["kind"] == "official", r["checked"]), reverse=True)
+        rank = {"official_notice": 0, "official": 1, "resident": 2, "previous": 3}
+        rows.sort(key=lambda r: r["checked"], reverse=True)
+        rows.sort(key=lambda r: rank[r["kind"]])
         check = Check(entry, field, rows[0]["zh"], tuple(rows))
         if entry in compared:
             checks.append(check)

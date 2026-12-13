@@ -11,7 +11,7 @@ from conversation import Conversation
 from evidence_turn import EvidenceTurn
 from grounding import AnswerResult
 from rag_core import answer_document, retrieve_document
-from model_services import ModelSession, load_services
+from model_services import ModelSession, campus_reviewer, load_services
 from send_preview import PreviewFlow, PreviewRequired
 
 ROOT = Path(__file__).parent
@@ -129,7 +129,7 @@ if campus_guide:
   <p>{slogan}</p></div>
 </section>
 """, unsafe_allow_html=True)
-if "model_session" not in st.session_state:
+if "model_session" not in st.session_state or not hasattr(st.session_state.model_session, "turn_sender"):
     st.session_state.model_session = ModelSession()
 model_session = st.session_state.model_session
 try:
@@ -366,9 +366,12 @@ with (settings_area if campus_guide else st.sidebar):
     st.subheader(tr("回答与发送选项", "Answer and search settings"))
     agentic = st.radio(tr("问答流程", "Retrieval workflow"), ("固定检索", "Agentic RAG"), index=int(campus_guide), key="agentic_mode",
         format_func=lambda value: tr(value, "Fixed retrieval" if value == "固定检索" else value),
-        help=tr("Agentic RAG 会判断证据覆盖，必要时在当前文档内最多补检两次。", "Agentic RAG assesses evidence and may search the guide up to two more times.")) == "Agentic RAG"
+        help=tr("根据问题和证据缺口按需补查。", "Follow-up searches depend on the question and evidence gaps.")) == "Agentic RAG"
     if agentic:
-        st.caption(tr("证据判断会把问题和候选原文发给已确认的服务。内置补检最多两次；联网启用时可另增加一次搜索及证据判断。", "Up to two additional local searches and one web search when enabled."))
+        if campus_guide:
+            st.caption(tr("按需补查指南，普通问题最多两次，复杂问题最多三次。", "Up to two extra guide searches, or three for complex questions."))
+        else:
+            st.caption("证据判断会把问题和候选原文发给已确认的服务。内置补检最多两次。")
     if campus_guide:
         search_configured = bool(os.getenv("TAVILY_API_KEY", "").strip())
         web_enabled = st.checkbox(tr("允许 Agent 联网补检", "Enable web search"), value=search_configured, key="web_search_enabled",
@@ -377,20 +380,24 @@ with (settings_area if campus_guide else st.sidebar):
         if not search_configured:
             st.caption(tr("联网补检未配置。添加 TAVILY_API_KEY 后可启用。", "Web search is not configured."))
         elif web_enabled and agentic:
-            st.caption(tr("每轮最多一次联网查询；答案将区分校园资料和网络摘要。", "Up to one web search per question. Answers distinguish campus sources from web excerpts."))
+            st.caption(tr("普通问题最多联网一次，复杂问题最多三次。仅发送公开检索词。", "One web lookup for regular questions, up to three for complex ones. Only public search terms are sent."))
         web_enabled = web_enabled and agentic and search_configured
     expand_evidence = st.checkbox(tr("补充长文证据（最多 6 处）", "Expand evidence (up to six excerpts)"), value=campus_guide, key="expand_evidence",
         help=tr("原模式取前三片段；补充模式最多六处，会增加发送文字量，仍不保证覆盖全部证据。", "Use up to six excerpts instead of three."))
     review_conditions = st.checkbox(tr("回答后核对事实和条件", "Verify facts and conditions after answering") if campus_guide else "回答后核对关键条件", value=campus_guide, key="review_conditions",
-        help=tr("已回答问题增加一次同服务模型核对，增加费用和耗时；核对模型仍可能漏判或误报。", "An additional model review may take longer and use more tokens."))
+        help=tr("生成后按原文核对关键事实，增加费用和耗时；核对模型仍可能漏判或误报。", "An additional model review may take longer and use more tokens."))
     preview_enabled = st.checkbox(tr("每次发送前查看内容", "Preview each outgoing request"), value=False, key="preview_enabled",
         help=tr("在追问改写、证据判断、回答生成和条件核对前分别查看完整发送文本。取消后无法撤回已完成的请求。", "Preview each model or web search request before sending."))
-    if review_conditions:
-        st.caption(tr("校区模式逐条复核引用、校区和冲突。必要时再修正一次并重新复核，会增加耗时和费用。", "Campus mode reviews claims and citations. One correction and a fresh review may add time and cost."))
+    reviewer = campus_reviewer(service) if campus_guide and review_conditions else None
+    if review_conditions and service:
+        review_name = (reviewer or service).model
+        st.caption(tr(f"由 {review_name} 核对生成的结论与原文。发现问题时按需修正并复核。",
+                      f"{review_name} checks generated claims against sources. Corrections are reviewed again."))
 
 configured = bool(service and service.configured)
 local_only = campus_guide and (blocked or not configured or st.session_state.get("guide_only", False))
-approved = bool(service and model_session.allowed(service, conversation.document_key))
+approved = bool(service and model_session.allowed(service, conversation.document_key)
+                and (not reviewer or model_session.review_allowed(reviewer, conversation.document_key)))
 if configured and conversation.document and not pending and not too_large and not blocked:
     if not approved:
         if not campus_guide:
@@ -414,7 +421,7 @@ if campus_guide and conversation.document:
                  web_enabled and not local_only and not preview_enabled, can_draft)
 
 scope = (conversation.document_key, service.fingerprint if service else None,
-         include_history, mode, review_conditions, expand_evidence, agentic, web_enabled, english,
+         reviewer.fingerprint if reviewer else None, include_history, mode, review_conditions, expand_evidence, agentic, web_enabled, english,
          (evidence_guidance, answer_guidance) if campus_guide else (),
          tuple((t.question, t.result.answer, t.result.status) for t in conversation.turns))
 flow = st.session_state.get("preview_flow")
@@ -433,7 +440,8 @@ if flow and flow.pending:
             st.text(tr("接收方：Tavily 公开网页搜索", "Recipient: Tavily public web search"))
             st.caption(tr("此次仅发送以下搜索词，请确认不含私人信息。", "Only the following search terms will be sent. Avoid private information."))
         else:
-            st.text(tr(f"接收方：{service.provider} · 模型：{service.model}", f"Provider: {service.provider} · Model: {service.model}"))
+            recipient = reviewer if reviewer and flow.pending["phase"] == "review" else service
+            st.text(tr(f"接收方：{recipient.provider} · 模型：{recipient.model}", f"Provider: {recipient.provider} · Model: {recipient.model}"))
             st.caption(tr("以下是本次实际发送的完整文本，含任务说明与资料。不会发送密钥到正文。短资料可能全部包含在内。", "This is the complete request text, including instructions and relevant passages."))
         st.text(flow.pending["prompt"])
         c1, c2 = st.columns(2)
@@ -472,6 +480,8 @@ if campus_guide:
                 notice = f"By sending, you agree to {service.model} processing your question and relevant guide excerpts"
                 if include_history:
                     notice += ", including recent chat"
+                if reviewer:
+                    notice += f", with {reviewer.model} reviewing drafts against evidence"
                 if web_enabled:
                     notice += ", and public web searches via Tavily when needed"
                 st.caption(notice + ". Avoid private information.")
@@ -479,6 +489,8 @@ if campus_guide:
                 notice = f"发送即同意 {service.provider}（{service.model}）处理问题及相关指南资料"
                 if include_history:
                     notice += "、最近对话"
+                if reviewer:
+                    notice += f"，由 {reviewer.model} 复核回答与证据"
                 if web_enabled:
                     notice += "，必要时使用 Tavily 联网搜索"
                 st.caption(notice + "。请勿输入私人信息。")
@@ -515,6 +527,11 @@ if campus_guide:
             if learned:
                 note_result, route_version = learned
         if note_result:
+            from campus_policy import needs_review, safety_question
+            if (needs_review(note_result, source_checks, question)
+                    or (not local_only and safety_question(question))):
+                note_result = None
+        if note_result:
             refs = {s.locations[0] for s in note_result.sources}
             matched = tuple(check for check in source_checks if check.entry in refs)
             conversation.turns.append(EvidenceTurn(question, note_result, "Guide", perf_counter() - start,
@@ -532,8 +549,8 @@ else:
     question = st.chat_input("问一个问题，也可以接着上一轮追问…", max_chars=400, disabled=chat_disabled)
 if (question and not chat_disabled) or resume:
     question = flow.question if resume else question.strip()
-    if campus_guide and not approved and question:
-        model_session.approve(service, conversation.document_key)
+    if campus_guide and question and not resume:
+        model_session.approve(service, conversation.document_key, reviewer)
     if preview_enabled and not flow:
         flow = PreviewFlow(question, scope, len(model_session.records))
         st.session_state.preview_flow = flow
@@ -558,20 +575,27 @@ if (question and not chat_disabled) or resume:
                 if mode == "混合检索":
                     from campus_ranking import HybridCampusRetriever
                     retriever = HybridCampusRetriever(retriever)
-            sender = lambda prompt, phase, chunks: model_session.call(service, conversation.document_key, prompt, phase, chunks)
-            caller = (lambda prompt, phase, chunks: flow.call(prompt, phase, chunks, sender)) if flow else sender
             web_caller = None
             if web_enabled:
                 from web_search import search_web
                 web_caller = (lambda query: flow.call(
                     query, "web_search", (), lambda text, phase, chunks: search_web(text)
                 )) if flow else search_web
-            result = answer_document(conversation.document, question, retriever,
-                                     history=conversation.turns if include_history else (), on_progress=(lambda _: None) if english else st.write,
-                                     model_call=caller, source_limit=6 if expand_evidence else 3,
-                                     review_conditions=review_conditions, agentic=agentic, web_search=web_caller,
-                                     **({"answer_guidance": answer_guidance,
-                                         "evidence_guidance": evidence_guidance, "answer_language": "en" if english else "zh", "fast_answer": True, "strict_grounding": True} if campus_guide else {}))
+            with model_session.turn_sender(service, conversation.document_key, reviewer) as sender:
+                caller = (lambda prompt, phase, chunks: flow.call(prompt, phase, chunks, sender)) if flow else sender
+                campus_options = dict(
+                    answer_guidance=answer_guidance, evidence_guidance=evidence_guidance,
+                    answer_language="en" if english else "zh", fast_answer=True,
+                    strict_grounding=True, campus_checks=source_checks,
+                ) if campus_guide else {}
+                result = answer_document(
+                    conversation.document, question, retriever,
+                    history=conversation.turns if include_history else (),
+                    on_progress=(lambda _: None) if english else st.write,
+                    model_call=caller, source_limit=6 if expand_evidence else 3,
+                    review_conditions=review_conditions, agentic=agentic, web_search=web_caller,
+                    **campus_options,
+                )
         except PreviewRequired:
             paused = True
         except Exception as exc:
@@ -676,6 +700,12 @@ for number, turn in enumerate(conversation.turns, 1):
                          "private_query": tr("已拦截疑似私人信息", "Private search blocked"),
                          "web_unavailable": tr("联网服务暂时不可用", "Web search unavailable")}
             with st.expander(tr("检索过程", "Search process") + (duration if campus_guide else "")):
+                if campus_guide:
+                    calls = [r for r in model_session.records if r["call_id"] in turn.call_ids]
+                    reviewers = [r["model"] for r in calls if r["phase"] == "review"]
+                    if reviewers:
+                        st.caption(tr(f"主答 {turn.model} · 复核 {reviewers[-1]} × {len(reviewers)}",
+                                      f"Answer {turn.model} · Review {reviewers[-1]} × {len(reviewers)}"))
                 for index, step in enumerate(result.retrieval_steps, 1):
                     channel = tr("联网搜索", "Web search") if step.channel == "web" else tr("内置知识库", "Campus knowledge base")
                     counts = tr(f"命中 {step.hits} 处，新增 {step.new_hits} 处，候选 {step.candidates} 处",

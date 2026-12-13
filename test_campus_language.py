@@ -113,7 +113,7 @@ class CampusLanguageTests(unittest.TestCase):
             "TENCENT_API_KEY": "test", "TENCENT_MODEL": "hy4-flash",
             "MODEL_SERVICES_CONFIG": "", "MODEL_SERVICES_JSON": "",
         }
-        with patch.dict(os.environ, settings), patch("model_services.requests.post", return_value=response()) as post:
+        with patch.dict(os.environ, settings), patch("model_services.requests.Session.post", return_value=response()) as post:
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
             menu = app.radio(key="campus_answer_service")
             self.assertEqual(menu.value, "deepseek-v4.1-flash")

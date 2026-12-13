@@ -8,7 +8,7 @@ from rag_core import retrieve_document, source_fingerprints
 from web_search import search_web
 
 
-SOURCE_VIEW_VERSION = 3
+SOURCE_VIEW_VERSION = 4
 
 
 def compare(checks, english, tr):
@@ -20,7 +20,13 @@ def compare(checks, english, tr):
         if len(check.rows) == 1:
             st.caption(tr("仅有一份来源，无法交叉核对。", "One source only. No independent comparison available."))
         elif check.conflict:
-            st.warning(tr("时刻不一致，出发前请核对最新通知。", "Times differ. Check the latest notice before you go."))
+            from campus_policy import priority
+            tier, value = priority(check)
+            if tier in {"official", "guide"}:
+                st.info(tr(f"校方口径为 {value}。其他记录有差异，临时调整请看最新通知。",
+                           f"Campus guidance lists {value}. Other records differ. Check for temporary changes."))
+            else:
+                st.warning(tr("记录有差异，暂不能确定现行规定。", "Records differ. The current rule is unclear."))
         else:
             st.success(tr("记录一致。", "The records agree."))
 

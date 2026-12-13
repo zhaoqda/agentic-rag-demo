@@ -2,6 +2,7 @@
 
 No document, prompt, answer or credential is stored in audit records.
 """
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 import hashlib
@@ -103,12 +104,24 @@ def load_services(*, campus=False):
                          os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL), "TENCENT_API_KEY", True)]
 
 
+def campus_reviewer(service):
+    """Use a second model only for the built-in TokenHub configuration."""
+    if (not service or service.model not in {"deepseek-v4.1-flash", "kimi-k3.1-pro"}
+            or os.getenv("MODEL_SERVICES_CONFIG") or os.getenv("MODEL_SERVICES_JSON")
+            or urlsplit(service.base_url).hostname != "tokenhub.tencentmaas.com"
+            or service.key_env != "TENCENT_API_KEY"):
+        return None
+    return ModelService("hy4-flash", "HY4 Flash", service.provider, service.base_url,
+                        "hy4-flash", service.key_env, True)
+
+
 @dataclass
 class ModelSession:
     consent_scope: tuple | None = None
     records: list = field(default_factory=list)
     blocked_documents: set = field(default_factory=set)
     history_allowed: bool = True
+    review_scope: tuple | None = None
 
     def set_document_blocked(self, document_id, blocked):
         if blocked:
@@ -122,10 +135,16 @@ class ModelSession:
             self.history_allowed = allowed
             self.revoke()
 
-    def approve(self, service, document_id):
+    def approve(self, service, document_id, reviewer=None):
         if document_id in self.blocked_documents:
             raise RuntimeError("当前文档禁止发送给模型服务。")
         self.consent_scope = (service.fingerprint, document_id, self.history_allowed)
+        self.review_scope = (reviewer.fingerprint, self.consent_scope) if reviewer else None
+
+    def review_allowed(self, reviewer, document_id):
+        return (self.consent_scope is not None and document_id not in self.blocked_documents
+                and self.consent_scope[1:] == (document_id, self.history_allowed)
+                and self.review_scope == (reviewer.fingerprint, self.consent_scope))
 
     def allowed(self, service, document_id):
         return (document_id not in self.blocked_documents and
@@ -133,13 +152,29 @@ class ModelSession:
 
     def revoke(self):
         self.consent_scope = None
+        self.review_scope = None
 
-    def call(self, service, document_id, prompt, phase, chunk_ids=()):
+    @contextmanager
+    def turn_sender(self, service, document_id, reviewer=None):
+        """Reuse a connection within one turn, never between users or with Tavily."""
+        if reviewer is None:
+            yield lambda prompt, phase, ids: self.call(service, document_id, prompt, phase, ids)
+            return
+        if reviewer.base_url != service.base_url:
+            raise RuntimeError("复核服务与主答服务必须使用同一接入地址。")
+        with requests.Session() as http:
+            def send(prompt, phase, ids):
+                target = reviewer if phase == "review" else service
+                http.cookies.clear()
+                return self.call(target, document_id, prompt, phase, ids, http=http)
+            yield send
+
+    def call(self, service, document_id, prompt, phase, chunk_ids=(), *, http=None):
         if document_id in self.blocked_documents:
             raise RuntimeError("当前文档禁止发送给模型服务，已阻止调用。")
         if phase == "rewrite" and not self.history_allowed:
             raise RuntimeError("已关闭历史问答发送，已阻止追问改写。")
-        if not self.allowed(service, document_id):
+        if not self.allowed(service, document_id) and not (phase == "review" and self.review_allowed(service, document_id)):
             raise RuntimeError("尚未确认本次文档的模型接收方，已阻止发送。")
         if not service.configured:
             raise RuntimeError("所选服务未配置密钥，请联系部署者。")
@@ -162,10 +197,10 @@ class ModelSession:
             body["thinking"] = {"type": "disabled"}
         start = perf_counter()
         try:
-            response = requests.post(service.base_url.rstrip("/") + "/chat/completions",
+            response = (http or requests).post(service.base_url.rstrip("/") + "/chat/completions",
                 headers={"Authorization": "Bearer " + os.environ[service.key_env],
                          "Content-Type": "application/json"}, json=body,
-                timeout=90 if kimi_k3 else 30, allow_redirects=False)
+                timeout=90 if kimi_k3 else (12 if phase == "review" and service.model == "hy4-flash" else 30), allow_redirects=False)
             record["http_status"] = response.status_code
             error = _http_error(response.status_code)
             if error:
