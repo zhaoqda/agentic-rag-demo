@@ -21,6 +21,20 @@ def response(content='{"answerable":false}', status=200):
 
 
 class ModelServiceTests(unittest.TestCase):
+    def test_tokenhub_trace_only_keeps_known_public_codes(self):
+        target = service(url="https://tokenhub.tencentmaas.com/v1")
+        for code, expected in [("401008", "401008"), (429002, "429002"), ("123456", None),
+                               ("PRIVATE", None), (["401008"], None), (None, None)]:
+            with self.subTest(code=code), patch.dict(os.environ, {"TEST_SERVICE_KEY": "PRIVATE"}):
+                session = ModelSession()
+                session.approve(target, "doc")
+                reply = response(status=429 if code == 429002 else 402)
+                reply.json.return_value = {"error": {"code": code, "message": "PRIVATE"}}
+                with patch("model_services.requests.post", return_value=reply), self.assertRaises(RuntimeError):
+                    session.call(target, "doc", "PRIVATE", "assess_evidence")
+                self.assertEqual(session.records[-1].get("tokenhub_code"), expected)
+                self.assertNotIn("PRIVATE", session.export())
+
     def test_unapproved_call_never_sends(self):
         with patch("model_services.requests.post") as post:
             with self.assertRaisesRegex(RuntimeError, "阻止"):

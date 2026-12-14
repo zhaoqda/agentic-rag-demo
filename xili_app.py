@@ -17,7 +17,7 @@ for name in ("retrieval", "campus_knowledge", "campus_faq", "campus_vocabulary",
     module._xili_stamp = stamp
 
 import model_services
-if not hasattr(model_services.ModelSession, "turn_sender"):
+if not hasattr(model_services, "_tokenhub_code"):
     reload(model_services)
 import campus_review_ui
 if getattr(campus_review_ui, "SOURCE_VIEW_VERSION", 1) < 4:

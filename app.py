@@ -745,6 +745,14 @@ if model_session.records:
             st.caption(tr("这些记录用于定位调用，不能证明服务商泄漏数据，也不是不可篡改的审计凭证。问答导出另含正文，请谨慎分享。",
                           "Call records help troubleshoot requests. Exported chat includes conversation content; share it carefully."))
             st.dataframe([{k: r[k] for k in ("time_utc", "service_id", "model", "phase", "status")} for r in model_session.records])
+            last_failure = next((r for r in reversed(model_session.records) if r["status"] == "error"), None)
+            if last_failure:
+                details = [last_failure["model"], last_failure["phase"], last_failure.get("error_code", "error")]
+                if "http_status" in last_failure:
+                    details.append(f"HTTP {last_failure['http_status']}")
+                if "tokenhub_code" in last_failure:
+                    details.append(f"TokenHub {last_failure['tokenhub_code']}")
+                st.text(tr("最近一次失败 · ", "Last failed call · ") + " · ".join(details))
             st.download_button(tr("导出调用元数据", "Export call metadata"), model_session.export(), file_name="调用元数据.json", mime="application/json")
             if st.button(tr("清空调用元数据", "Clear call records")):
                 model_session.records.clear()

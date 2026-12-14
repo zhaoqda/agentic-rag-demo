@@ -25,6 +25,28 @@ class _ResponseError(RuntimeError):
         self.code = code
 
 
+# Only public, documented TokenHub codes can enter the per-session trace.
+# https://cloud.tencent.com/document/product/1823/131595
+_TOKENHUB_CODES = {
+    "400001", "400002", "400003", "400004", "400005", "400006",
+    "401001", "401002", "401003", "401004", "401005", "401006", "401007", "401008",
+    "403001", "403002", "403003", "403004", "403005", "403006",
+    "429001", "429002", "429003", "429004", "429005", "429006", "504001",
+}
+
+
+def _tokenhub_code(response):
+    try:
+        body = response.json()
+    except ValueError:
+        return None
+    error = body.get("error") if isinstance(body, dict) else None
+    code = error.get("code") if isinstance(error, dict) else None
+    if type(code) is int:
+        code = str(code)
+    return code if isinstance(code, str) and code in _TOKENHUB_CODES else None
+
+
 def _http_error(status):
     if 300 <= status < 400:
         return _ResponseError("模型服务返回重定向，已阻止转发；请联系部署者检查地址。", "redirect_blocked")
@@ -204,6 +226,10 @@ class ModelSession:
             record["http_status"] = response.status_code
             error = _http_error(response.status_code)
             if error:
+                if response.status_code >= 400 and urlsplit(service.base_url).hostname == "tokenhub.tencentmaas.com":
+                    code = _tokenhub_code(response)
+                    if code:
+                        record["tokenhub_code"] = code
                 raise error
             try:
                 payload = response.json()
