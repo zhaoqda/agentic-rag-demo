@@ -125,7 +125,7 @@ The first matching [policy rule](campus_policy.py) sets the limits below. The in
 
 ### Drafting, validation and review
 
-1. **Drafting.** The built-in TokenHub setup offers DeepSeek V4.1 Flash for Everyday and Kimi K3.1 Pro for Deep Think. The prompt requests up to four claims, each with `text`, a `source_id` and a verbatim `quote`.
+1. **Drafting.** The built-in TokenHub setup offers DeepSeek V4.1 Flash for Everyday and Kimi K3.1 Pro Highspeed for Deep Think. The prompt requests up to four claims, each with `text`, a `source_id` and a verbatim `quote`.
 2. **Validation.** Code checks [IDs and excerpts](grounding.py) and [explicit facts](claim_checks.py) such as buildings, prices and times. A dish recommendation can survive removal of an unsupported price if the remaining claim passes. If the user asked for a price, removing it would leave the question unanswered.
 3. **Review.** HY4 Flash checks whether each claim follows from the evidence in the default TokenHub setup. Two times can both appear in a quote and still be assigned to the wrong stops. Supported objections can trigger a repair. Revisions must pass validation and review again. [Routing](model_services.py) · [Reviewer](answer_checks.py)
 

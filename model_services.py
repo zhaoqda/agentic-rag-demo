@@ -15,6 +15,8 @@ import requests
 
 
 DEFAULT_TENCENT_MODEL = "hy4-flash"
+KIMI_HIGHSPEED = "kimi-k3.1-pro-highspeed"
+KIMI_MODELS = {"kimi-k3", "kimi-k3.1-pro", KIMI_HIGHSPEED}
 
 
 class _ResponseError(RuntimeError):
@@ -119,8 +121,8 @@ def load_services(*, campus=False):
         return [
             ModelService("deepseek-v4.1-flash", "DeepSeek Flash", "腾讯 MaaS", base,
                          "deepseek-v4.1-flash", "TENCENT_API_KEY", True),
-            ModelService("kimi-k3.1-pro", "Kimi Pro", "腾讯 MaaS", base,
-                         "kimi-k3.1-pro", "TENCENT_API_KEY"),
+            ModelService(KIMI_HIGHSPEED, "Kimi Pro Highspeed", "腾讯 MaaS", base,
+                         KIMI_HIGHSPEED, "TENCENT_API_KEY"),
         ]
     return [ModelService("tencent", "腾讯 MaaS", "腾讯 MaaS", base,
                          os.getenv("TENCENT_MODEL", DEFAULT_TENCENT_MODEL), "TENCENT_API_KEY", True)]
@@ -128,7 +130,7 @@ def load_services(*, campus=False):
 
 def campus_reviewer(service):
     """Use a second model only for the built-in TokenHub configuration."""
-    if (not service or service.model not in {"deepseek-v4.1-flash", "kimi-k3.1-pro"}
+    if (not service or service.model not in {"deepseek-v4.1-flash", "kimi-k3.1-pro", KIMI_HIGHSPEED}
             or os.getenv("MODEL_SERVICES_CONFIG") or os.getenv("MODEL_SERVICES_JSON")
             or urlsplit(service.base_url).hostname != "tokenhub.tencentmaas.com"
             or service.key_env != "TENCENT_API_KEY"):
@@ -209,12 +211,12 @@ class ModelSession:
         self.records.append(record)
         body = {"model": service.model, "messages": [{"role": "user", "content": prompt}],
                 "temperature": 0.3, "max_tokens": 1500}
-        kimi_k3 = service.model in {"kimi-k3", "kimi-k3.1-pro"}
+        kimi_k3 = service.model in KIMI_MODELS
         if kimi_k3:
             # TokenHub K3 always reasons; fixed sampling parameters must be omitted.
             body.pop("temperature")
             body.pop("max_tokens")
-            body.update(reasoning_effort="low", max_completion_tokens=8192)
+            body.update(reasoning_effort="low", max_completion_tokens=4096 if service.model == KIMI_HIGHSPEED else 8192)
         elif service.thinking_disabled:
             body["thinking"] = {"type": "disabled"}
         start = perf_counter()

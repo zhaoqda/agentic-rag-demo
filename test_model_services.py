@@ -21,6 +21,26 @@ def response(content='{"answerable":false}', status=200):
 
 
 class ModelServiceTests(unittest.TestCase):
+    def test_highspeed_reviewer_and_quota_failure_do_not_switch_writers(self):
+        from model_services import campus_reviewer
+        config = {"TENCENT_API_BASE_URL": "https://tokenhub.tencentmaas.com/v1", "TENCENT_API_KEY": "test"}
+        with patch.dict(os.environ, config, clear=True):
+            daily, writer = load_services(campus=True)
+            self.assertEqual(daily.model, "deepseek-v4.1-flash")
+            self.assertEqual(writer.model, "kimi-k3.1-pro-highspeed")
+            reviewer = campus_reviewer(writer)
+            self.assertEqual(reviewer.model, "hy4-flash")
+            session = ModelSession()
+            session.approve(writer, "doc", reviewer)
+            rejected = response(status=402)
+            rejected.json.return_value = {"error": {"code": "401008"}}
+            with patch("model_services.requests.Session.post", return_value=rejected) as post:
+                with session.turn_sender(writer, "doc", reviewer) as send, self.assertRaises(RuntimeError):
+                    send("test", "assess_evidence", ())
+                self.assertEqual(post.call_count, 1)
+                self.assertEqual(post.call_args.kwargs["json"]["model"], writer.model)
+                self.assertEqual(session.records[0]["tokenhub_code"], "401008")
+
     def test_tokenhub_trace_only_keeps_known_public_codes(self):
         target = service(url="https://tokenhub.tencentmaas.com/v1")
         for code, expected in [("401008", "401008"), (429002, "429002"), ("123456", None),

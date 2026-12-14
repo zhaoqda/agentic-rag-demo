@@ -117,8 +117,8 @@ class CampusLanguageTests(unittest.TestCase):
             app = AppTest.from_file(str(Path(__file__).with_name("xili_app.py"))).run()
             menu = app.radio(key="campus_answer_service")
             self.assertEqual(menu.value, "deepseek-v4.1-flash")
-            self.assertEqual(menu.options, ["日常版 · DeepSeek Flash", "深思版 · Kimi Pro"])
-            for i, model in enumerate(("deepseek-v4.1-flash", "kimi-k3.1-pro")):
+            self.assertEqual(menu.options, ["日常版 · DeepSeek Flash", "深思版 · Kimi Pro Highspeed"])
+            for i, model in enumerate(("deepseek-v4.1-flash", "kimi-k3.1-pro-highspeed")):
                 post.reset_mock()
                 app.radio(key="campus_answer_service").set_value(model).run()
                 post.assert_not_called()
@@ -132,10 +132,12 @@ class CampusLanguageTests(unittest.TestCase):
                     if model.startswith("kimi"):
                         self.assertNotIn("temperature", body)
                         self.assertEqual(body["reasoning_effort"], "low")
+                        self.assertEqual(body["max_completion_tokens"], 4096)
+                        self.assertNotIn("max_tokens", body)
                     else:
                         self.assertEqual(body["thinking"], {"type": "disabled"})
                 turns = app.session_state.conversation.turns
                 self.assertEqual(len(turns), i + 1)
                 self.assertEqual(turns[-1].model, model)
             app.button(key="campus_language_button").click().run()
-            self.assertEqual(app.radio(key="campus_answer_service").value, "kimi-k3.1-pro")
+            self.assertEqual(app.radio(key="campus_answer_service").value, "kimi-k3.1-pro-highspeed")

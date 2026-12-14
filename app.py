@@ -11,7 +11,7 @@ from conversation import Conversation
 from evidence_turn import EvidenceTurn
 from grounding import AnswerResult
 from rag_core import answer_document, retrieve_document
-from model_services import ModelSession, campus_reviewer, load_services
+from model_services import KIMI_HIGHSPEED, ModelSession, campus_reviewer, load_services
 from send_preview import PreviewFlow, PreviewRequired
 
 ROOT = Path(__file__).parent
@@ -209,6 +209,7 @@ def load_embedding_model():
 if campus_guide:
     editions = {
         "deepseek-v4.1-flash": (tr("日常版", "Everyday"), "DeepSeek Flash"),
+        KIMI_HIGHSPEED: (tr("深思版", "Deep Think"), "Kimi Pro Highspeed"),
         "kimi-k3.1-pro": (tr("深思版", "Deep Think"), "Kimi Pro"),
     }
     by_model = {item.model: item for item in services}
