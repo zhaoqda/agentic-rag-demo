@@ -14,8 +14,13 @@ def _normalize(value):
     return unicodedata.normalize("NFKC", value).casefold()
 
 
+def _location_text(value):
+    # 同一栋 / 同一层 express sameness, not a reference to Building 1 or Floor 1.
+    return re.sub(r"同\s*一(?=\s*(?:栋|楼栋|层))", "同", _normalize(value))
+
+
 def explicit_buildings(value):
-    value = _normalize(value)
+    value = _location_text(value)
     labels = {(match[1] or match[2]).translate(_DIGITS).upper() for match in _BUILDING.finditer(value)}
     # Campus labels such as 7B appear without 栋. Do not match A4 paper or 7pm.
     labels.update(label.upper() for label in re.findall(
@@ -71,7 +76,7 @@ def quantities(text):
 
 
 def floors(value):
-    value = _normalize(value)
+    value = _location_text(value)
     found = re.findall(r"(?<![\d十])([一二三四五六七八九]|\d{1,2})\s*(?:楼(?!栋|下)|层)", value)
     found += re.findall(r"(?<![a-z0-9])(\d{1,2})(?:st|nd|rd|th)\s+floor", value)
     found += re.findall(r"\bfloor\s+(\d{1,2})\b", value)

@@ -3,7 +3,7 @@ import json
 import unittest
 from unittest.mock import Mock
 
-from claim_checks import explicit_times, explicit_buildings
+from claim_checks import explicit_times, explicit_buildings, floors
 from documents import SourceChunk, text_document, read_document
 from grounding import validate_answer
 from rag_core import answer_document, retrieve_document
@@ -55,6 +55,30 @@ class AccuracyTests(unittest.TestCase):
         raw = draft("Buildings 3 and 8B open at 10:00.")
         self.assertEqual(validate_answer(raw, [SOURCE], "gym", strict_grounding=True,
                                          citation_language="en").reason_code, "unsupported_explicit_fact")
+
+    def test_same_location_is_not_a_numeric_label(self):
+        self.assertEqual(explicit_buildings("不在同一栋楼，取餐在 7B。"), {"7B"})
+        self.assertEqual(explicit_buildings("同一楼栋"), set())
+        self.assertEqual(floors("在同一层，均在二楼"), {"2"})
+        self.assertEqual(explicit_buildings("一栋和二栋"), {"1", "2"})
+        self.assertEqual(floors("一层"), {"1"})
+        # A comparison in the evidence must not authorize an invented Building 1.
+        q = "两处都在同一栋楼。"
+        checked = validate_answer(draft("都在一栋。", q), [SourceChunk(q, "guide.html")],
+                                  "在哪栋", strict_grounding=True)
+        self.assertEqual(checked.reason_code, "unsupported_explicit_fact")
+
+    def test_two_locations_retain_independent_citations(self):
+        quotes = ["西区外卖柜位于 7B。", "西区快递收件点在 7C。"]
+        sources = [SourceChunk(q, "guide.html") for q in quotes]
+        claims = [{"text": "不在同一栋。西区外卖在 7B。", "source_id": 1, "quote": quotes[0]},
+                  {"text": "西区快递在 7C。", "source_id": 2, "quote": quotes[1]}]
+        def check():
+            return validate_answer(json.dumps({"answerable": True, "claims": claims}),
+                                   sources, "取餐和快递在同一栋吗？", strict_grounding=True)
+        self.assertEqual([item.source_id for item in check().claim_evidence], [1, 2])
+        claims[0]["text"] = "不在同一栋。西区外卖在 7C。"
+        self.assertEqual(check().reason_code, "unsupported_explicit_fact")
 
     def test_direct_quote_required_even_if_full_passage_has_the_value(self):
         raw = draft("3栋 10:00 开门。", "官方通知：3 栋健身房开放时间")
