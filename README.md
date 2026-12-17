@@ -32,7 +32,7 @@
 
 <a href="https://zhaoqda.github.io/agentic-rag-demo/"><img src="assets/xili-mobile-qr.svg" width="144" height="144" alt="扫码打开西丽小灵通"></a>
 
-[校园知识库](campus/guide.html) · [开发提交记录](https://github.com/zhaoqda/agentic-rag-demo/commits/xili-campus/) · [课程项目说明](docs/course-project.md)
+[校园知识库](campus/guide.html) · [开发提交记录](https://github.com/zhaoqda/agentic-rag-demo/commits/xili-campus/)
 
 ## 1. 项目背景与目标
 
@@ -151,7 +151,7 @@ flowchart TD
 
 早期原型用于上传 PDF、Word 和 TXT，按段落或句子分块并保留位置。校园知识库已经有独立的问答条目，因此当前校园版将整个 article 作为一个证据单元，通过标题、`question_patterns` 和正文的 BM25 加权排序。这样，楼栋、时间、来源与适用限制能够在同一个条目内检索、引用。固定检索与 Agentic RAG 使用相同的检索入口，区别在于后者会基于证据决定是否继续检索。
 
-维护用 Markdown 原稿：[西丽校区生存指南 v2.6](campus/xili-survival-guide-v2.6.md)。2026-12-03 依据校区官方信息汇总（含可读图片）更新 17 条、新增 11 条，保留其余旧条目及稳定 ID；官方与住户记录冲突时分列说明，日期是文档核对日期而非实时验证。
+[校园生活指南](campus/guide.html)使用稳定的条目编号。2026-12-03 依据校区官方信息汇总（含可读图片）更新 17 条、新增 11 条，保留其余旧条目及稳定 ID；官方与住户记录冲突时分列说明，日期是文档核对日期而非实时验证。
 
 新增资料时，由小组先填写 [采集表](campus/contributions.csv)，核对来源与日期后再更新 [guide.html](campus/guide.html)。不确定的事实标注为待核实。外部搜索结果是当次候选证据，不会自动写入知识库。
 
@@ -317,7 +317,7 @@ TAVILY_API_KEY=YOUR_TAVILY_KEY
 
 校园输入框内、发送箭头左边可以切换版本。**日常版**使用 DeepSeek Flash（`deepseek-v4.1-flash`），是默认选项；**深思版**使用 Kimi Pro（`kimi-k3.1-pro`）。两个版本共用部署者的腾讯云密钥，账户需有相应模型的调用权限。所选模型负责追问改写、判断证据是否足够、提出补检词和生成带引用的回答；网页结果由 Tavily 提供。切换模型保留聊天记录，仅在发送问题时发起请求。自定义 `MODEL_SERVICES_JSON` 或 `MODEL_SERVICES_CONFIG` 时，菜单仅显示服务列表中已配置的对应版本。
 
-未配置模型时仍可浏览校园指南和本地关键词检索；未配置 Tavily 时只做内部检索。模型和搜索服务使用各自的密钥，二者通过程序独立调用。其他兼容模型服务的配置可参考 [model_services.example.json](model_services.example.json) 与 [DeepSeek 接入说明](docs/deepseek-setup.md)。
+未配置模型时仍可浏览校园指南和本地关键词检索；未配置 Tavily 时只做内部检索。模型和搜索服务使用各自的密钥，二者通过程序独立调用。其他兼容模型服务的配置可参考 [model_services.example.json](model_services.example.json)。
 
 **云端部署**：Streamlit Community Cloud 选择 `zhaoqda/agentic-rag-demo`、`xili-campus` 分支和 `xili_app.py` 主文件，使用 Python 3.13，在 Secrets 内设置上述环境变量。更新分支后由平台部署。线上应用：[xili-xiaolingtong.streamlit.app](https://xili-xiaolingtong.streamlit.app/)。
 
@@ -340,7 +340,7 @@ python -m unittest test_agentic_rag test_campus_guide_v25 test_campus_skill test
 | v2.5 健身房回归 | 同一问题从旧版截图的 72.6 秒变为新版单次线上实测 6.2 秒；检索内置条目完成，未触发联网 |
 | MCP | stdio 客户端测试工具发现、按词查询、按编号读取，及最新条目的同源检索 |
 
-历史通用 RAG 原型的合成评测、对照命令及记录见 [evaluation/README.md](evaluation/README.md)。这些开发集检查不等同于真实用户总体准确率。校园版仍需独立采样和人工复核，包括同义词、复合问题、缺失信息、冲突、两种语言与不同模型延迟。
+开发集检查不等同于真实用户总体准确率。校园版仍需独立采样和人工复核，包括同义词、复合问题、缺失信息、冲突、两种语言与不同模型延迟。
 
 ## 10. 队友维护指南与展示后深化
 
@@ -352,8 +352,6 @@ python -m unittest test_agentic_rag test_campus_guide_v25 test_campus_skill test
 
 当前为学生项目与课程演示原型。住户知识有时效和覆盖边界，联网摘要也需要核实；程序的引用校验确保编号和摘句形式可追溯。对未核实事项，尤其是正式规定与服务时间，仍应参考实际官方通知。公开部署下调用会消耗部署者额度；项目暂无账号系统、跨设备历史同步或服务级限流。请勿在问题中输入私人信息。
 
-### 历史资料与素材
+### 素材与授权
 
-- [早期通用文档问答 README（固定检索、开发评测、数据控制）](https://github.com/zhaoqda/agentic-rag-demo/blob/46e1489386a9cd73bc1563b9fb73cb60eb8b3932/README.md)
-- [课程原型的展示目标与验收](docs/course-project.md)、[数据发送控制](docs/data-controls.md)、[信任流程](docs/trust-workflow.md)、[评测历史](evaluation/README.md)
 - 校徽及校名组合图取自[香港中文大学（深圳）官网](https://www.cuhk.edu.cn/sites/default/files/zh-hans_logo.png)，用于学生项目校园识别。标题字体采用 Noto Serif SC 子集，授权见 [OFL](assets/campus-title-OFL.txt)。
