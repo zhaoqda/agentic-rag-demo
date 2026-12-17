@@ -157,7 +157,7 @@ In a [synthetic replay](evaluation/evolution_replay.py), the food recommendation
 
 ## How the project evolved
 
-Two earlier projects informed the design. A [document assistant](https://github.com/zhaoqda/AI-knowledge-assistant) searched supplied files and a [search agent](https://github.com/zhaoqda/ai-agent-info-aggregator) gathered external material. A campus question adds a decision. Is the missing piece a guide entry, a public fact or something only the student can clarify?
+Two earlier projects informed the design. A document assistant searched supplied files and a search agent gathered external material. A campus question adds a decision. Is the missing piece a guide entry, a public fact or something only the student can clarify?
 
 | Observation | Implementation |
 | --- | --- |
@@ -211,7 +211,7 @@ Guide search, quick lookups and trip planning work without an API key. See [serv
 
 ## Contribute
 
-[Correct the guide](https://github.com/zhaoqda/agentic-rag-demo/issues/new?template=guide-correction.md) · [Report an answer or app issue](https://github.com/zhaoqda/agentic-rag-demo/issues/new?template=answer-quality.md)
+[Submit a correction or report an issue](https://github.com/zhaoqda/agentic-rag-demo/issues/new) · [How to share feedback safely](CONTRIBUTING.md)
 
 - Report an error using the feedback control or [contribute a correction](CONTRIBUTING.md) with a public source, scope and date.
 - Connect an assistant to the [read-only MCP server](campus_mcp.py). The [campus skill](.agents/skills/campus-help-desk/SKILL.md) defines how the app evaluates evidence and writes answers.

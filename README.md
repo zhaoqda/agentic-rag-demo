@@ -161,7 +161,7 @@ flowchart TD
 
 ## 从两个原型到西丽小灵通
 
-我们最初有两个独立项目。[文档问答助手](https://github.com/zhaoqda/AI-knowledge-assistant)从给定文件找依据，[搜索 Agent](https://github.com/zhaoqda/ai-agent-info-aggregator)负责寻找外部信息。把两种思路放到校园场景后，多出了一道关键判断。**缺的是校园资料、公开信息，还是问题本身的条件？** 这决定了下一步要查指南、联网还是追问。
+我们最初有两个独立项目。文档问答助手从给定文件找依据，搜索 Agent 负责寻找外部信息。把两种思路放到校园场景后，多出了一道关键判断。**缺的是校园资料、公开信息，还是问题本身的条件？** 这决定了下一步要查指南、联网还是追问。
 
 | 使用中暴露的问题 | 对应改动 |
 | --- | --- |
@@ -240,7 +240,7 @@ python -m streamlit run xili_app.py
 
 ## 参与项目
 
-[更正指南](https://github.com/zhaoqda/agentic-rag-demo/issues/new?template=guide-correction.md) · [反馈回答或功能问题](https://github.com/zhaoqda/agentic-rag-demo/issues/new?template=answer-quality.md)
+[提交指南更正或报告问题](https://github.com/zhaoqda/agentic-rag-demo/issues/new) · [反馈时请勿包含个人信息](CONTRIBUTING.md)
 
 - **纠正一条信息**　可在回答下方评价，或按[贡献指南](CONTRIBUTING.md)提供公开出处、适用范围和日期。
 - **接入自己的助手**　[只读 MCP 服务](campus_mcp.py)支持按关键词搜索、按编号读取原文。[校园问答 Skill](.agents/skills/campus-help-desk/SKILL.md)定义证据判断与回答规则。

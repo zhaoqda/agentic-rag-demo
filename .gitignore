@@ -21,3 +21,6 @@ model_services.json
 
 # Anonymous maintenance aggregates and unpublished observations
 .xili-state/
+
+# Local, non-project files
+/portfolio/
