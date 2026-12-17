@@ -12,6 +12,7 @@
 <p align="center">
   <a href="https://xili-xiaolingtong.streamlit.app/"><strong>打开校园问答</strong></a> ·
   <a href="https://zhaoqda.github.io/agentic-rag-demo/">添加到手机主屏幕</a> ·
+  <a href="#课程项目导航">课程导航</a> ·
   <a href="README.en.md">English</a>
 </p>
 
@@ -25,6 +26,19 @@
 按[外卖柜](campus/guide.html#L491)和[快递收件点](campus/guide.html#L704)两条记录，西区取外卖去 **7B**，取快递去 **7C**。楼号只差一个字母，走错一趟，饭就凉了。
 
 我们是第一批入住西丽的学生。刚搬来时，一个问题的答案常散落在几份通知和几百条群消息里。我们把校方资料和住户的实地记录整理成一份能直接提问的指南。无需上传文件，展开来源就能读到原文。
+
+## 课程项目导航
+
+编号与第 14 组提交包的目录一致。解压后打开 `00_START_HERE.html` 可查看全部九项材料。
+
+| 编号 | 材料 | 入口 |
+| --- | --- | --- |
+| 01 | 最终产品 | [打开中英文问答](https://xili-xiaolingtong-main.streamlit.app/) · [示例问题](#在西丽生活) |
+| 04 | 项目源码 | [本地运行](#本地运行) · [程序入口](xili_app.py) · [系统架构](docs/architecture.md) · [检索排序](campus_ranking.py) · [事实核验](claim_checks.py) |
+| 07 | 编程智能体扩展 | [校园 Skill](.agents/skills/campus-help-desk/SKILL.md) · [MCP 配置](.mcp.json) · [只读服务](campus_mcp.py) |
+| 09 | 支撑材料 | [实验评估](#如何评估回答质量) · [模型对比](docs/xili48.md) · [模型回答记录](evaluation/xili48-results.jsonl) |
+
+其余材料放在提交包中，包括 **02** 演示稿、**03** 最终报告、**05** 开发提示词、**06** 智能体日志和 **08** 反馈与修订。
 
 ## 在西丽生活
 

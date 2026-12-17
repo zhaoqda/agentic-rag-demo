@@ -12,6 +12,7 @@ A bilingual guide to campus life, maintained by students at The Chinese Universi
 <p align="center">
   <a href="https://xili-xiaolingtong.streamlit.app/"><strong>Open the app</strong></a> ·
   <a href="https://zhaoqda.github.io/agentic-rag-demo/">Add to your home screen</a> ·
+  <a href="#course-guide">Course guide</a> ·
   <a href="README.md">中文</a>
 </p>
 
@@ -20,6 +21,19 @@ A bilingual guide to campus life, maintained by students at The Chinese Universi
 On the west side of campus, [food delivery lockers](campus/guide.html#L491) are at **7B** and the [parcel collection point](campus/guide.html#L704) is at **7C**. One letter makes a difference when dinner is getting cold.
 
 We were among the first students to move to Xili. Finding a simple answer often meant searching several notices and scrolling through hundreds of messages. We built a guide that brings university information and first-hand accounts together. Ask a question without uploading a file, then open the sources to see where the answer came from.
+
+## Course guide
+
+The numbers match the folders in Group 14’s submission. Open `00_START_HERE.html` after extracting the ZIP for the full index.
+
+| Folder | Material | Where to start |
+| --- | --- | --- |
+| 01 | Final product | [Open the bilingual app](https://xili-xiaolingtong-main.streamlit.app/) · [Sample questions](#using-the-guide) |
+| 04 | Source code | [Local setup](#run-locally) · [Entry point](xili_app.py) · [Architecture](docs/architecture.md) · [Retrieval](campus_ranking.py) · [Claim checks](claim_checks.py) |
+| 07 | Coding agent extensions | [Campus Skill](.agents/skills/campus-help-desk/SKILL.md) · [MCP configuration](.mcp.json) · [Read-only server](campus_mcp.py) |
+| 09 | Supporting materials | [Evaluation](#evaluation) · [Model comparison](docs/xili48.md) · [Saved responses](evaluation/xili48-results.jsonl) |
+
+The ZIP also includes **02** slides, **03** final report, **05** development prompts, **06** agent logs and **08** feedback and revisions.
 
 ## Using the guide
 
